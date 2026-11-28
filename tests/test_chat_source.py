@@ -4,7 +4,10 @@ reader restarts on it, a stopped one only saves it. No real reader starts:
 
 from __future__ import annotations
 
+import errno
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Optional
 
 import pytest
@@ -130,3 +133,33 @@ def test_go_live_follows_the_chat_reader_feature_saved_in_settings(client, fake_
     assert client.post("/api/live/activate", json={"session": sid}).status_code == 200
     assert len(fake_popen) == 1  # switched back on: the next go-live starts it, no restart needed
     proc.stop()
+
+
+# ---- the reader's parent-liveness check per platform (faked: no process is touched) ----
+
+@pytest.mark.parametrize("platform", ["darwin", "linux"])
+def test_parent_liveness_on_macos_and_linux_is_signal_zero(platform: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def kill(pid: int, signal_number: int) -> None:
+        assert signal_number == 0
+        if pid == 999:
+            raise ProcessLookupError(errno.ESRCH, "No such process")
+
+    monkeypatch.setattr(reader, "sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr(reader, "os", SimpleNamespace(kill=kill))
+    assert reader._parent_alive(100) is True
+    assert reader._parent_alive(999) is False
+
+
+@pytest.mark.parametrize(("handle", "wait", "alive"), [(7, 0x102, True), (7, 0, False), (0, None, False)],
+                         ids=["still-running", "exited", "cannot-open"])
+def test_parent_liveness_on_windows_waits_on_the_process_handle(
+    handle: int, wait: Optional[int], alive: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed: list[int] = []
+    kernel32 = SimpleNamespace(OpenProcess=lambda _access, _inherit, _pid: handle,
+                               WaitForSingleObject=lambda _handle, _ms: wait, CloseHandle=closed.append)
+    monkeypatch.setattr(reader, "sys", SimpleNamespace(platform="win32"))
+    # The check imports ctypes itself, so the fake stands in the module table (no real Windows API).
+    monkeypatch.setitem(sys.modules, "ctypes", SimpleNamespace(windll=SimpleNamespace(kernel32=kernel32)))
+    assert reader._parent_alive(100) is alive
+    assert closed == ([handle] if handle else [])

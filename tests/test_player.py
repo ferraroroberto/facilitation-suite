@@ -11,6 +11,8 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,6 +20,7 @@ from starlette.routing import Mount
 from websockets.exceptions import InvalidStatus
 from websockets.sync.client import connect
 
+from app.webapp.player import listener
 from app.webapp.player.server import STATIC_DIR as PLAYER_STATIC
 from app.webapp.player.server import create_player_app
 from tests.conftest import write_test_config
@@ -131,3 +134,79 @@ def test_quiz_config_defaults_and_sample() -> None:
     assert AppConfig().quiz.public_url == ""
     sample = json.loads(CONFIG_SAMPLE_PATH.read_text(encoding="utf-8"))
     assert sample["quiz"] == {"public_port": 8451, "public_url": ""}
+
+
+# ---- the port-holder probe per platform (faked sockets: nothing is bound) ----
+
+# (platform, SO_EXCLUSIVEADDRUSE where the OS has it, that OS's "address already in use")
+BIND_PLATFORMS = [("win32", -5, 10048), ("darwin", None, 48), ("linux", None, 98)]
+
+
+class _BindSocket:
+    def __init__(self, held: Optional[str], code: int) -> None:
+        self.held, self.code = held, code
+        self.options: list[tuple[int, int, int]] = []
+        self.bound: Optional[tuple[str, int]] = None
+        self.closed = False
+
+    def setsockopt(self, level: int, name: int, value: int) -> None:
+        self.options.append((level, name, value))
+
+    def bind(self, address: tuple[str, int]) -> None:
+        if address[0] == self.held:
+            raise OSError(self.code, "address already in use")
+        self.bound = address
+
+    def listen(self, _backlog: int) -> None:
+        pass
+
+    def setblocking(self, _flag: bool) -> None:
+        pass
+
+    def close(self) -> None:
+        self.closed = True
+
+    def __enter__(self) -> _BindSocket:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+
+def _fake_sockets(monkeypatch: pytest.MonkeyPatch, exclusive: Optional[int], code: int,
+                  held: Optional[str] = None) -> list[_BindSocket]:
+    made: list[_BindSocket] = []
+
+    def make(*_: object) -> _BindSocket:
+        made.append(_BindSocket(held, code))
+        return made[-1]
+
+    monkeypatch.setattr(listener, "_EXCLUSIVE", exclusive)
+    monkeypatch.setattr(listener, "socket", SimpleNamespace(
+        socket=make, AF_INET=socket.AF_INET, SOCK_STREAM=socket.SOCK_STREAM, SOL_SOCKET=socket.SOL_SOCKET))
+    return made
+
+
+@pytest.mark.parametrize(("platform", "exclusive", "code"), BIND_PLATFORMS)
+def test_a_free_player_port_is_probed_on_the_wildcard_then_held_on_loopback(
+    platform: str, exclusive: Optional[int], code: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = _fake_sockets(monkeypatch, exclusive, code)
+    sock = listener.bind_player_socket(8451)
+    probe, held = made
+    assert probe.bound == ("0.0.0.0", 8451) and probe.closed
+    assert sock is held and held.bound == ("127.0.0.1", 8451) and not held.closed
+    wanted = [] if exclusive is None else [(socket.SOL_SOCKET, exclusive, 1)]
+    assert probe.options == held.options == wanted, platform
+
+
+@pytest.mark.parametrize(("platform", "exclusive", "code"), BIND_PLATFORMS)
+@pytest.mark.parametrize(("holder", "sockets"), [("0.0.0.0", 1), ("127.0.0.1", 2)])
+def test_a_held_player_port_raises_and_leaves_no_socket_open(
+    platform: str, exclusive: Optional[int], code: int, holder: str, sockets: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = _fake_sockets(monkeypatch, exclusive, code, held=holder)
+    with pytest.raises(OSError) as busy:
+        listener.bind_player_socket(8451)
+    assert busy.value.errno == code, platform
+    assert len(made) == sockets and all(s.closed for s in made)

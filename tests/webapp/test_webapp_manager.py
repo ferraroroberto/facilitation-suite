@@ -4,12 +4,16 @@ and still terminated by ``stop()``/``restart()`` when it is a process this manag
 
 from __future__ import annotations
 
+import contextlib
 import socket
 import subprocess
 import sys
+from collections.abc import Iterator
+from types import SimpleNamespace
 
 import pytest
 
+from app.webapp import manager as manager_module
 from app.webapp.manager import (
     OWNERSHIP_EXTERNAL,
     OWNERSHIP_NONE,
@@ -154,3 +158,22 @@ def test_child_pid_names_the_live_spawned_child_only(manager: WebappManager, own
     owned_process.kill()
     owned_process.wait(timeout=5)
     assert manager.child_pid is None
+
+
+@pytest.mark.parametrize(("platform", "refused"), [("win32", 10061), ("darwin", 61), ("linux", 111)])
+def test_the_port_probe_reads_each_platforms_refusal_as_free(
+    platform: str, refused: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers, asked = [0, refused], []  # connect_ex: 0 for a listener, else that OS's "connection refused"
+
+    @contextlib.contextmanager
+    def fake_socket(*_: object) -> Iterator[SimpleNamespace]:
+        yield SimpleNamespace(settimeout=lambda _s: None,
+                              connect_ex=lambda address: asked.append(address) or answers.pop(0))
+
+    monkeypatch.setattr(manager_module, "socket", SimpleNamespace(
+        socket=fake_socket, AF_INET=socket.AF_INET, SOCK_STREAM=socket.SOCK_STREAM))
+    probe = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8449))
+    assert probe.is_port_in_use() is True, platform
+    assert probe.is_port_in_use() is False, platform
+    assert asked == [("127.0.0.1", 8449)] * 2  # a wildcard bind is asked on loopback

@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import socket
 import struct
+import subprocess
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Optional
 
 import pytest
@@ -346,3 +348,59 @@ def test_only_a_quiz_session_gets_the_row_and_the_api_checks_on_demand(client, i
     lobby = next(n for n, it in enumerate(items) if it["id"] == "pq-lobby") + 1
     assert client.post(f"/api/actions/goto/{lobby}").status_code == 200
     assert client.get("/api/live").json()["state"]["quiz"]["reach"]["state"] == NOT_CONFIGURED  # the presenter chip
+
+
+# ---- the orphaned-cloudflared scan and kill per platform (faked: nothing is run) ----
+
+def _fake_processes(monkeypatch: pytest.MonkeyPatch, platform: str, run) -> list[list[str]]:  # noqa: ANN001
+    """``tunnel`` on ``platform`` with ``run`` as ``subprocess.run``; returns the spawned commands."""
+    spawned: list[list[str]] = []
+
+    def popen(cmd: list[str], **_: Any) -> SimpleNamespace:
+        spawned.append(cmd)
+        return SimpleNamespace(pid=77, poll=lambda: None)
+
+    monkeypatch.setattr(tunnel, "sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr(tunnel, "subprocess", SimpleNamespace(
+        run=run, Popen=popen, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
+    monkeypatch.setattr(tunnel, "shutil", SimpleNamespace(which=lambda _name: "cloudflared"))
+    return spawned
+
+
+def test_the_orphan_scan_parses_windows_powershell_pids(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ran: list[list[str]] = []
+
+    def run(cmd: list[str], **_: Any) -> SimpleNamespace:
+        ran.append(cmd)
+        return SimpleNamespace(stdout="4312\r\n9981\r\n\r\nWARNING: not a pid\r\n")
+
+    _fake_processes(monkeypatch, "win32", run)
+    assert tunnel._own_orphans(tmp_path / "it's here" / "cloudflared.yml") == [4312, 9981]
+    assert ran[0][0] == tunnel.POWERSHELL and "it''s here" in ran[0][-1]  # the path is a quoted literal
+
+
+def test_a_windows_orphan_scan_that_times_out_names_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def run(cmd: list[str], **_: Any) -> None:
+        raise subprocess.TimeoutExpired(cmd, 20)
+
+    _fake_processes(monkeypatch, "win32", run)
+    assert tunnel._own_orphans(tmp_path / "cloudflared.yml") == []
+
+
+@pytest.mark.parametrize(("platform", "killed"), [("win32", ["4312"]), ("darwin", []), ("linux", [])])
+def test_start_ends_orphans_only_where_they_can_be_listed(
+    platform: str, killed: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran: list[list[str]] = []
+
+    def run(cmd: list[str], **_: Any) -> SimpleNamespace:
+        ran.append(cmd)
+        return SimpleNamespace(stdout="4312\r\n")
+
+    spawned = _fake_processes(monkeypatch, platform, run)
+    config = tmp_path / "cloudflared.yml"
+    config.write_text("ingress: []\n", encoding="utf-8")
+    assert tunnel.Tunnel(config).start() is True and len(spawned) == 1
+    assert [cmd for cmd in ran if cmd[0] == "taskkill"] == [["taskkill", "/F", "/T", "/PID", p] for p in killed]
+    if platform != "win32":
+        assert ran == []  # no PowerShell scan off Windows
