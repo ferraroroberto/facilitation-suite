@@ -203,3 +203,50 @@ def test_tray_bat_routes_a_missing_helper_restart_to_the_standalone_restart() ->
     assert "-m scripts.standalone_restart verify" in text
     # The helper path keeps its own invocation, ahead of both standalone labels.
     assert text.index('-m src.ps_script "%TRAY_PS%" launch') < text.index("\n:standalone_start")
+
+
+# ---- the process and listener scans per platform (recorded output, nothing is run) ----
+
+def test_the_windows_process_scan_parses_recorded_powershell_json(monkeypatch) -> None:
+    replies = [
+        '[{"pid":4,"ppid":0,"cmd":null},{"pid":812,"ppid":4,"cmd":"pythonw.exe launcher.py tray"}]\r\n',
+        '{"pid":812,"ppid":4,"cmd":"pythonw.exe"}\r\n',  # one row: ConvertTo-Json gives a bare object
+        "",
+    ]
+    monkeypatch.setattr(sr, "_powershell", lambda _script: replies.pop(0))
+    assert sr.list_processes() == [sr.Proc(4, 0, ""), sr.Proc(812, 4, "pythonw.exe launcher.py tray")]
+    assert sr.list_processes() == [sr.Proc(812, 4, "pythonw.exe")]
+    assert sr.list_processes() == []
+
+
+def test_the_windows_listener_scan_parses_recorded_powershell_pids(monkeypatch) -> None:
+    monkeypatch.setattr(sr, "_powershell", lambda _script: "8120\r\n8120\r\n9044\r\n")
+    assert sr.listener_pids([8449, 8451]) == {8120, 9044}
+
+
+@pytest.mark.parametrize(
+    ("platform", "venv", "python"),
+    [
+        ("win32", r"X:\apps\facilitation-suite\.venv", r"X:\apps\facilitation-suite\.venv\Scripts\python.exe"),
+        ("darwin", "/Users/example/facilitation-suite/.venv", "/Users/example/facilitation-suite/.venv/bin/python"),
+        ("linux", "/home/example/facilitation-suite/.venv", "/home/example/facilitation-suite/.venv/bin/python"),
+    ],
+)
+def test_each_platforms_command_lines_are_matched_by_the_venv_path(platform: str, venv: str, python: str) -> None:
+    # A macOS framework Python re-executes itself and can report this image path, which names no venv.
+    framework = "/Library/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python"
+    table = [
+        sr.Proc(10, 1, f"{python} scripts/launcher.py tray"),
+        sr.Proc(11, 10, f"{python} -m app.webapp.serve"),
+        sr.Proc(12, 1, f"{framework} -m app.webapp.serve"),
+    ]
+    assert sr.select_targets(table, {11, 12}, Path(venv), set()) == [10, 11], platform
+
+
+def test_on_macos_and_linux_the_windows_scan_stops_before_ending_anything(monkeypatch) -> None:
+    # Neither has SystemRoot nor Windows PowerShell: the scan fails there and nothing is ended.
+    monkeypatch.delenv("SystemRoot", raising=False)
+    monkeypatch.setattr(sr, "app_ports", lambda: [8449])
+    monkeypatch.setattr(sr, "_end_tree", lambda pid: pytest.fail(f"ended {pid}"))
+    with pytest.raises(KeyError, match="SystemRoot"):
+        sr.stop()

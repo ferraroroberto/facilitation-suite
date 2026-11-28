@@ -90,7 +90,13 @@
                                .ratchets/windows-only.json, which is empty;
                                the Mac nightly leaves that marker out. Whole tree,
                                never routed; exit 3 is NOT CONFIRMED and fails.
-     11g. install standard ratchet - no installer module missing, undeclared or behind the
+     11g. probe fake ratchet  - every module in `[probe_fake_ratchet] probes` (one that
+                               reads processes, ports or listeners) has a test faking
+                               each platform, beyond .ratchets/probe-fake.json, and a
+                               branch that changes one changes such a test too; it
+                               prints MAC_NIGHTLY: unverified then. Exit 3 is
+                               NOT CONFIRMED and fails.
+     11h. install standard ratchet - no installer module missing, undeclared or behind the
                                scaffold's, no [install.migrate] that does not parse, no
                                docs/install.md without Install, Update and Migrate, beyond
                                .ratchets/install-standard.json, which is empty. Exit 3 is
@@ -222,6 +228,8 @@ Invoke-Stage "ux surface ratchet"      { & $py "scripts/ux_surface_ratchet.py" }
 Invoke-Stage "request budget ratchet"  { & $py "scripts/request_budget_ratchet.py" }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
 Invoke-Stage "windows only ratchet"    { & $py "scripts/windows_only_ratchet.py" }
+# Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
+Invoke-Stage "probe fake ratchet"      { & $py "scripts/probe_fake_ratchet.py" }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
 Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
