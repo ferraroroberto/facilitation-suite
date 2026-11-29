@@ -121,6 +121,34 @@ def test_connect_saves_the_token_and_reconnect_replaces_it(app_login: Any, isola
     assert list(read_env()).count(REFRESH_KEY) == 1
 
 
+def test_a_poll_never_pairs_a_finished_login_with_an_account_checked_before_it(
+    app_login: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The page's poll asks for the account and the login together: a login that ends while Spotify
+    is being asked must not read ``done`` beside the account from before its token was saved."""
+    c, login = app_login
+    c.post("/api/settings/spotify/connect")
+    music = c.app.state.music
+    check = music.spotify_account
+
+    def login_ends_after_the_check(**kwargs: Any) -> dict:
+        account = check(**kwargs)
+        login.open_browser.answer()
+        end = time.time() + 5
+        while not login.snapshot()["done"] and time.time() < end:
+            time.sleep(0.01)
+        return account
+
+    monkeypatch.setattr(music, "spotify_account", login_ends_after_the_check)
+    body = c.get("/api/settings/spotify").json()
+    assert login.snapshot()["done"]  # the login really did end inside that request
+    assert (body["state"], body["login"]["state"]) == ("not_configured", "waiting")
+
+    monkeypatch.setattr(music, "spotify_account", check)
+    after = c.get("/api/settings/spotify").json()
+    assert (after["state"], after["login"]["state"]) == ("token_expired", "done")
+
+
 def test_a_refused_or_foreign_answer_fails_and_keeps_the_old_token(app_login: Any) -> None:
     c, login = app_login
     set_value(REFRESH_KEY, "old-token")

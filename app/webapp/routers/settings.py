@@ -313,24 +313,31 @@ def default_font(request: Request) -> FileResponse:
 # ---------------------------------------------------------------- Spotify
 
 
-def spotify_payload(request: Request, account: dict[str, Any]) -> dict[str, Any]:
+def spotify_payload(account: dict[str, Any], login: dict[str, Any]) -> dict[str, Any]:
     """The account for Settings → Music: states and names only — never the client id or a token."""
     return {**account, "client_id_set": bool(get_value(CLIENT_ID_KEY)), "logged_in": bool(get_value(REFRESH_KEY)),
-            "login": request.app.state.spotify_login.snapshot()}
+            "login": login}
+
+
+async def checked_spotify(request: Request, *, fresh: bool = False) -> dict[str, Any]:
+    """The account asked in a worker thread, beside the login as it stood before that."""
+    # Login first: one that reads done here saved its token before the account is checked. Read
+    # afterwards, a login ending mid-check reads done beside the account from before it.
+    login = request.app.state.spotify_login.snapshot()
+    account = await run_on(OUTBOUND, request.app.state.music.spotify_account, fresh=fresh)
+    return spotify_payload(account, login)
 
 
 @router.get("/spotify", dependencies=[Depends(require("music"))])
 async def get_spotify(request: Request) -> dict[str, Any]:
     """The Spotify account's state (asks Spotify at most every 30 s, in a worker thread)."""
-    account = await run_on(OUTBOUND, request.app.state.music.spotify_account)
-    return spotify_payload(request, account)
+    return await checked_spotify(request)
 
 
 @router.post("/spotify/check", dependencies=[Depends(require("music"))])
 async def check_spotify(request: Request) -> dict[str, Any]:
     """Ask Spotify now."""
-    account = await run_on(OUTBOUND, request.app.state.music.spotify_account, fresh=True)
-    return spotify_payload(request, account)
+    return await checked_spotify(request, fresh=True)
 
 
 @router.post("/spotify/connect", dependencies=[Depends(require("music"))])
@@ -340,4 +347,4 @@ async def connect_spotify(request: Request) -> dict[str, Any]:
     require_local(request, "Spotify can only be connected on this PC")
     await run_on(PROCESSES, request.app.state.spotify_login.start)
     account = {"state": "unknown", "detail": "Waiting for the Spotify login", "device": "", "checked_at": None}
-    return spotify_payload(request, account)
+    return spotify_payload(account, request.app.state.spotify_login.snapshot())
