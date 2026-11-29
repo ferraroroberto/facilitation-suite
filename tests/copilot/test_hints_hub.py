@@ -113,6 +113,21 @@ def test_chain_falls_back_then_stops_on_a_dead_hub() -> None:
     assert asked == ["claude_haiku"] and answer.failure == "hub_down"
 
 
+def test_chain_asks_no_further_model_once_stopped() -> None:
+    asked: list[str] = []
+
+    def slow(model: str, messages: list, timeout: float) -> str:
+        asked.append(model)
+        raise HubTimeout(f"{model} silent")
+
+    answer = ask_chain(slow, ["a", "b"], [], 20, stopped=lambda: bool(asked))  # ended during the first call
+    assert asked == ["a"] and answer.failure == "timeout" and "a silent" in answer.detail
+
+    asked.clear()
+    answer = ask_chain(slow, ["a", "b"], [], 20, stopped=lambda: True)  # ended before any call
+    assert asked == [] and answer.failure == "stopped"
+
+
 def test_chain_keeps_to_one_time_budget() -> None:
     now = [0.0]
 

@@ -8,12 +8,14 @@ twelve words, each typed ``next_q`` (a question to ask next), ``notice`` (someth
 following up) or ``recap`` (a point worth summing up). No hint is a fine answer. A ``drift`` hint
 (the agenda is slipping) never comes from a model: the copilot computes it from the same clocks
 (``drift_now``) and shows it itself. An answer that is not that JSON counts as a failure of the model that gave it, and
-the next model in the chain is asked within what is left of the time budget.
+the next model in the chain is asked within what is left of the time budget, unless the caller says
+the run it asks for has ended.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from collections.abc import Callable, Sequence
@@ -21,6 +23,8 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from src.copilot.hub_client import HubDown, HubFailure, HubTimeout
+
+logger = logging.getLogger(__name__)
 
 HINT_TYPES = ("next_q", "notice", "drift", "recap")
 MODEL_HINT_TYPES = ("next_q", "notice", "recap")  # drift is measured from the clocks, never asked of a model
@@ -63,7 +67,7 @@ class Answer:
     hints: list[Hint] = field(default_factory=list)
     model: str = ""
     text: str = ""  # a text answer (the rolling summary) instead of hints
-    failure: str = ""  # "" | "hub_down" | "timeout" | "error"
+    failure: str = ""  # "" | "hub_down" | "timeout" | "error" | "stopped" (ended before any model was asked)
     detail: str = ""
 
 
@@ -241,13 +245,18 @@ def model_chain(hint_models: Sequence[str], local_model: str, local_only: bool) 
 
 def ask_chain(complete: Complete, models: Sequence[str], messages: list[dict[str, str]], budget_s: float,
               clock: Callable[[], float] = time.monotonic,
-              parse: Callable[[str], list[Hint] | str] = parse_hints) -> Answer:
+              parse: Callable[[str], list[Hint] | str] = parse_hints,
+              stopped: Callable[[], bool] = lambda: False) -> Answer:
     """Ask each model in turn within one time budget. Every model sits behind the same hub, so a hub
     that does not answer at all ends the chain at once. ``parse`` turns an answer into hints or a
-    text, and raises ``HintFormatError`` when it is neither."""
+    text, and raises ``HintFormatError`` when it is neither. ``stopped`` is checked before each model:
+    once true, no further one is asked and the last failure stands (``stopped`` when none was asked)."""
     deadline = clock() + budget_s
     answer = Answer(failure="error", detail="no model is configured")
-    for model in models:
+    for index, model in enumerate(models):
+        if stopped():
+            logger.info("ℹ️ copilot: ended — %s and any model after it not asked", model)
+            return answer if index else Answer(failure="stopped", detail="ended before a model was asked")
         left = deadline - clock()
         if left <= 0.5:
             break

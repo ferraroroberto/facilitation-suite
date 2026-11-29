@@ -4,7 +4,8 @@
 or error status (or a fixed sentence); ``POST /v1/chat/completions`` answers each model with its scripted hints JSON, and a
 rolling-summary request with ``summary``. A model in
 ``failing`` gets an HTTP 500, ``delay_s`` holds every answer back (a slow hub). Every call is
-recorded with the form fields or JSON body it carried. Synthetic data only.
+recorded with the form fields or JSON body it carried; ``received`` has its path as soon as it
+arrives, before any delay. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ class _QuietServer(ThreadingHTTPServer):
 class FakeHub:
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
+        self.received: list[str] = []  # paths, noted before ``delay_s``: a call still on the wire
         self.transcripts: list[str | dict[str, Any] | int] = []
         self.answers: dict[str, Any] = {}  # model → the hints object (or raw text) it answers
         self.failing: set[str] = set()
@@ -43,6 +45,7 @@ class FakeHub:
 
             def do_POST(self) -> None:  # noqa: N802 — http.server's name
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                hub.received.append(self.path)
                 if hub.delay_s:
                     time.sleep(hub.delay_s)
                 if self.path == "/v1/audio/transcriptions":
