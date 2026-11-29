@@ -30,7 +30,7 @@ home-head       = { src = "app/webapp/static/_vendored/home-head", sha = "a43dfb
 icon-button     = { src = "app/webapp/static/_vendored/icon-button", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/icon-button" }
 segmented       = { src = "app/webapp/static/_vendored/segmented", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/segmented" }
 text-size       = { src = "app/webapp/static/_vendored/text-size", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/text-size" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "b52fce0c8f39a5f0f4c04615b4e21a0bcf5d46d6", dest = "app/webapp/static/_vendored/page-foot" }
 usage-log       = { src = "app/webapp/static/_vendored/usage-log", sha = "bfc660da641a05baf818d6ff7302bdd91b7d9a78", dest = "app/webapp/static/_vendored/usage-log" }
 action-row      = { src = "app/webapp/static/_vendored/action-row", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/action-row" }
 usage_log       = { src = "src/usage_log.py", sha = "78635aa74a92b9622326cb53992e0634fbaf6246", dest = "src/usage_log.py" }
@@ -91,7 +91,7 @@ windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "7c49213
 # Needs Node and ruff in the gate's venv; a detector that cannot run exits 3, which fails
 # the gate. Vendored copies are duplicates by design, so they are excluded. Procedure +
 # limits: project-scaffolding docs/static-ratchet.md.
-self_restart = { src = "src/self_restart.py", sha = "48602060fffdacbcdcdde66b9886c6471d835ff3", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "b52fce0c8f39a5f0f4c04615b4e21a0bcf5d46d6", dest = "src/self_restart.py" }
 installer = { src = "src/installer.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/installer.py" }
 installer_migrate = { src = "src/installer_migrate.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/installer_migrate.py" }
 installer_declaration = { src = "src/installer_declaration.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/installer_declaration.py" }
