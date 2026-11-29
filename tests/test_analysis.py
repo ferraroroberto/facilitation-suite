@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -124,6 +125,37 @@ def test_a_run_writes_the_report_and_shows_it_as_a_draft(hub_app, fake: FakeHub)
 
         again = _run(pc, sid)  # a second run never overwrites the first
         assert again["job"]["report"] == report.stem + "-2.md" and len(again["reports"]) == 2
+
+
+def test_a_run_that_ends_while_the_card_is_read_is_never_done_without_its_report(
+        hub_app, fake: FakeHub, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.webapp.routers import results
+    from src.results import analysis_run
+
+    sid, _ = hub_app.state.demo
+    fake.answers["strong"] = REPORT
+    listed = threading.Event()
+    real_facts, real_complete = results.analysis_facts, analysis_run.complete
+
+    def held_complete(*args, **kwargs):
+        assert listed.wait(10)  # no answer until report/ has been listed once
+        return real_complete(*args, **kwargs)
+
+    def facts_then_the_run_ends(folder: Path, captured: int) -> dict:
+        facts = real_facts(folder, captured)
+        listed.set()
+        for thread in threading.enumerate():
+            if thread.name == f"analysis-{sid}":
+                thread.join(10)
+        return facts
+
+    monkeypatch.setattr(analysis_run, "complete", held_complete)
+    monkeypatch.setattr(results, "analysis_facts", facts_then_the_run_ends)
+    with TestClient(hub_app, client=("127.0.0.1", 50000)) as pc:
+        during = pc.post(f"/api/sessions/{sid}/analysis/run").json()
+        assert during["job"]["running"] or during["reports"] == [during["job"]["report"]], during
+        after = pc.get(f"/api/sessions/{sid}/analysis").json()
+        assert after["job"]["state"] == "done" and after["reports"] == [after["job"]["report"]]
 
 
 def test_a_failing_model_falls_back_and_a_dead_hub_says_so(hub_app, fake: FakeHub) -> None:

@@ -122,8 +122,11 @@ def analysis(request: Request, sid: str) -> dict[str, Any]:
     app can run it through the hub, and the current or last run."""
     folder, session = _load(request, sid)
     runs = request.app.state.analysis
+    # Read before report/ is listed: a run is marked done only once its report is on disk, so a done job is
+    # never sent with a listing that misses it (the card stops polling on done).
+    job = runs.job(sid)
     return {**analysis_facts(folder, len(load_results(folder, session)["activities"])),
-            "run_unavailable": runs.unavailable(), "job": runs.job(sid)}
+            "run_unavailable": runs.unavailable(), "job": job}
 
 
 @router.post("/analysis/run")
