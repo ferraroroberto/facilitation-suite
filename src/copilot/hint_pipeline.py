@@ -166,7 +166,10 @@ class HintPipeline:
             else:
                 answer = ask_chain(lambda m, msgs, t, url=cfg.hub_url: complete(url, m, msgs, timeout=t),
                                    self.ctx.models(run), request.messages, cfg.hint_timeout_s,
-                                   parse=lambda text: parse_hints(text, MODEL_HINT_TYPES))
+                                   parse=lambda text: parse_hints(text, MODEL_HINT_TYPES), stopped=run.stopped.is_set)
+            if answer.failure == "stopped":  # nothing reached the hub: the cap gets its place back
+                self.ctx.on_loop(self.limit.refund)
+                return
             self.ctx.on_loop(self._answered, run, request, answer, time.time())
 
     def _answered(self, run: Run, request: _HintRequest, answer: Answer, done_at: float) -> None:

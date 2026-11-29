@@ -15,6 +15,7 @@ import pytest
 from src.config import CopilotConfig, load_config
 from src.copilot.audio import read_pcm, write_wav
 from src.copilot.context import Run
+from src.copilot.hints import Line
 from src.copilot.service import CopilotError, CopilotService
 from src.jsonl import read_jsonl
 from src.live.actions import ACTIONS, Action, run_action
@@ -273,6 +274,37 @@ def test_a_hint_the_worker_picks_up_after_switching_off_is_never_asked(live: Liv
     copilot.hinting.limit.take(0)
     copilot.hinting.worker(run)
     assert hub_fake.hint_calls() == [] and not copilot.hinting.limit.calls
+
+
+def test_switching_off_during_a_failing_call_asks_no_further_model(live: LiveHub, hub_fake: FakeHub) -> None:
+    copilot, _ = make(live, hub_url=hub_fake.url, capture="off", summary_interval_s=0, **FAST)
+    hub_fake.delay_s = 0.5  # the first model is still thinking when Copilot goes off, then fails
+    hub_fake.failing.add("claude_haiku")
+    before = set(threading.enumerate())
+    copilot.start()
+    workers = [t for t in set(threading.enumerate()) - before if t.name in ("copilot-hints", "copilot-summary")]
+    copilot.inject([("them", "The first point")])  # asks for a hint and for a summary
+    wait_for(lambda: len(hub_fake.received) == 2)
+    copilot.stop()
+    for worker in workers:
+        worker.join(10)
+    assert len(workers) == 2 and not any(worker.is_alive() for worker in workers)
+    assert [c["model"] for c in hub_fake.hint_calls()] == ["claude_haiku"]
+    assert [c["model"] for c in hub_fake.summary_calls()] == ["claude_haiku"]
+
+
+def test_a_summary_the_worker_picks_up_after_switching_off_is_never_asked(live: LiveHub, hub_fake: FakeHub) -> None:
+    copilot, _ = make(live, hub_url=hub_fake.url, capture="off", summary_interval_s=0, **FAST)
+    run = Run(live.session_id, "en", False)
+    copilot._run = run  # no worker serves it: the request waits until the call below
+    copilot.summariser.add(Line("them", "Releases slip because changes come late", time.time()))
+    copilot.summariser.maybe_refresh()
+    run.stopped.set()
+    run.summaries.put(None)
+    copilot.summariser.worker(run)
+    assert hub_fake.received == [] and not copilot.summariser.limit.calls
+    assert copilot.snapshot()["problems"] == []
+    assert not (live.folder / "live" / "copilot" / "hints.jsonl").exists()
 
 
 def test_the_playbook_feeds_the_hint_prompt_and_a_changed_file_is_read_again(live: LiveHub, hub_fake: FakeHub) -> None:

@@ -100,7 +100,8 @@ class SummaryPipeline:
                 return
             cfg = self.ctx.config()
             answer = ask_chain(lambda m, msgs, t, url=cfg.hub_url: complete(url, m, msgs, timeout=t, max_tokens=SUMMARY_MAX_TOKENS),
-                               self.ctx.models(run), request.messages, SUMMARY_TIMEOUT_S, parse=parse_summary)
+                               self.ctx.models(run), request.messages, SUMMARY_TIMEOUT_S, parse=parse_summary,
+                               stopped=run.stopped.is_set)
             self.ctx.on_loop(self._answered, run, request, answer, time.time())
 
     def _answered(self, run: Run, request: _SummaryRequest, answer: Answer, done_at: float) -> None:
@@ -108,6 +109,10 @@ class SummaryPipeline:
         if request.gen != self._gen or run.session_id != live.session_id:
             return  # the transcript it summarised is gone (a reset, another session)
         self._in_flight = False
+        if answer.failure == "stopped":  # nothing reached the hub: no call to log, count or report
+            self._unsummarised = request.lines + self._unsummarised
+            self.limit.refund()
+            return
         lag_ms = int((done_at - request.trigger_at) * 1000)
         folder = self.ctx.folder()
         stamp = datetime.now(UTC).isoformat(timespec="milliseconds")
