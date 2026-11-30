@@ -63,6 +63,7 @@
 /src/installer_inplace.py
 /src/installer_migrate.py
 /src/no_window.py
+/src/ports_scan.py
 /src/ps_script.py
 /src/request_timing.py
 /src/restart_check.py
