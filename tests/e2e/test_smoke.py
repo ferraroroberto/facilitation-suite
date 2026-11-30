@@ -1,5 +1,5 @@
 """Smoke: the app shell loads in both themes, the nav switches panes, Settings opens in its five
-sections and the presenter's music chip deep-links to Settings → Music (#110),
+sections (its data structure viewer walked) and the presenter's music chip deep-links to Settings → Music (#110),
 and on a phone the vendored nav owns `.app`'s padding (safe area on top, the
 floating tab bar's reserve at the bottom) on both nav pages, where the rendered geometry also
 holds: no sideways scroll, tabs that reach 44px and never overlap (#224). The quiz player
@@ -12,6 +12,7 @@ import re
 import yaml
 from playwright.sync_api import Browser, Page, expect
 
+from tests.e2e._data_structure import seed_usage_log, walk_data_structure
 from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap
 from tests.e2e._page_errors import record_page_errors
 from tests.e2e._surface import surface
@@ -49,12 +50,14 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
     expect(page.locator("#paneSessions")).to_be_hidden()
     surface(page, "plan.empty")
 
+    seed_usage_log(webapp.root)
     page.locator("#panePlan [data-open-settings]").click()
     expect(page.locator("#paneSettings")).to_be_visible()
     expect(page.locator("#paneSettings .settings-group-label")).to_have_text(
         ["Appearance", "Available features", "Stage defaults", "Music", "Chat reader", "Clicking the stage", "Copilot overlay",
-         "Copilot recordings", "Remote control", "About"])
+         "Copilot recordings", "Remote control", "Data structure", "About"])
     surface(page, "settings.pane")
+    walk_data_structure(page)
     # Available features: switching Music off takes its section away at once; on again brings it back
     music = page.locator('#paneSettings [data-feature-key="music"] [role="switch"]')
     music.click()

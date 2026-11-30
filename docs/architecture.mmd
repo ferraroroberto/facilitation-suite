@@ -111,6 +111,8 @@ flowchart LR
   settingsr --> obs
   deck["Stream Deck · fleet plugin (fleet-config#1006)"] -->|POST /api/actions/id| actionsr["routers/actions.py<br/>one URL per button"]
   actionsr --> acts
+  appv -->|Settings → Data structure| schemar["routers/data_structure.py<br/>GET /api/schema: structure only, never a row"]
+  schemar --> schemaread["src/schema_routes.py (vendored)<br/>read-only, writes nothing beside a database → usage.sqlite3"]
   appv --> resultsr["routers/results.py<br/>results · session PDF · Excel · Zoom check · conversation"]
   appv --> rebuildr["routers/rebuild.py<br/>preview · apply · undo"]
   rebuildr --> rebuild["src/activities/rebuild.py<br/>replay of frozen captures · backup in live/rebuild-backup-*"]

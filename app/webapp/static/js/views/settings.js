@@ -4,7 +4,7 @@
 // switched off takes its groups below away), Stage defaults (the theme and lettering new sessions start
 // from, and the stage library of fonts and themes), Music (the Spotify account and the default
 // fades), Live tools (OBS, the chat reader, the Copilot overlay and recordings, the Stream Deck
-// buttons, the phone remote) and About (build, credits). Each section has a deep link,
+// buttons, the phone remote) and About (the data structure, build, credits). Each section has a deep link,
 // /#settings/<section> (the presenter's music chip opens /#settings/music).
 
 import { icon } from '/static/_vendored/icons/icons.js';
@@ -14,6 +14,7 @@ import { APP, api, esc, plural, toast, currentAppearance, onAppearance, setAppea
 import { formDialog, sheetDialog } from '/static/js/dialogs.js';
 import { fontEditorHtml, letteringLabel, themeOptions, wireFontEditor } from '/static/js/font-editor.js';
 import { words } from '/static/js/stage-words.js';
+import { dataStructureGroup, refreshDataStructure } from '/static/js/views/data-structure-card.js';
 import { overlayGroup } from '/static/js/views/overlay-card.js';
 import { recordingGroup } from '/static/js/views/recording-card.js';
 import { featuresGroup, offKeys } from '/static/js/views/features-card.js';
@@ -71,7 +72,10 @@ export async function mount(el) {
   await load();
 }
 
-export function show() { load(); }
+export function show() {
+  refreshDataStructure();
+  load();
+}
 
 /** A deep link, /#settings/<section>: the next drawing of the page scrolls to that section. */
 export function focusSection(name) {
@@ -129,7 +133,7 @@ function render() {
   root.appendChild(section('stage', [stageGroup()]));
   if (!off.has('music')) root.appendChild(section('music', [musicGroup()]));
   root.appendChild(section('live', liveTools));
-  root.appendChild(section('about', [aboutGroup()]));
+  root.appendChild(section('about', [dataStructureGroup(), aboutGroup()]));
   scrollToWanted();
 }
 

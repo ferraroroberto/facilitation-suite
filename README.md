@@ -74,7 +74,7 @@ Each feature has its own reference in `docs/`:
 - **Stream Deck** — every live control as one URL: [docs/stream-deck.md](docs/stream-deck.md)
 - **The chat reader (Zoom, Teams or Meet)** — how answers are read locally: [docs/chat-reader.md](docs/chat-reader.md)
 - **Live copilot** — your mic and the call recorded and transcribed through the local hub, discreet hints on the presenter and an always-on-top overlay, a workshop or a one-to-one interview mode, and an after-call transcript and summary from the podcast recorder's per-side tracks: [docs/copilot.md](docs/copilot.md)
-- **Settings** and **Configuration** — [docs/settings.md](docs/settings.md), [docs/configuration.md](docs/configuration.md)
+- **Settings** and **Configuration** (including the read-only data structure viewer for the app's SQLite file) — [docs/settings.md](docs/settings.md), [docs/configuration.md](docs/configuration.md)
 - **Sessions** — the session folder: [docs/sessions.md](docs/sessions.md)
 - **Running and operating** — appearance, HTTPS, logs: [docs/operations.md](docs/operations.md)
 - **UX surface map** — every tab, card, sheet, dialog, menu, Settings group, cockpit card, stage rendering, remote and player screen, one entry each with the `data-surface` id its root carries: [docs/ux-surface-map.md](docs/ux-surface-map.md)
