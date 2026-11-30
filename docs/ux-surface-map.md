@@ -39,7 +39,7 @@ Walked 2026-11-18 against build `0d935a0`, at widths 390, 1280, themes light, da
 | [Plan](#plan) | 30 |
 | [Groups](#groups) | 4 |
 | [Results](#results) | 13 |
-| [Settings](#settings) | 21 |
+| [Settings](#settings) | 23 |
 | [Presenter cockpit](#presenter-cockpit) | 31 |
 | [Stage](#stage) | 20 |
 | [Phone remote](#phone-remote) | 10 |
@@ -298,15 +298,15 @@ flowchart LR
   s1(["Page header · App chrome"])
   s9(["Import PowerPoint dialog · PowerPoint import"])
   s24(["Plan tab · Plan"])
-  s92(["Go live picker · Presenter cockpit"])
-  s123(["Stage · Stage"])
+  s94(["Go live picker · Presenter cockpit"])
+  s125(["Stage · Stage"])
   s58(["Results tab · Results"])
   s74(["Stage defaults group · Settings"])
   s75(["Lettering sheet · Settings"])
   s40(["Item editor · Plan"])
   s54(["Groups tab · Groups"])
   s63(["Result detail · Results"])
-  s102(["Copilot panel · Presenter cockpit"])
+  s104(["Copilot panel · Presenter cockpit"])
   s0 -->|"Sessions"| s10
   s5 -->|"/#sessions/<id>"| s17
   s6 -->|"New session"| s13
@@ -328,8 +328,8 @@ flowchart LR
   s17 -->|"Ready for the live session"| s23
   s17 -->|"Import PowerPoint"| s9
   s17 -->|"Edit plan"| s24
-  s17 -->|"Open presenter"| s92
-  s17 -->|"Open stage window"| s123
+  s17 -->|"Open presenter"| s94
+  s17 -->|"Open stage window"| s125
   s19 -->|"the same card"| s58
   s20 -->|"the lettering editor"| s21
   s20 -->|"Reset all to defaults"| s22
@@ -342,7 +342,7 @@ flowchart LR
   s58 -->|"no session"| s10
   s63 --> s19
   s75 -->|"the editor"| s21
-  s102 -->|"Edit, Session"| s17
+  s104 -->|"Edit, Session"| s17
 ```
 
 ### `sessions.tab` Sessions tab
@@ -1261,15 +1261,17 @@ flowchart LR
   s87["Remote control group"]
   s88["Phone remote sheet"]
   s89["Stream Deck buttons sheet"]
-  s90["About group"]
-  s91["Credits sheet"]
+  s90["Data structure group"]
+  s91["Data structure sheet"]
+  s92["About group"]
+  s93["Credits sheet"]
   s1(["Page header · App chrome"])
   s5(["Deep links · App chrome"])
   s6(["Form dialog · Dialog builders"])
   s20(["Session settings card · Sessions"])
   s21(["Lettering editor · Sessions"])
-  s95(["Status chips · Presenter cockpit"])
-  s102(["Copilot panel · Presenter cockpit"])
+  s97(["Status chips · Presenter cockpit"])
+  s104(["Copilot panel · Presenter cockpit"])
   s1 -->|"the gear"| s71
   s5 -->|"/#settings/<section>"| s71
   s6 -->|"Connection"| s80
@@ -1288,6 +1290,7 @@ flowchart LR
   s71 --> s86
   s71 --> s87
   s71 --> s90
+  s71 --> s92
   s74 -->|"Lettering and timers"| s75
   s74 -->|"Stage library"| s76
   s75 -->|"the editor"| s21
@@ -1297,9 +1300,10 @@ flowchart LR
   s84 -->|"Look"| s85
   s87 -->|"Phone remote"| s88
   s87 -->|"Stream Deck buttons"| s89
-  s90 -->|"Credits"| s91
-  s95 -->|"Music"| s77
-  s102 -->|"Overlay settings"| s71
+  s90 -->|"a database row"| s91
+  s92 -->|"Credits"| s93
+  s97 -->|"Music"| s77
+  s104 -->|"Overlay settings"| s71
 ```
 
 ### `settings.pane` Settings page
@@ -1330,6 +1334,7 @@ flowchart LR
   - [Copilot overlay group](#settingsoverlay-copilot-overlay-group)
   - [Copilot recordings group](#settingsrecording-retention-copilot-recordings-group)
   - [Remote control group](#settingsremote-control-remote-control-group)
+  - [Data structure group](#settingsdata-structure-data-structure-group)
   - [About group](#settingsabout-about-group)
 
 ### `settings.appearance` Appearance group
@@ -1517,6 +1522,34 @@ flowchart LR
 - **Does:** Copy puts the full URL on the clipboard
 - **States:** loading, and the error text when the actions cannot be read
 
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** Settings → About → Data structure
+- **Holds:** one row per database the app writes (the usage log): how many tables it has, or Unknown
+- **Does:**
+  - a tap opens that database's sheet
+  - the files are read each time Settings opens, never on a poll
+- **States:**
+  - Checking… while an answer is awaited, when the row opens nothing
+  - Unknown when the database could not be read; never an empty one
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings → About → Data structure → a database
+- **Holds:**
+  - the tables as a list or a diagram of their links
+  - one table with its neighbours, columns, links and indexes
+  - Copy Mermaid, and Try again when the database could not be read
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+  - structure only, never a row of data
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so
+  - a database that could not be read says why
+
 ### `settings.about` About group
 
 - **Root:** none — a group built by the vendored settings-group inside `settings.pane`
@@ -1538,74 +1571,74 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s92["Go live picker"]
-  s93["Cockpit"]
-  s94["Cockpit header"]
-  s95["Status chips"]
-  s96["Keys sheet"]
-  s97["On stage now card"]
-  s98["Notes card"]
-  s99["Copilot card"]
-  s100["Copilot hints"]
-  s101["Interview mode"]
-  s102["Copilot panel"]
-  s103["Participants informed?"]
-  s104["Timing card"]
-  s105["Next card"]
-  s106["Music card"]
-  s107["Item controls card"]
-  s108["Capture controls"]
-  s109["Not on the map"]
-  s110["Map activity"]
-  s111["Break and breakout timer"]
-  s112["Quiz controls"]
-  s113["Feedback form controls"]
-  s114["Start a new game?"]
-  s115["Remove a player?"]
-  s116["Chat card"]
-  s117["Not counted bar"]
-  s118["Item strip"]
-  s119["Start the session over?"]
-  s120["Close the live session?"]
-  s121["Reset the session clock?"]
-  s122["Opening state"]
+  s94["Go live picker"]
+  s95["Cockpit"]
+  s96["Cockpit header"]
+  s97["Status chips"]
+  s98["Keys sheet"]
+  s99["On stage now card"]
+  s100["Notes card"]
+  s101["Copilot card"]
+  s102["Copilot hints"]
+  s103["Interview mode"]
+  s104["Copilot panel"]
+  s105["Participants informed?"]
+  s106["Timing card"]
+  s107["Next card"]
+  s108["Music card"]
+  s109["Item controls card"]
+  s110["Capture controls"]
+  s111["Not on the map"]
+  s112["Map activity"]
+  s113["Break and breakout timer"]
+  s114["Quiz controls"]
+  s115["Feedback form controls"]
+  s116["Start a new game?"]
+  s117["Remove a player?"]
+  s118["Chat card"]
+  s119["Not counted bar"]
+  s120["Item strip"]
+  s121["Start the session over?"]
+  s122["Close the live session?"]
+  s123["Reset the session clock?"]
+  s124["Opening state"]
   s17(["Session detail · Sessions"])
   s77(["Music group · Settings"])
-  s123(["Stage · Stage"])
+  s125(["Stage · Stage"])
   s71(["Settings page · Settings"])
-  s17 -->|"Open presenter"| s92
-  s92 -->|"Go live"| s93
-  s93 --> s94
-  s93 --> s95
-  s93 --> s97
-  s93 --> s98
-  s93 --> s99
-  s93 --> s104
-  s93 --> s105
-  s93 --> s106
-  s93 --> s107
-  s93 --> s116
-  s93 --> s118
-  s93 -->|"the keyboard icon"| s96
-  s94 -->|"Keyboard shortcuts"| s96
-  s94 -->|"Start the session over"| s119
-  s94 -->|"Close the live session"| s120
-  s95 -->|"Music"| s77
-  s95 -->|"Stage · not open"| s123
-  s99 -->|"Details"| s102
-  s99 -->|"switching on"| s103
-  s102 -->|"Overlay settings"| s71
-  s102 -->|"Edit, Session"| s17
-  s104 -->|"Reset clock"| s121
-  s107 -->|"a capture"| s108
-  s107 -->|"a quiz"| s112
-  s107 -->|"a feedback form"| s113
-  s107 -->|"a break"| s111
-  s108 -->|"map answers"| s109
-  s108 -->|"a map activity"| s110
-  s112 -->|"New game"| s114
-  s112 -->|"remove a player"| s115
-  s116 -->|"a name"| s117
+  s17 -->|"Open presenter"| s94
+  s94 -->|"Go live"| s95
+  s95 --> s96
+  s95 --> s97
+  s95 --> s99
+  s95 --> s100
+  s95 --> s101
+  s95 --> s106
+  s95 --> s107
+  s95 --> s108
+  s95 --> s109
+  s95 --> s118
+  s95 --> s120
+  s95 -->|"the keyboard icon"| s98
+  s96 -->|"Keyboard shortcuts"| s98
+  s96 -->|"Start the session over"| s121
+  s96 -->|"Close the live session"| s122
+  s97 -->|"Music"| s77
+  s97 -->|"Stage · not open"| s125
+  s101 -->|"Details"| s104
+  s101 -->|"switching on"| s105
+  s104 -->|"Overlay settings"| s71
+  s104 -->|"Edit, Session"| s17
+  s106 -->|"Reset clock"| s123
+  s109 -->|"a capture"| s110
+  s109 -->|"a quiz"| s114
+  s109 -->|"a feedback form"| s115
+  s109 -->|"a break"| s113
+  s110 -->|"map answers"| s111
+  s110 -->|"a map activity"| s112
+  s114 -->|"New game"| s116
+  s114 -->|"remove a player"| s117
+  s118 -->|"a name"| s119
 ```
 
 ### `presenter.picker` Go live picker
@@ -1958,48 +1991,48 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s123["Stage"]
-  s124["Slide"]
-  s125["Break"]
-  s126["Breakout"]
-  s127["Activity"]
-  s128["Word cloud"]
-  s129["Map"]
-  s130["Scale"]
-  s131["Cards"]
-  s132["Feed"]
-  s133["Choice"]
-  s134["Stars"]
-  s135["NPS"]
-  s136["Number"]
-  s137["Who are you with?"]
-  s138["Join slide"]
-  s139["Feedback form slide"]
-  s140["Quiz"]
-  s141["Blackout"]
-  s142["Frozen capture"]
+  s125["Stage"]
+  s126["Slide"]
+  s127["Break"]
+  s128["Breakout"]
+  s129["Activity"]
+  s130["Word cloud"]
+  s131["Map"]
+  s132["Scale"]
+  s133["Cards"]
+  s134["Feed"]
+  s135["Choice"]
+  s136["Stars"]
+  s137["NPS"]
+  s138["Number"]
+  s139["Who are you with?"]
+  s140["Join slide"]
+  s141["Feedback form slide"]
+  s142["Quiz"]
+  s143["Blackout"]
+  s144["Frozen capture"]
   s17(["Session detail · Sessions"])
-  s95(["Status chips · Presenter cockpit"])
-  s17 -->|"Open stage window"| s123
-  s95 -->|"Stage · not open"| s123
-  s123 --> s124
-  s123 --> s125
-  s123 --> s126
-  s123 --> s127
-  s123 --> s141
-  s123 -->|"a capture's picture"| s142
-  s127 --> s128
-  s127 --> s129
-  s127 --> s130
-  s127 --> s131
-  s127 --> s132
-  s127 --> s133
-  s127 --> s134
-  s127 --> s135
-  s127 --> s136
-  s127 --> s137
-  s127 --> s138
-  s127 --> s140
+  s97(["Status chips · Presenter cockpit"])
+  s17 -->|"Open stage window"| s125
+  s97 -->|"Stage · not open"| s125
+  s125 --> s126
+  s125 --> s127
+  s125 --> s128
+  s125 --> s129
+  s125 --> s143
+  s125 -->|"a capture's picture"| s144
+  s129 --> s130
+  s129 --> s131
+  s129 --> s132
+  s129 --> s133
+  s129 --> s134
+  s129 --> s135
+  s129 --> s136
+  s129 --> s137
+  s129 --> s138
+  s129 --> s139
+  s129 --> s140
+  s129 --> s142
 ```
 
 ### `stage.live` Stage
@@ -2185,24 +2218,24 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s143["Remote navigation"]
-  s144["Remote live"]
-  s145["Remote with no live session"]
-  s146["Remote not paired"]
-  s147["Remote Copilot strip"]
-  s148["Remote quiz block"]
-  s149["Remote quiz locked"]
-  s150["Remote music block"]
-  s151["Remote chat"]
-  s152["Remote groups"]
-  s143 -->|"Live"| s144
-  s143 -->|"Chat"| s151
-  s143 -->|"Groups"| s152
-  s144 --> s147
-  s144 --> s148
-  s144 --> s150
-  s144 -->|"no session"| s145
-  s148 -->|"after Lock"| s149
+  s145["Remote navigation"]
+  s146["Remote live"]
+  s147["Remote with no live session"]
+  s148["Remote not paired"]
+  s149["Remote Copilot strip"]
+  s150["Remote quiz block"]
+  s151["Remote quiz locked"]
+  s152["Remote music block"]
+  s153["Remote chat"]
+  s154["Remote groups"]
+  s145 -->|"Live"| s146
+  s145 -->|"Chat"| s153
+  s145 -->|"Groups"| s154
+  s146 --> s149
+  s146 --> s150
+  s146 --> s152
+  s146 -->|"no session"| s147
+  s150 -->|"after Lock"| s151
 ```
 
 ### `remote.nav` Remote navigation
@@ -2325,30 +2358,30 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s153["Player loading"]
-  s154["Join"]
-  s155["Waiting"]
-  s156["Room poll"]
-  s157["Question"]
-  s158["Answer sent"]
-  s159["Result"]
-  s160["Removed"]
-  s161["Feedback form is open"]
-  s162["Form loading"]
-  s163["Feedback form"]
-  s164["Form sent"]
-  s165["Form closed"]
-  s166["Player theme toggle"]
-  s154 -->|"joined"| s155
-  s155 -->|"a question opens"| s157
-  s155 -->|"an activity a phone can answer goes on stage"| s156
-  s155 -->|"an open feedback form goes on stage"| s161
-  s157 -->|"after a tap"| s158
-  s159 -->|"removed by the host"| s160
-  s161 -->|"Open the form"| s163
-  s163 -->|"sent"| s164
-  s163 -->|"the form closed meanwhile"| s165
-  s164 -->|"Send another response, a fresh copy of the form"| s163
+  s155["Player loading"]
+  s156["Join"]
+  s157["Waiting"]
+  s158["Room poll"]
+  s159["Question"]
+  s160["Answer sent"]
+  s161["Result"]
+  s162["Removed"]
+  s163["Feedback form is open"]
+  s164["Form loading"]
+  s165["Feedback form"]
+  s166["Form sent"]
+  s167["Form closed"]
+  s168["Player theme toggle"]
+  s156 -->|"joined"| s157
+  s157 -->|"a question opens"| s159
+  s157 -->|"an activity a phone can answer goes on stage"| s158
+  s157 -->|"an open feedback form goes on stage"| s163
+  s159 -->|"after a tap"| s160
+  s161 -->|"removed by the host"| s162
+  s163 -->|"Open the form"| s165
+  s165 -->|"sent"| s166
+  s165 -->|"the form closed meanwhile"| s167
+  s166 -->|"Send another response, a fresh copy of the form"| s165
 ```
 
 ### `player.loading` Player loading
@@ -2595,6 +2628,7 @@ flowchart LR
 | [Settings page](#settingspane-settings-page) |  | [Copilot overlay group](#settingsoverlay-copilot-overlay-group) |
 | [Settings page](#settingspane-settings-page) |  | [Copilot recordings group](#settingsrecording-retention-copilot-recordings-group) |
 | [Settings page](#settingspane-settings-page) |  | [Remote control group](#settingsremote-control-remote-control-group) |
+| [Settings page](#settingspane-settings-page) |  | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Settings page](#settingspane-settings-page) |  | [About group](#settingsabout-about-group) |
 | [Stage defaults group](#settingsstage-defaults-stage-defaults-group) | Lettering and timers | [Lettering sheet](#settingslettering-lettering-sheet) |
 | [Stage defaults group](#settingsstage-defaults-stage-defaults-group) | Stage library | [Stage library sheet](#settingslibrary-stage-library-sheet) |
@@ -2605,6 +2639,7 @@ flowchart LR
 | [Copilot overlay group](#settingsoverlay-copilot-overlay-group) | Look | [How the overlay looks](#settingsoverlay-look-how-the-overlay-looks) |
 | [Remote control group](#settingsremote-control-remote-control-group) | Phone remote | [Phone remote sheet](#settingsremote-phone-remote-sheet) |
 | [Remote control group](#settingsremote-control-remote-control-group) | Stream Deck buttons | [Stream Deck buttons sheet](#settingsdeck-stream-deck-buttons-sheet) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [About group](#settingsabout-about-group) | Credits | [Credits sheet](#settingscredits-credits-sheet) |
 | [Go live picker](#presenterpicker-go-live-picker) | Go live | [Cockpit](#presentercockpit-cockpit) |
 | [Cockpit](#presentercockpit-cockpit) |  | [Cockpit header](#presenterheader-cockpit-header) |

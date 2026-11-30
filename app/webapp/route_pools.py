@@ -15,7 +15,7 @@ the pool of its kind:
   Settings saves never interleave their read-modify-write;
 * :data:`SESSION_WORK`: a session's heavy local work (printing the results
   PDFs, the wrap-up's rebuild, workbook and analysis, a group shuffle, a place
-  lookup in the gazetteer);
+  lookup in the gazetteer, reading a database's structure for Settings);
 * :data:`OUTBOUND`: calls that wait on the network (the Spotify account, the
   quiz link's public reach check).
 

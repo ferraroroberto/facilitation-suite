@@ -1455,6 +1455,7 @@ surfaces:
       - to: settings.overlay
       - to: settings.recording-retention
       - to: settings.remote-control
+      - to: settings.data-structure
       - to: settings.about
   - id: settings.appearance
     area: settings
@@ -1742,6 +1743,39 @@ surfaces:
       - Copy puts the full URL on the clipboard
     states:
       - loading, and the error text when the actions cannot be read
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - Settings → About → Data structure
+    holds:
+      - "one row per database the app writes (the usage log): how many tables it has, or Unknown"
+    does:
+      - a tap opens that database's sheet
+      - the files are read each time Settings opens, never on a poll
+    states:
+      - Checking… while an answer is awaited, when the row opens nothing
+      - Unknown when the database could not be read; never an empty one
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - Settings → About → Data structure → a database
+    holds:
+      - the tables as a list or a diagram of their links
+      - one table with its neighbours, columns, links and indexes
+      - Copy Mermaid, and Try again when the database could not be read
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+      - structure only, never a row of data
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so
+      - a database that could not be read says why
   - id: settings.about
     area: settings
     title: About group

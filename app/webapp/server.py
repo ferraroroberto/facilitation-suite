@@ -68,6 +68,7 @@ from app.webapp.routers import (
     activities,
     chat,
     copilot,
+    data_structure,
     forms,
     groups,
     live,
@@ -114,6 +115,7 @@ from src.room.controls import control_of
 from src.room.polls import JOIN_TYPE, RoomPolls
 from src.room.service import RoomService
 from src.runtime_data import runtime_data_dir, runtime_db_path
+from src.schema_routes import SchemaDatabase
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.sessions.store import SessionStore
 from src.static_versioning import AssetVersions
@@ -416,6 +418,9 @@ def create_app() -> FastAPI:
     # like every route; the quiz player app (app/webapp/player/) never mounts it.
     usage_db = runtime_db_path("facilitation-suite", USAGE_DB_FILE, env_var=USAGE_DB_ENV, create=True)
     app.include_router(usage_router(usage_db))
+    # Settings → Data structure: every SQLite file the app writes, by the path that writes it.
+    app.state.databases = (SchemaDatabase(id="usage", label="Usage log", path=usage_db),)
+    app.include_router(data_structure.router)
     # The build readout's restart sheet runs this repo's own `tray.bat --restart`, for this PC and any
     # paired phone (the same gate as every route); the quiz player app never mounts it.
     app.include_router(restart_router(
