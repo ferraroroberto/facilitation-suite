@@ -330,13 +330,15 @@ class AfterCall:
 
     def status(self, sid: str, session_folder: Path, session: Session) -> dict[str, Any]:
         """What the Results card shows: the saved folder, the consent, the run and what the files hold."""
+        # The job is read before the files: a run ending between the two must not pair done with the old ones.
+        job = self.job(sid)
         path = copilot_dir(session_folder) / RECORDED_TRANSCRIPT_FILE
         try:
             modified_ms: Optional[int] = int(path.stat().st_mtime * 1000)
         except OSError:
             modified_ms = None
         return {"folder": session.copilot_recorder_folder, "consent": bool(session.checklist.get(COPILOT_CONSENT)),
-                "job": self.job(sid),
+                "job": job,
                 "transcript": None if modified_ms is None else {"lines": len(read_recorded(session_folder)),
                                                                "modified_ms": modified_ms},
                 "summary": read_recorded_summary(session_folder)}

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -278,6 +279,44 @@ def test_the_card_reads_the_recorded_transcript_first_and_the_live_one_on_reques
     stale = parse_session(PLAN)
     app.state.store.save_plan(sid, stale)
     assert app.state.store.load(sid).copilot_recorder_folder == str(episode)
+
+
+def test_a_run_that_ends_while_the_card_is_read_is_never_done_without_its_transcript(
+        app, fake: FakeHub, isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.copilot import after_call
+
+    sid, folder = app.state.demo
+    episode = isolated_env / "episode"
+    write_episode(episode, START + 30)
+    fake.transcripts = [HOST_ANSWER, GUEST_ANSWER]
+    app.state.store.edit(sid, lambda s: s.checklist.__setitem__(COPILOT_CONSENT, True))
+    transcript = folder / "live" / "copilot" / RECORDED_TRANSCRIPT_FILE
+    looked = threading.Event()
+    real_stat, real_transcribe = Path.stat, after_call.transcribe
+
+    def held_transcribe(*args, **kwargs):
+        assert looked.wait(10)  # no text until the transcript file has been looked for once
+        return real_transcribe(*args, **kwargs)
+
+    def stat_then_the_run_ends(path: Path, **kwargs):
+        if path != transcript or looked.is_set():
+            return real_stat(path, **kwargs)
+        try:
+            return real_stat(path, **kwargs)
+        finally:
+            looked.set()
+            for thread in threading.enumerate():
+                if thread.name == f"after-call-{sid}":
+                    thread.join(10)
+
+    monkeypatch.setattr(after_call, "transcribe", held_transcribe)
+    monkeypatch.setattr(Path, "stat", stat_then_the_run_ends)
+    with TestClient(app, client=("127.0.0.1", 50000)) as pc:
+        during = pc.post(f"/api/sessions/{sid}/results/recorded", json={"folder": str(episode)}).json()
+        assert looked.is_set()
+        assert during["job"]["running"] or during["transcript"] is not None, during
+        after = pc.get(f"/api/sessions/{sid}/results/recorded").json()
+        assert after["job"]["state"] == "done" and after["transcript"]["lines"] == 3
 
 
 def test_a_session_without_tracks_reads_as_before(app) -> None:
