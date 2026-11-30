@@ -101,6 +101,12 @@
                                docs/install.md without Install, Update and Migrate, beyond
                                .ratchets/install-standard.json, which is empty. Exit 3 is
                                NOT CONFIRMED and fails.
+     11i. personal data ratchet - no tracked file gains an absolute local path, a personal
+                               email address, the owner's handle used as a value or a
+                               word from the machine-local term list, beyond
+                               .ratchets/personal-data.json. Whole tree, never
+                               routed; no term list, git unusable or a file it cannot
+                               read is NOT CONFIRMED (exit 3) and fails.
      12. pytest (unit)      - hermetic suite, tests/e2e excluded; stages 12-13 run
                                inside the runtime write probe (--snapshot before,
                                --probe after), which fails on any untracked or
@@ -233,6 +239,8 @@ Invoke-Stage "probe fake ratchet"      { & $py "scripts/probe_fake_ratchet.py" }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
 Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
+# Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
+Invoke-Stage "personal data ratchet"   { & $py "scripts/personal_data_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"

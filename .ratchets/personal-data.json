@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "app/webapp/static/fonts/OFL-PatrickHand.txt", "counts": {"personal-email": 1}},
+    {"key": "tests/gate/test_standalone_restart.py", "counts": {"user-path": 2}},
+    {"key": "tests/quiz/test_quiz_bots.py", "counts": {"term-domain": 3}},
+    {"key": "tests/test_spotify.py", "counts": {"term-domain": 10}}
+  ]
+}
