@@ -57,6 +57,14 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
     monkeypatch.setattr(reach, "resolve_public", offline)
     monkeypatch.setattr(reach, "ping_edge", lambda *_: "tests are offline")
     monkeypatch.setattr(tunnel, "CONFIG_PATH", root / "cloudflared.yml")
+    # The startup update check never fetches this checkout's remote in a test, and the "Update
+    # automatically" setting is never the real one: an app started here would pull the checkout.
+    monkeypatch.setenv("FACILITATION_SUITE_DATA_DIR", str(root / "runtime"))
+    from src import self_restart
+
+    monkeypatch.setattr(
+        self_restart, "inspect_update", lambda *_, **__: {"state": "unknown", "reason": "tests are offline"},
+    )
     # Starlette's TestClient names every request "testserver"; a test's loopback client stands
     # for this PC, so that name is one of this PC's here.
     from app.webapp import errors

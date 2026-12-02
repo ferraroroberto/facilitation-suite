@@ -7,6 +7,7 @@ the real ``tray.bat --restart``.
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -75,3 +76,54 @@ def test_the_route_refuses_when_the_gate_is_missing(tmp_path: Path) -> None:
 def test_the_recipe_runs_the_repos_own_tray_bat() -> None:
     assert TRAY_RESTART[-2:] == (".\\tray.bat", "--restart")
     assert (ROOT / "tray.bat").is_file()
+
+
+def _startup_answer(client: TestClient) -> dict:
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        answer = client.get("/api/restart/startup-check").json()
+        if answer["state"] != "checking":
+            return answer
+        time.sleep(0.05)
+    pytest.fail("the startup check never answered")
+
+
+def test_the_startup_check_runs_once_and_names_the_apps_own_target(app) -> None:
+    with TestClient(app, client=PC) as pc:
+        answer = _startup_answer(pc)
+    assert answer["target"] == "app"
+    assert answer["state"] == "unknown"  # offline: never read as in sync
+    assert answer["auto_update"] is False
+
+
+def test_update_automatically_is_off_until_it_is_turned_on(app) -> None:
+    with TestClient(app, client=PC) as pc:
+        assert pc.get("/api/restart/auto-update").json() == {"enabled": False}
+        assert pc.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).json() == {"enabled": True}
+        assert pc.get("/api/restart/auto-update").json() == {"enabled": True}
+
+
+def test_update_automatically_is_refused_without_the_gate(app) -> None:
+    with TestClient(app, client=PHONE) as phone:
+        assert phone.get("/api/restart/auto-update").status_code == 401
+        assert phone.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).status_code == 401
+
+
+def test_a_start_behind_with_the_setting_on_pulls_and_never_restarts(
+    app, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.webapp.server import create_app
+    from src import self_restart
+
+    with TestClient(app, client=PC) as pc:
+        pc.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN)
+    monkeypatch.setattr(self_restart, "inspect_update", lambda *_, **__: {"state": "behind", "behind": 2})
+    monkeypatch.setattr(self_restart, "pull_update", lambda *_, **__: {"state": "pulled", "sha": "abc1234"})
+    monkeypatch.setattr(
+        self_restart, "spawn_detached", lambda *_, **__: pytest.fail("the startup check restarted the app"),
+    )
+    # the check runs at the next start: a second app over the same runtime data reads the setting
+    with TestClient(create_app(), client=PC) as again:
+        answer = _startup_answer(again)
+    assert answer["state"] == "behind"
+    assert answer["pull"] == {"state": "pulled", "sha": "abc1234"}

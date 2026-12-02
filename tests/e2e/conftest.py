@@ -100,6 +100,9 @@ def boot_instance(root: Path, *, port: int = 0, player_port: int = 0,
         FS_USAGE_DB=str(root / "data" / "usage.sqlite3"),  # never the real usage log
         FS_ENV_PATH=str(root / ".env"),  # no real Spotify login in a disposable instance
         PYTHONUTF8="1",
+        FACILITATION_SUITE_DATA_DIR=str(root / "runtime"),  # never the real "Update automatically" setting
+        # the startup update check cannot reach a remote, so a toast never covers a story's controls
+        GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="remote.origin.url", GIT_CONFIG_VALUE_0=(root / "no-remote").as_uri(),
     )
     for key in ("SPOTIFY_CLIENT_ID", "SPOTIFY_REFRESH_TOKEN", "SPOTIFY_DEVICE_NAME"):
         env.pop(key, None)

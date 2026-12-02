@@ -29,6 +29,14 @@ export async function api(path, opts = {}) {
   return data;
 }
 
+/** A POST whose status is the answer (a refusal is not an error): `{ status, body }`. */
+export async function postStatus(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  return { status: res.status, body: data };
+}
+
 export function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
