@@ -8,6 +8,7 @@
 // /#settings/<section> (the presenter's music chip opens /#settings/music).
 
 import { icon } from '/static/_vendored/icons/icons.js';
+import { startPoll } from '/static/_vendored/poll/poll.js';
 import { bindTextSize } from '/static/_vendored/text-size/text-size.js';
 import { buildReadoutText } from '/static/_vendored/page-foot/page-foot.js';
 import { bindAutoUpdate } from '/static/_vendored/auto-update/auto-update.js';
@@ -57,6 +58,7 @@ const SPOTIFY_CHIP = {
   unknown: ['', 'Unknown'],
 };
 const LOGIN_POLL_MS = 1500;
+const OBS_POLL_MS = 2000; // an attempt ends within about 3 s, so a couple of reads settle it
 
 let root;
 let data = null;
@@ -65,6 +67,7 @@ let spotify = null; // GET /api/settings/spotify (null until it answers)
 let build = null; // GET /api/version, once
 let wanted = null; // the section a deep link asked for, until it is drawn
 let loginTimer = null;
+let obsPoll = null; // follows the OBS connection while the page shows it as connecting
 let spotifySheet = null; // the open Spotify sheet, redrawn as the login moves
 let remoteSheet = null; // the open phone remote sheet, redrawn when its link changes
 
@@ -136,6 +139,25 @@ function render() {
   root.appendChild(section('live', liveTools));
   root.appendChild(section('about', [dataStructureGroup(), aboutGroup()]));
   scrollToWanted();
+  watchObs();
+}
+
+const obsConnecting = () => !!data && data.obs_state.connecting && !!root && root.isConnected;
+
+/** A save or a test reconnects OBS, and the answer that comes back can catch the attempt mid-way:
+ * the page would then read Connecting… until the next load, so it asks again until the attempt ends. */
+function watchObs() {
+  if (!obsConnecting()) return;
+  if (!obsPoll) obsPoll = startPoll(readObs, OBS_POLL_MS, { activeWhile: obsConnecting });
+  obsPoll.kick();
+}
+
+async function readObs() {
+  const fresh = await api('/api/settings');
+  if (!data) return;
+  data.obs_state = fresh.obs_state;
+  data.scenes = fresh.scenes;
+  if (!data.obs_state.connecting) render();
 }
 
 /** A feature switched: redraw with the new payload (a block switched back on fetches what it shows). */

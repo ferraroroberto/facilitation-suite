@@ -65,6 +65,8 @@ def test_obs_follows_the_profile(page: Page, shots) -> None:
             page.locator('dialog:not([data-surface="app.restart-sheet"]) .detail-save-btn').click()
             expect(page.locator("[data-profile=camera_pip]")).to_contain_text("Camera big")
             shot(page, shots / "story-10-obs-1-settings.png")
+            # the save reconnects OBS, so the row can read Connecting… first: capture it settled
+            expect(page.locator("[data-value=obs-state]")).to_have_text("OBS connected")
             surface(page, "settings.obs")
 
             # #191: a click on the stage goes on only when this switch is on (off by default)
