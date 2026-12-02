@@ -10,7 +10,8 @@
 import { icon } from '/static/_vendored/icons/icons.js';
 import { bindTextSize } from '/static/_vendored/text-size/text-size.js';
 import { buildReadoutText } from '/static/_vendored/page-foot/page-foot.js';
-import { APP, api, esc, plural, toast, currentAppearance, onAppearance, setAppearance } from '/static/js/ui.js';
+import { bindAutoUpdate } from '/static/_vendored/auto-update/auto-update.js';
+import { APP, api, esc, plural, postStatus, toast, currentAppearance, onAppearance, setAppearance } from '/static/js/ui.js';
 import { formDialog, sheetDialog } from '/static/js/dialogs.js';
 import { fontEditorHtml, letteringLabel, themeOptions, wireFontEditor } from '/static/js/font-editor.js';
 import { words } from '/static/js/stage-words.js';
@@ -605,9 +606,28 @@ function buildLine() {
   return buildReadoutText(build.git_sha, build.built_at).replace(/^Build:\s*/, '');
 }
 
+/** The vendored auto-update row (its README is the markup contract): hidden until the server answers the setting. */
+function autoUpdateRow() {
+  const row = document.createElement('label');
+  row.className = 'settings-row auto-update-row';
+  row.id = 'autoUpdateRow';
+  row.hidden = true;
+  row.innerHTML = `${icon('refresh-cw', 'settings-row-icon')}
+    <span class="settings-row-text">
+      <span class="settings-row-label">Update automatically</span>
+      <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls a new version when the app starts. You still choose when to restart.</span>
+    </span>
+    <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+      <span class="knob"></span><span class="toggle-label">OFF</span>
+    </button>`;
+  bindAutoUpdate(row, { fetchJson: api, postJson: postStatus });
+  return row;
+}
+
 function aboutGroup() {
   return settingsGroup('about', 'About', [
     factRow({ glyph: 'monitor', label: 'Build', value: buildLine(), valueKey: 'build' }),
+    autoUpdateRow(),
     valueRow({ glyph: 'file-text', label: 'Credits', value: plural(CREDITS.length, 'source'), track: 'settings.credits-open', onOpen: openCredits }),
   ]).frag;
 }

@@ -32,7 +32,7 @@ Walked 2026-11-18 against build `0d935a0`, at widths 390, 1280, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [App chrome](#app-chrome) | 6 |
+| [App chrome](#app-chrome) | 7 |
 | [Dialog builders](#dialog-builders) | 3 |
 | [PowerPoint import](#powerpoint-import) | 1 |
 | [Sessions](#sessions) | 14 |
@@ -55,22 +55,23 @@ flowchart LR
   s1["Page header"]
   s2["Toast"]
   s3["New version banner"]
-  s4["Build footer"]
-  s5["Deep links"]
-  s10(["Sessions tab · Sessions"])
-  s24(["Plan tab · Plan"])
-  s54(["Groups tab · Groups"])
-  s58(["Results tab · Results"])
-  s71(["Settings page · Settings"])
-  s17(["Session detail · Sessions"])
-  s0 -->|"Sessions"| s10
-  s0 -->|"Plan"| s24
-  s0 -->|"Groups"| s54
-  s0 -->|"Results"| s58
-  s1 -->|"the gear"| s71
-  s5 -->|"/#sessions/<id>"| s17
-  s5 -->|"/#settings/<section>"| s71
-  s10 --> s1
+  s4["Startup update toast"]
+  s5["Build footer"]
+  s6["Deep links"]
+  s11(["Sessions tab · Sessions"])
+  s25(["Plan tab · Plan"])
+  s55(["Groups tab · Groups"])
+  s59(["Results tab · Results"])
+  s72(["Settings page · Settings"])
+  s18(["Session detail · Sessions"])
+  s0 -->|"Sessions"| s11
+  s0 -->|"Plan"| s25
+  s0 -->|"Groups"| s55
+  s0 -->|"Results"| s59
+  s1 -->|"the gear"| s72
+  s6 -->|"/#sessions/<id>"| s18
+  s6 -->|"/#settings/<section>"| s72
+  s11 --> s1
 ```
 
 ### `chrome.nav` Primary navigation
@@ -125,6 +126,19 @@ flowchart LR
   - dismiss keeps it down until the server moves to yet another build
 - **Why:** the vendored `build-watch` stamps this id itself, so no app code carries it
 
+### `app.startup-update` Startup update toast
+
+- **Root:** `data-surface`
+- **Reach:** the app was started behind its remote, and the page reads the check once at boot (it waits up to a minute while the check is still running)
+- **Holds:**
+  - "Update available" and Pull and restart, or "Update downloaded" and Restart once Update automatically has pulled
+  - "Not updated automatically" with the reason when Update automatically is on and the checkout cannot be pulled (local changes, commits of its own, another branch, a refused pull)
+  - a dismiss cross
+- **Does:**
+  - Pull and restart pulls, runs the app's own restart and reloads the page once the new build answers; a refused or failed pull is said and nothing restarts
+  - dismiss keeps it down until the app starts again
+- **Why:** the vendored `page-foot` stamps this id itself, so no app code carries it
+
 ### `chrome.build-readout` Build footer
 
 - **Root:** none — a line in the page foot, no root of its own
@@ -149,37 +163,37 @@ The three generic builders in `static/js/dialogs.js`. A caller's own dialog is l
 
 ```mermaid
 flowchart LR
-  s6["Form dialog"]
-  s7["Confirm dialog"]
-  s8["Row menu"]
-  s13(["New session · Sessions"])
-  s14(["Add an existing session folder · Sessions"])
-  s15(["Duplicate session · Sessions"])
-  s33(["Rename section · Plan"])
-  s34(["Add section · Plan"])
-  s35(["Add a slide · Plan"])
-  s36(["Import Kahoot quiz · Plan"])
-  s80(["OBS connection · Settings"])
-  s81(["Camera profile · Settings"])
-  s85(["How the overlay looks · Settings"])
-  s12(["Session row menu · Sessions"])
-  s30(["Section menu · Plan"])
-  s31(["Item menu · Plan"])
-  s32(["Add menu · Plan"])
-  s6 -->|"New session"| s13
-  s6 -->|"Add an existing session folder"| s14
-  s6 -->|"Duplicate"| s15
-  s6 -->|"Rename"| s33
-  s6 -->|"Add section"| s34
-  s6 -->|"Slide from the deck"| s35
-  s6 -->|"Import Kahoot"| s36
-  s6 -->|"Connection"| s80
-  s6 -->|"a camera profile"| s81
-  s6 -->|"Look"| s85
-  s8 -->|"a session's kebab"| s12
-  s8 -->|"a section's kebab"| s30
-  s8 -->|"an item's kebab"| s31
-  s8 -->|"Add slide or activity"| s32
+  s7["Form dialog"]
+  s8["Confirm dialog"]
+  s9["Row menu"]
+  s14(["New session · Sessions"])
+  s15(["Add an existing session folder · Sessions"])
+  s16(["Duplicate session · Sessions"])
+  s34(["Rename section · Plan"])
+  s35(["Add section · Plan"])
+  s36(["Add a slide · Plan"])
+  s37(["Import Kahoot quiz · Plan"])
+  s81(["OBS connection · Settings"])
+  s82(["Camera profile · Settings"])
+  s86(["How the overlay looks · Settings"])
+  s13(["Session row menu · Sessions"])
+  s31(["Section menu · Plan"])
+  s32(["Item menu · Plan"])
+  s33(["Add menu · Plan"])
+  s7 -->|"New session"| s14
+  s7 -->|"Add an existing session folder"| s15
+  s7 -->|"Duplicate"| s16
+  s7 -->|"Rename"| s34
+  s7 -->|"Add section"| s35
+  s7 -->|"Slide from the deck"| s36
+  s7 -->|"Import Kahoot"| s37
+  s7 -->|"Connection"| s81
+  s7 -->|"a camera profile"| s82
+  s7 -->|"Look"| s86
+  s9 -->|"a session's kebab"| s13
+  s9 -->|"a section's kebab"| s31
+  s9 -->|"an item's kebab"| s32
+  s9 -->|"Add slide or activity"| s33
 ```
 
 ### `dialog.form` Form dialog
@@ -237,17 +251,17 @@ The import dialog, shared by the Sessions tab and the Plan tab.
 
 ```mermaid
 flowchart LR
-  s9["Import PowerPoint dialog"]
-  s50(["Re-import review · Plan"])
-  s17(["Session detail · Sessions"])
-  s23(["Ready for the live session · Sessions"])
-  s25(["Plan toolbar · Plan"])
-  s27(["Plan empty state · Plan"])
-  s9 -->|"a re-import that waits for review"| s50
-  s17 -->|"Import PowerPoint"| s9
-  s23 -->|"Import"| s9
-  s25 -->|"Re-import PowerPoint"| s9
-  s27 -->|"Import PowerPoint"| s9
+  s10["Import PowerPoint dialog"]
+  s51(["Re-import review · Plan"])
+  s18(["Session detail · Sessions"])
+  s24(["Ready for the live session · Sessions"])
+  s26(["Plan toolbar · Plan"])
+  s28(["Plan empty state · Plan"])
+  s10 -->|"a re-import that waits for review"| s51
+  s18 -->|"Import PowerPoint"| s10
+  s24 -->|"Import"| s10
+  s26 -->|"Re-import PowerPoint"| s10
+  s28 -->|"Import PowerPoint"| s10
 ```
 
 ### `import.deck` Import PowerPoint dialog
@@ -277,72 +291,72 @@ The ledger and one session opened full pane. The default tab.
 
 ```mermaid
 flowchart LR
-  s10["Sessions tab"]
-  s11["Sessions empty state"]
-  s12["Session row menu"]
-  s13["New session"]
-  s14["Add an existing session folder"]
-  s15["Duplicate session"]
-  s16["Remove from ledger?"]
-  s17["Session detail"]
-  s18["Playbook card"]
-  s19["Analyze session card"]
-  s20["Session settings card"]
-  s21["Lettering editor"]
-  s22["Reset all to defaults?"]
-  s23["Ready for the live session"]
+  s11["Sessions tab"]
+  s12["Sessions empty state"]
+  s13["Session row menu"]
+  s14["New session"]
+  s15["Add an existing session folder"]
+  s16["Duplicate session"]
+  s17["Remove from ledger?"]
+  s18["Session detail"]
+  s19["Playbook card"]
+  s20["Analyze session card"]
+  s21["Session settings card"]
+  s22["Lettering editor"]
+  s23["Reset all to defaults?"]
+  s24["Ready for the live session"]
   s0(["Primary navigation · App chrome"])
-  s5(["Deep links · App chrome"])
-  s6(["Form dialog · Dialog builders"])
-  s8(["Row menu · Dialog builders"])
+  s6(["Deep links · App chrome"])
+  s7(["Form dialog · Dialog builders"])
+  s9(["Row menu · Dialog builders"])
   s1(["Page header · App chrome"])
-  s9(["Import PowerPoint dialog · PowerPoint import"])
-  s24(["Plan tab · Plan"])
-  s94(["Go live picker · Presenter cockpit"])
-  s125(["Stage · Stage"])
-  s58(["Results tab · Results"])
-  s74(["Stage defaults group · Settings"])
-  s75(["Lettering sheet · Settings"])
-  s40(["Item editor · Plan"])
-  s54(["Groups tab · Groups"])
-  s63(["Result detail · Results"])
-  s104(["Copilot panel · Presenter cockpit"])
-  s0 -->|"Sessions"| s10
-  s5 -->|"/#sessions/<id>"| s17
-  s6 -->|"New session"| s13
-  s6 -->|"Add an existing session folder"| s14
-  s6 -->|"Duplicate"| s15
-  s8 -->|"a session's kebab"| s12
-  s10 -->|"a row"| s17
-  s10 -->|"the kebab"| s12
-  s10 -->|"New session"| s13
-  s10 -->|"Add an existing session folder"| s14
-  s10 -->|"no sessions"| s11
-  s10 --> s1
-  s11 -->|"New session"| s13
-  s12 -->|"Duplicate"| s15
-  s12 -->|"Remove from ledger"| s16
-  s17 -->|"Playbook"| s18
-  s17 -->|"Analyze session"| s19
-  s17 -->|"Session settings"| s20
-  s17 -->|"Ready for the live session"| s23
-  s17 -->|"Import PowerPoint"| s9
-  s17 -->|"Edit plan"| s24
-  s17 -->|"Open presenter"| s94
-  s17 -->|"Open stage window"| s125
-  s19 -->|"the same card"| s58
-  s20 -->|"the lettering editor"| s21
-  s20 -->|"Reset all to defaults"| s22
-  s20 -->|"Stage defaults"| s74
-  s21 -->|"the defaults editor"| s75
-  s23 -->|"Import"| s9
-  s24 -->|"no session"| s10
-  s40 -->|"the lettering rows"| s21
-  s54 -->|"no session"| s10
-  s58 -->|"no session"| s10
-  s63 --> s19
-  s75 -->|"the editor"| s21
-  s104 -->|"Edit, Session"| s17
+  s10(["Import PowerPoint dialog · PowerPoint import"])
+  s25(["Plan tab · Plan"])
+  s95(["Go live picker · Presenter cockpit"])
+  s126(["Stage · Stage"])
+  s59(["Results tab · Results"])
+  s75(["Stage defaults group · Settings"])
+  s76(["Lettering sheet · Settings"])
+  s41(["Item editor · Plan"])
+  s55(["Groups tab · Groups"])
+  s64(["Result detail · Results"])
+  s105(["Copilot panel · Presenter cockpit"])
+  s0 -->|"Sessions"| s11
+  s6 -->|"/#sessions/<id>"| s18
+  s7 -->|"New session"| s14
+  s7 -->|"Add an existing session folder"| s15
+  s7 -->|"Duplicate"| s16
+  s9 -->|"a session's kebab"| s13
+  s11 -->|"a row"| s18
+  s11 -->|"the kebab"| s13
+  s11 -->|"New session"| s14
+  s11 -->|"Add an existing session folder"| s15
+  s11 -->|"no sessions"| s12
+  s11 --> s1
+  s12 -->|"New session"| s14
+  s13 -->|"Duplicate"| s16
+  s13 -->|"Remove from ledger"| s17
+  s18 -->|"Playbook"| s19
+  s18 -->|"Analyze session"| s20
+  s18 -->|"Session settings"| s21
+  s18 -->|"Ready for the live session"| s24
+  s18 -->|"Import PowerPoint"| s10
+  s18 -->|"Edit plan"| s25
+  s18 -->|"Open presenter"| s95
+  s18 -->|"Open stage window"| s126
+  s20 -->|"the same card"| s59
+  s21 -->|"the lettering editor"| s22
+  s21 -->|"Reset all to defaults"| s23
+  s21 -->|"Stage defaults"| s75
+  s22 -->|"the defaults editor"| s76
+  s24 -->|"Import"| s10
+  s25 -->|"no session"| s11
+  s41 -->|"the lettering rows"| s22
+  s55 -->|"no session"| s11
+  s59 -->|"no session"| s11
+  s64 --> s20
+  s76 -->|"the editor"| s22
+  s105 -->|"Edit, Session"| s18
 ```
 
 ### `sessions.tab` Sessions tab
@@ -537,92 +551,92 @@ The outline of sections and items (left) and the selected item's editor (right),
 
 ```mermaid
 flowchart LR
-  s24["Plan tab"]
-  s25["Plan toolbar"]
-  s26["Plan outline"]
-  s27["Plan empty state"]
-  s28["Drag and drop"]
-  s29["Outline keys"]
-  s30["Section menu"]
-  s31["Item menu"]
-  s32["Add menu"]
-  s33["Rename section"]
-  s34["Add section"]
-  s35["Add a slide"]
-  s36["Import Kahoot quiz"]
-  s37["Unsaved changes"]
-  s38["Delete items?"]
-  s39["Delete section?"]
-  s40["Item editor"]
-  s41["Item editor empty state"]
-  s42["Stage preview"]
-  s43["Breakout editor"]
-  s44["Music editor"]
-  s45["Quiz question editor"]
-  s46["Form builder"]
-  s47["Copy a form from another session"]
-  s48["Bulk editor"]
-  s49["Selection"]
-  s50["Re-import review"]
-  s51["Re-import with no changes"]
-  s52["Cancel the re-import?"]
-  s53["Re-import and deck banners"]
+  s25["Plan tab"]
+  s26["Plan toolbar"]
+  s27["Plan outline"]
+  s28["Plan empty state"]
+  s29["Drag and drop"]
+  s30["Outline keys"]
+  s31["Section menu"]
+  s32["Item menu"]
+  s33["Add menu"]
+  s34["Rename section"]
+  s35["Add section"]
+  s36["Add a slide"]
+  s37["Import Kahoot quiz"]
+  s38["Unsaved changes"]
+  s39["Delete items?"]
+  s40["Delete section?"]
+  s41["Item editor"]
+  s42["Item editor empty state"]
+  s43["Stage preview"]
+  s44["Breakout editor"]
+  s45["Music editor"]
+  s46["Quiz question editor"]
+  s47["Form builder"]
+  s48["Copy a form from another session"]
+  s49["Bulk editor"]
+  s50["Selection"]
+  s51["Re-import review"]
+  s52["Re-import with no changes"]
+  s53["Cancel the re-import?"]
+  s54["Re-import and deck banners"]
   s0(["Primary navigation · App chrome"])
-  s6(["Form dialog · Dialog builders"])
-  s8(["Row menu · Dialog builders"])
-  s9(["Import PowerPoint dialog · PowerPoint import"])
-  s17(["Session detail · Sessions"])
-  s10(["Sessions tab · Sessions"])
-  s21(["Lettering editor · Sessions"])
-  s57(["Breakout rounds · Groups"])
-  s0 -->|"Plan"| s24
-  s6 -->|"Rename"| s33
-  s6 -->|"Add section"| s34
-  s6 -->|"Slide from the deck"| s35
-  s6 -->|"Import Kahoot"| s36
-  s8 -->|"a section's kebab"| s30
-  s8 -->|"an item's kebab"| s31
-  s8 -->|"Add slide or activity"| s32
-  s9 -->|"a re-import that waits for review"| s50
-  s17 -->|"Edit plan"| s24
-  s24 --> s25
-  s24 --> s26
-  s24 --> s40
-  s24 -->|"Review"| s50
-  s24 -->|"no session"| s10
-  s25 -->|"Re-import PowerPoint"| s9
-  s25 -->|"Add section"| s34
-  s25 -->|"Import Kahoot"| s36
-  s25 -->|"an import with unsaved edits"| s37
-  s26 -->|"an item"| s40
-  s26 -->|"several selected"| s48
-  s26 -->|"a section's kebab"| s30
-  s26 -->|"an item's kebab"| s31
-  s26 -->|"Add slide or activity"| s32
-  s26 -->|"the pencil"| s33
-  s26 -->|"no sections"| s27
-  s26 -->|"a drag"| s28
-  s26 -->|"the keyboard"| s29
-  s27 -->|"Import PowerPoint"| s9
-  s29 -->|"Delete"| s38
-  s30 -->|"Rename"| s33
-  s30 -->|"Delete section"| s39
-  s32 -->|"Slide from the deck"| s35
-  s32 -->|"Section after this one"| s34
-  s40 -->|"the stage preview"| s42
-  s40 -->|"Music"| s44
-  s40 -->|"a quiz question's Answers"| s45
-  s40 -->|"a Feedback form item"| s46
-  s40 -->|"a breakout"| s43
-  s40 -->|"the lettering rows"| s21
-  s40 -->|"Delete"| s38
-  s40 -->|"no item"| s41
-  s46 -->|"Copy from another session"| s47
-  s48 -->|"Delete n items"| s38
-  s50 -->|"nothing changed"| s51
-  s50 -->|"Cancel"| s52
-  s53 -->|"Review"| s50
-  s57 -->|"Add reveal slide"| s40
+  s7(["Form dialog · Dialog builders"])
+  s9(["Row menu · Dialog builders"])
+  s10(["Import PowerPoint dialog · PowerPoint import"])
+  s18(["Session detail · Sessions"])
+  s11(["Sessions tab · Sessions"])
+  s22(["Lettering editor · Sessions"])
+  s58(["Breakout rounds · Groups"])
+  s0 -->|"Plan"| s25
+  s7 -->|"Rename"| s34
+  s7 -->|"Add section"| s35
+  s7 -->|"Slide from the deck"| s36
+  s7 -->|"Import Kahoot"| s37
+  s9 -->|"a section's kebab"| s31
+  s9 -->|"an item's kebab"| s32
+  s9 -->|"Add slide or activity"| s33
+  s10 -->|"a re-import that waits for review"| s51
+  s18 -->|"Edit plan"| s25
+  s25 --> s26
+  s25 --> s27
+  s25 --> s41
+  s25 -->|"Review"| s51
+  s25 -->|"no session"| s11
+  s26 -->|"Re-import PowerPoint"| s10
+  s26 -->|"Add section"| s35
+  s26 -->|"Import Kahoot"| s37
+  s26 -->|"an import with unsaved edits"| s38
+  s27 -->|"an item"| s41
+  s27 -->|"several selected"| s49
+  s27 -->|"a section's kebab"| s31
+  s27 -->|"an item's kebab"| s32
+  s27 -->|"Add slide or activity"| s33
+  s27 -->|"the pencil"| s34
+  s27 -->|"no sections"| s28
+  s27 -->|"a drag"| s29
+  s27 -->|"the keyboard"| s30
+  s28 -->|"Import PowerPoint"| s10
+  s30 -->|"Delete"| s39
+  s31 -->|"Rename"| s34
+  s31 -->|"Delete section"| s40
+  s33 -->|"Slide from the deck"| s36
+  s33 -->|"Section after this one"| s35
+  s41 -->|"the stage preview"| s43
+  s41 -->|"Music"| s45
+  s41 -->|"a quiz question's Answers"| s46
+  s41 -->|"a Feedback form item"| s47
+  s41 -->|"a breakout"| s44
+  s41 -->|"the lettering rows"| s22
+  s41 -->|"Delete"| s39
+  s41 -->|"no item"| s42
+  s47 -->|"Copy from another session"| s48
+  s49 -->|"Delete n items"| s39
+  s51 -->|"nothing changed"| s52
+  s51 -->|"Cancel"| s53
+  s54 -->|"Review"| s51
+  s58 -->|"Add reveal slide"| s41
 ```
 
 ### `plan.tab` Plan tab
@@ -950,20 +964,20 @@ The roster with presence switches and the breakout rounds.
 
 ```mermaid
 flowchart LR
-  s54["Groups tab"]
-  s55["Roster"]
-  s56["Groups empty state"]
-  s57["Breakout rounds"]
+  s55["Groups tab"]
+  s56["Roster"]
+  s57["Groups empty state"]
+  s58["Breakout rounds"]
   s0(["Primary navigation · App chrome"])
-  s10(["Sessions tab · Sessions"])
-  s40(["Item editor · Plan"])
-  s0 -->|"Groups"| s54
-  s54 --> s55
-  s54 --> s57
-  s54 -->|"no session"| s10
-  s55 -->|"no roster"| s56
-  s56 -->|"Import roster"| s55
-  s57 -->|"Add reveal slide"| s40
+  s11(["Sessions tab · Sessions"])
+  s41(["Item editor · Plan"])
+  s0 -->|"Groups"| s55
+  s55 --> s56
+  s55 --> s58
+  s55 -->|"no session"| s11
+  s56 -->|"no roster"| s57
+  s57 -->|"Import roster"| s56
+  s58 -->|"Add reveal slide"| s41
 ```
 
 ### `groups.tab` Groups tab
@@ -1037,39 +1051,39 @@ Every captured activity and quiz game in the order it happened, and the session'
 
 ```mermaid
 flowchart LR
-  s58["Results tab"]
-  s59["Check against Zoom's saved chat"]
-  s60["Messages missing from the record"]
-  s61["People under several names"]
-  s62["Result list"]
-  s63["Result detail"]
-  s64["Quiz result"]
-  s65["Finish session card"]
-  s66["Session PDF card"]
-  s67["Exports"]
-  s68["Conversation card"]
-  s69["Rebuild results card"]
-  s70["Rebuild preview"]
+  s59["Results tab"]
+  s60["Check against Zoom's saved chat"]
+  s61["Messages missing from the record"]
+  s62["People under several names"]
+  s63["Result list"]
+  s64["Result detail"]
+  s65["Quiz result"]
+  s66["Finish session card"]
+  s67["Session PDF card"]
+  s68["Exports"]
+  s69["Conversation card"]
+  s70["Rebuild results card"]
+  s71["Rebuild preview"]
   s0(["Primary navigation · App chrome"])
-  s19(["Analyze session card · Sessions"])
-  s10(["Sessions tab · Sessions"])
-  s0 -->|"Results"| s58
-  s19 -->|"the same card"| s58
-  s58 --> s59
-  s58 --> s61
-  s58 --> s62
-  s58 --> s69
-  s58 --> s63
-  s58 -->|"no session"| s10
-  s59 -->|"missing messages"| s60
-  s62 -->|"a row"| s63
-  s63 -->|"a quiz"| s64
-  s63 --> s65
-  s63 --> s66
-  s63 --> s67
-  s63 --> s68
-  s63 --> s19
-  s69 -->|"Preview"| s70
+  s20(["Analyze session card · Sessions"])
+  s11(["Sessions tab · Sessions"])
+  s0 -->|"Results"| s59
+  s20 -->|"the same card"| s59
+  s59 --> s60
+  s59 --> s62
+  s59 --> s63
+  s59 --> s70
+  s59 --> s64
+  s59 -->|"no session"| s11
+  s60 -->|"missing messages"| s61
+  s63 -->|"a row"| s64
+  s64 -->|"a quiz"| s65
+  s64 --> s66
+  s64 --> s67
+  s64 --> s68
+  s64 --> s69
+  s64 --> s20
+  s70 -->|"Preview"| s71
 ```
 
 ### `results.tab` Results tab
@@ -1242,68 +1256,68 @@ A full page over the current tab, opened by the header gear: five sections of in
 
 ```mermaid
 flowchart LR
-  s71["Settings page"]
-  s72["Appearance group"]
-  s73["Available features group"]
-  s74["Stage defaults group"]
-  s75["Lettering sheet"]
-  s76["Stage library sheet"]
-  s77["Music group"]
-  s78["Spotify sheet"]
-  s79["OBS group"]
-  s80["OBS connection"]
-  s81["Camera profile"]
-  s82["Chat reader group"]
-  s83["Clicking the stage group"]
-  s84["Copilot overlay group"]
-  s85["How the overlay looks"]
-  s86["Copilot recordings group"]
-  s87["Remote control group"]
-  s88["Phone remote sheet"]
-  s89["Stream Deck buttons sheet"]
-  s90["Data structure group"]
-  s91["Data structure sheet"]
-  s92["About group"]
-  s93["Credits sheet"]
+  s72["Settings page"]
+  s73["Appearance group"]
+  s74["Available features group"]
+  s75["Stage defaults group"]
+  s76["Lettering sheet"]
+  s77["Stage library sheet"]
+  s78["Music group"]
+  s79["Spotify sheet"]
+  s80["OBS group"]
+  s81["OBS connection"]
+  s82["Camera profile"]
+  s83["Chat reader group"]
+  s84["Clicking the stage group"]
+  s85["Copilot overlay group"]
+  s86["How the overlay looks"]
+  s87["Copilot recordings group"]
+  s88["Remote control group"]
+  s89["Phone remote sheet"]
+  s90["Stream Deck buttons sheet"]
+  s91["Data structure group"]
+  s92["Data structure sheet"]
+  s93["About group"]
+  s94["Credits sheet"]
   s1(["Page header · App chrome"])
-  s5(["Deep links · App chrome"])
-  s6(["Form dialog · Dialog builders"])
-  s20(["Session settings card · Sessions"])
-  s21(["Lettering editor · Sessions"])
-  s97(["Status chips · Presenter cockpit"])
-  s104(["Copilot panel · Presenter cockpit"])
-  s1 -->|"the gear"| s71
-  s5 -->|"/#settings/<section>"| s71
-  s6 -->|"Connection"| s80
-  s6 -->|"a camera profile"| s81
-  s6 -->|"Look"| s85
-  s20 -->|"Stage defaults"| s74
-  s21 -->|"the defaults editor"| s75
-  s71 --> s72
-  s71 --> s73
-  s71 --> s74
-  s71 --> s77
-  s71 --> s79
-  s71 --> s82
-  s71 --> s83
-  s71 --> s84
-  s71 --> s86
-  s71 --> s87
-  s71 --> s90
-  s71 --> s92
-  s74 -->|"Lettering and timers"| s75
-  s74 -->|"Stage library"| s76
-  s75 -->|"the editor"| s21
-  s77 -->|"Spotify"| s78
-  s79 -->|"Connection"| s80
-  s79 -->|"a profile"| s81
-  s84 -->|"Look"| s85
-  s87 -->|"Phone remote"| s88
-  s87 -->|"Stream Deck buttons"| s89
-  s90 -->|"a database row"| s91
-  s92 -->|"Credits"| s93
-  s97 -->|"Music"| s77
-  s104 -->|"Overlay settings"| s71
+  s6(["Deep links · App chrome"])
+  s7(["Form dialog · Dialog builders"])
+  s21(["Session settings card · Sessions"])
+  s22(["Lettering editor · Sessions"])
+  s98(["Status chips · Presenter cockpit"])
+  s105(["Copilot panel · Presenter cockpit"])
+  s1 -->|"the gear"| s72
+  s6 -->|"/#settings/<section>"| s72
+  s7 -->|"Connection"| s81
+  s7 -->|"a camera profile"| s82
+  s7 -->|"Look"| s86
+  s21 -->|"Stage defaults"| s75
+  s22 -->|"the defaults editor"| s76
+  s72 --> s73
+  s72 --> s74
+  s72 --> s75
+  s72 --> s78
+  s72 --> s80
+  s72 --> s83
+  s72 --> s84
+  s72 --> s85
+  s72 --> s87
+  s72 --> s88
+  s72 --> s91
+  s72 --> s93
+  s75 -->|"Lettering and timers"| s76
+  s75 -->|"Stage library"| s77
+  s76 -->|"the editor"| s22
+  s78 -->|"Spotify"| s79
+  s80 -->|"Connection"| s81
+  s80 -->|"a profile"| s82
+  s85 -->|"Look"| s86
+  s88 -->|"Phone remote"| s89
+  s88 -->|"Stream Deck buttons"| s90
+  s91 -->|"a database row"| s92
+  s93 -->|"Credits"| s94
+  s98 -->|"Music"| s78
+  s105 -->|"Overlay settings"| s72
 ```
 
 ### `settings.pane` Settings page
@@ -1556,6 +1570,7 @@ flowchart LR
 - **Reach:** Settings → About
 - **Holds:**
   - Build (the build line, "…" while reading, "unknown" when it failed)
+  - Update automatically, a switch, off by default (hidden until the server answers); a refused save leaves the switch where it was and the hint says why
   - Credits (how many sources)
 - **Leads to:** [Credits sheet](#settingscredits-credits-sheet) (Credits)
 
@@ -1571,74 +1586,74 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s94["Go live picker"]
-  s95["Cockpit"]
-  s96["Cockpit header"]
-  s97["Status chips"]
-  s98["Keys sheet"]
-  s99["On stage now card"]
-  s100["Notes card"]
-  s101["Copilot card"]
-  s102["Copilot hints"]
-  s103["Interview mode"]
-  s104["Copilot panel"]
-  s105["Participants informed?"]
-  s106["Timing card"]
-  s107["Next card"]
-  s108["Music card"]
-  s109["Item controls card"]
-  s110["Capture controls"]
-  s111["Not on the map"]
-  s112["Map activity"]
-  s113["Break and breakout timer"]
-  s114["Quiz controls"]
-  s115["Feedback form controls"]
-  s116["Start a new game?"]
-  s117["Remove a player?"]
-  s118["Chat card"]
-  s119["Not counted bar"]
-  s120["Item strip"]
-  s121["Start the session over?"]
-  s122["Close the live session?"]
-  s123["Reset the session clock?"]
-  s124["Opening state"]
-  s17(["Session detail · Sessions"])
-  s77(["Music group · Settings"])
-  s125(["Stage · Stage"])
-  s71(["Settings page · Settings"])
-  s17 -->|"Open presenter"| s94
-  s94 -->|"Go live"| s95
-  s95 --> s96
-  s95 --> s97
-  s95 --> s99
-  s95 --> s100
-  s95 --> s101
-  s95 --> s106
-  s95 --> s107
-  s95 --> s108
-  s95 --> s109
-  s95 --> s118
-  s95 --> s120
-  s95 -->|"the keyboard icon"| s98
-  s96 -->|"Keyboard shortcuts"| s98
-  s96 -->|"Start the session over"| s121
-  s96 -->|"Close the live session"| s122
-  s97 -->|"Music"| s77
-  s97 -->|"Stage · not open"| s125
-  s101 -->|"Details"| s104
-  s101 -->|"switching on"| s105
-  s104 -->|"Overlay settings"| s71
-  s104 -->|"Edit, Session"| s17
-  s106 -->|"Reset clock"| s123
-  s109 -->|"a capture"| s110
-  s109 -->|"a quiz"| s114
-  s109 -->|"a feedback form"| s115
-  s109 -->|"a break"| s113
-  s110 -->|"map answers"| s111
-  s110 -->|"a map activity"| s112
-  s114 -->|"New game"| s116
-  s114 -->|"remove a player"| s117
-  s118 -->|"a name"| s119
+  s95["Go live picker"]
+  s96["Cockpit"]
+  s97["Cockpit header"]
+  s98["Status chips"]
+  s99["Keys sheet"]
+  s100["On stage now card"]
+  s101["Notes card"]
+  s102["Copilot card"]
+  s103["Copilot hints"]
+  s104["Interview mode"]
+  s105["Copilot panel"]
+  s106["Participants informed?"]
+  s107["Timing card"]
+  s108["Next card"]
+  s109["Music card"]
+  s110["Item controls card"]
+  s111["Capture controls"]
+  s112["Not on the map"]
+  s113["Map activity"]
+  s114["Break and breakout timer"]
+  s115["Quiz controls"]
+  s116["Feedback form controls"]
+  s117["Start a new game?"]
+  s118["Remove a player?"]
+  s119["Chat card"]
+  s120["Not counted bar"]
+  s121["Item strip"]
+  s122["Start the session over?"]
+  s123["Close the live session?"]
+  s124["Reset the session clock?"]
+  s125["Opening state"]
+  s18(["Session detail · Sessions"])
+  s78(["Music group · Settings"])
+  s126(["Stage · Stage"])
+  s72(["Settings page · Settings"])
+  s18 -->|"Open presenter"| s95
+  s95 -->|"Go live"| s96
+  s96 --> s97
+  s96 --> s98
+  s96 --> s100
+  s96 --> s101
+  s96 --> s102
+  s96 --> s107
+  s96 --> s108
+  s96 --> s109
+  s96 --> s110
+  s96 --> s119
+  s96 --> s121
+  s96 -->|"the keyboard icon"| s99
+  s97 -->|"Keyboard shortcuts"| s99
+  s97 -->|"Start the session over"| s122
+  s97 -->|"Close the live session"| s123
+  s98 -->|"Music"| s78
+  s98 -->|"Stage · not open"| s126
+  s102 -->|"Details"| s105
+  s102 -->|"switching on"| s106
+  s105 -->|"Overlay settings"| s72
+  s105 -->|"Edit, Session"| s18
+  s107 -->|"Reset clock"| s124
+  s110 -->|"a capture"| s111
+  s110 -->|"a quiz"| s115
+  s110 -->|"a feedback form"| s116
+  s110 -->|"a break"| s114
+  s111 -->|"map answers"| s112
+  s111 -->|"a map activity"| s113
+  s115 -->|"New game"| s117
+  s115 -->|"remove a player"| s118
+  s119 -->|"a name"| s120
 ```
 
 ### `presenter.picker` Go live picker
@@ -1991,48 +2006,48 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s125["Stage"]
-  s126["Slide"]
-  s127["Break"]
-  s128["Breakout"]
-  s129["Activity"]
-  s130["Word cloud"]
-  s131["Map"]
-  s132["Scale"]
-  s133["Cards"]
-  s134["Feed"]
-  s135["Choice"]
-  s136["Stars"]
-  s137["NPS"]
-  s138["Number"]
-  s139["Who are you with?"]
-  s140["Join slide"]
-  s141["Feedback form slide"]
-  s142["Quiz"]
-  s143["Blackout"]
-  s144["Frozen capture"]
-  s17(["Session detail · Sessions"])
-  s97(["Status chips · Presenter cockpit"])
-  s17 -->|"Open stage window"| s125
-  s97 -->|"Stage · not open"| s125
-  s125 --> s126
-  s125 --> s127
-  s125 --> s128
-  s125 --> s129
-  s125 --> s143
-  s125 -->|"a capture's picture"| s144
-  s129 --> s130
-  s129 --> s131
-  s129 --> s132
-  s129 --> s133
-  s129 --> s134
-  s129 --> s135
-  s129 --> s136
-  s129 --> s137
-  s129 --> s138
-  s129 --> s139
-  s129 --> s140
-  s129 --> s142
+  s126["Stage"]
+  s127["Slide"]
+  s128["Break"]
+  s129["Breakout"]
+  s130["Activity"]
+  s131["Word cloud"]
+  s132["Map"]
+  s133["Scale"]
+  s134["Cards"]
+  s135["Feed"]
+  s136["Choice"]
+  s137["Stars"]
+  s138["NPS"]
+  s139["Number"]
+  s140["Who are you with?"]
+  s141["Join slide"]
+  s142["Feedback form slide"]
+  s143["Quiz"]
+  s144["Blackout"]
+  s145["Frozen capture"]
+  s18(["Session detail · Sessions"])
+  s98(["Status chips · Presenter cockpit"])
+  s18 -->|"Open stage window"| s126
+  s98 -->|"Stage · not open"| s126
+  s126 --> s127
+  s126 --> s128
+  s126 --> s129
+  s126 --> s130
+  s126 --> s144
+  s126 -->|"a capture's picture"| s145
+  s130 --> s131
+  s130 --> s132
+  s130 --> s133
+  s130 --> s134
+  s130 --> s135
+  s130 --> s136
+  s130 --> s137
+  s130 --> s138
+  s130 --> s139
+  s130 --> s140
+  s130 --> s141
+  s130 --> s143
 ```
 
 ### `stage.live` Stage
@@ -2218,24 +2233,24 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s145["Remote navigation"]
-  s146["Remote live"]
-  s147["Remote with no live session"]
-  s148["Remote not paired"]
-  s149["Remote Copilot strip"]
-  s150["Remote quiz block"]
-  s151["Remote quiz locked"]
-  s152["Remote music block"]
-  s153["Remote chat"]
-  s154["Remote groups"]
-  s145 -->|"Live"| s146
-  s145 -->|"Chat"| s153
-  s145 -->|"Groups"| s154
-  s146 --> s149
-  s146 --> s150
-  s146 --> s152
-  s146 -->|"no session"| s147
-  s150 -->|"after Lock"| s151
+  s146["Remote navigation"]
+  s147["Remote live"]
+  s148["Remote with no live session"]
+  s149["Remote not paired"]
+  s150["Remote Copilot strip"]
+  s151["Remote quiz block"]
+  s152["Remote quiz locked"]
+  s153["Remote music block"]
+  s154["Remote chat"]
+  s155["Remote groups"]
+  s146 -->|"Live"| s147
+  s146 -->|"Chat"| s154
+  s146 -->|"Groups"| s155
+  s147 --> s150
+  s147 --> s151
+  s147 --> s153
+  s147 -->|"no session"| s148
+  s151 -->|"after Lock"| s152
 ```
 
 ### `remote.nav` Remote navigation
@@ -2358,30 +2373,30 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s155["Player loading"]
-  s156["Join"]
-  s157["Waiting"]
-  s158["Room poll"]
-  s159["Question"]
-  s160["Answer sent"]
-  s161["Result"]
-  s162["Removed"]
-  s163["Feedback form is open"]
-  s164["Form loading"]
-  s165["Feedback form"]
-  s166["Form sent"]
-  s167["Form closed"]
-  s168["Player theme toggle"]
-  s156 -->|"joined"| s157
-  s157 -->|"a question opens"| s159
-  s157 -->|"an activity a phone can answer goes on stage"| s158
-  s157 -->|"an open feedback form goes on stage"| s163
-  s159 -->|"after a tap"| s160
-  s161 -->|"removed by the host"| s162
-  s163 -->|"Open the form"| s165
-  s165 -->|"sent"| s166
-  s165 -->|"the form closed meanwhile"| s167
-  s166 -->|"Send another response, a fresh copy of the form"| s165
+  s156["Player loading"]
+  s157["Join"]
+  s158["Waiting"]
+  s159["Room poll"]
+  s160["Question"]
+  s161["Answer sent"]
+  s162["Result"]
+  s163["Removed"]
+  s164["Feedback form is open"]
+  s165["Form loading"]
+  s166["Feedback form"]
+  s167["Form sent"]
+  s168["Form closed"]
+  s169["Player theme toggle"]
+  s157 -->|"joined"| s158
+  s158 -->|"a question opens"| s160
+  s158 -->|"an activity a phone can answer goes on stage"| s159
+  s158 -->|"an open feedback form goes on stage"| s164
+  s160 -->|"after a tap"| s161
+  s162 -->|"removed by the host"| s163
+  s164 -->|"Open the form"| s166
+  s166 -->|"sent"| s167
+  s166 -->|"the form closed meanwhile"| s168
+  s167 -->|"Send another response, a fresh copy of the form"| s166
 ```
 
 ### `player.loading` Player loading

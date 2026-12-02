@@ -67,6 +67,8 @@ git pull --ff-only
 .\tray.bat --restart
 ```
 
+The app can do the pull and restart itself: it checks once at start and offers **Pull and restart**, and Settings → About → **Update automatically** pulls at start so only the restart is left ([Settings](settings.md#update-automatically)). It never restarts without a tap, and a new requirement still needs `setup.bat`.
+
 Every file a run writes is gitignored and no tracked file is rewritten at runtime, so the pull always fast-forwards. `setup.bat` on a configured PC is safe, and it is how a new requirement or setting arrives:
 
 - `config/config.json`: an existing value is never changed. A key the sample has and the file lacks is added, after a timestamped backup beside it (`config.json.bak-<YYYYmmdd-HHMMSS>`, gitignored; it holds the same secrets as the config), and the added key names are printed. A file that does not parse is left alone and reported, and the run exits 1.

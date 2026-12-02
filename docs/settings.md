@@ -11,11 +11,17 @@ Each section is inset groups of one-line rows, each under its sentence-case labe
 | **Stage defaults** | the stage theme and lettering (title font, text font, each kind of text) new sessions start from · the **stage library** of fonts and themes | defaults only: a new session **copies** them into its `session.yaml`, then owns them |
 | **Music** | the Spotify account (state, device, last check, **Connect / Reconnect Spotify**) · the fades a newly switched-on music item starts with | global (the login is in `.env`, the fades in `config/config.json`) |
 | **Live tools** | OBS profiles and connection · the chat reader (Zoom, Teams or Meet) · the Copilot overlay (screen, position, mode, look — see [Live copilot](copilot.md#the-overlay)) · what a click on the stage does · the Stream Deck buttons · the phone remote | global |
-| **About** | **Data structure** (see below) · the build and the credits | — |
+| **About** | **Data structure** (see below) · the build · **Update automatically** (see below) · the credits | this PC (the app's runtime data folder) · Update automatically off by default |
 
 ## Data structure
 
 One row per SQLite database the app writes, which is the usage log ([privacy.md](privacy.md)); everything else it keeps is plain files. A row opens a sheet with the tables as a list or a diagram of their links, and **Copy Mermaid** puts the diagram's text on the clipboard. It is the fleet's vendored `data-structure` viewer over `GET /api/schema`: read live when Settings opens, **structure only, never a row of data**, and the file is opened read-only with nothing created beside it. A database that is missing or cannot be read says **Unknown** and why.
+
+## Update automatically
+
+The app asks its remote once each time it starts. When the checkout is behind, a toast says **Update available** with **Pull and restart**: one tap pulls, restarts the app with its own `tray.bat --restart` and reloads the page once the new build answers. Nothing restarts without that tap. The same check is on the build line's sheet as **Check for update**.
+
+**Update automatically** (About, off by default, kept by the server so it holds for every device) makes the app pull by itself at that start instead. The toast then says **Update downloaded** with **Restart**. Only a checkout that is purely behind is ever pulled: with local changes, commits of its own, another branch or a pull that git refuses, the toast says why and nothing changes.
 
 ## Available features
 

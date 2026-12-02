@@ -160,6 +160,28 @@ surfaces:
       - Reload reloads the page (only ever the person's tap)
       - dismiss keeps it down until the server moves to yet another build
     why: the vendored `build-watch` stamps this id itself, so no app code carries it
+  - id: app.startup-update
+    area: chrome
+    title: Startup update toast
+    root: data-surface
+    reach:
+      - >-
+          the app was started behind its remote, and the page reads the check once at boot (it waits up to
+          a minute while the check is still running)
+    holds:
+      - >-
+          "Update available" and Pull and restart, or "Update downloaded" and Restart once Update
+          automatically has pulled
+      - >-
+          "Not updated automatically" with the reason when Update automatically is on and the checkout
+          cannot be pulled (local changes, commits of its own, another branch, a refused pull)
+      - a dismiss cross
+    does:
+      - >-
+          Pull and restart pulls, runs the app's own restart and reloads the page once the new build
+          answers; a refused or failed pull is said and nothing restarts
+      - dismiss keeps it down until the app starts again
+    why: the vendored `page-foot` stamps this id itself, so no app code carries it
   - id: chrome.build-readout
     area: chrome
     title: Build footer
@@ -1785,6 +1807,9 @@ surfaces:
       - Settings → About
     holds:
       - Build (the build line, "…" while reading, "unknown" when it failed)
+      - >-
+          Update automatically, a switch, off by default (hidden until the server answers); a refused
+          save leaves the switch where it was and the hint says why
       - Credits (how many sources)
     links:
       - to: settings.credits
