@@ -34,6 +34,17 @@ APP_PADDING = """() => {
 }"""
 
 
+def assert_auto_update_hint_fits(phone_page: Page, base_url: str) -> None:
+    """A settings hint is one ellipsized line, so the auto-update one has to fit it on a phone."""
+    phone_page.goto(base_url + "/#settings/about")
+    hint = phone_page.locator("#autoUpdateRow [data-auto-update-hint]")
+    expect(hint).to_be_visible()
+    for theme in ("light", "dark"):
+        apply_matrix_leg(phone_page, 390, theme)
+        shown, needed = hint.evaluate("el => [el.clientWidth, el.scrollWidth]")
+        assert needed <= shown, f"auto-update hint cut off at 390px, {theme} ({needed} > {shown})"
+
+
 def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None:
     errors: list[str] = []
     record_page_errors(page, errors)
@@ -129,13 +140,6 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
             assert_min_target(tabs)
             assert_no_overlap(tabs)
             surface(p, "sessions.phone-empty" if path == "/" else "remote.idle")
-        # a settings hint is one ellipsized line, so the auto-update one has to fit it on a phone
-        p.goto(webapp.base_url + "/#settings/about")
-        hint = p.locator("#autoUpdateRow [data-auto-update-hint]")
-        expect(hint).to_be_visible()
-        for theme in ("light", "dark"):
-            apply_matrix_leg(p, 390, theme)
-            shown, needed = hint.evaluate("el => [el.clientWidth, el.scrollWidth]")
-            assert needed <= shown, f"auto-update hint cut off at 390px, {theme} ({needed} > {shown})"
+        assert_auto_update_hint_fits(p, webapp.base_url)
     finally:
         phone.close()
