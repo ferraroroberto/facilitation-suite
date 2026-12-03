@@ -11,33 +11,9 @@ One local app for running a live online workshop:
 
 Slides stay authored in PowerPoint and are imported as images. Everything runs on one Windows PC; nothing leaves it except Zoom itself (and, while the optional live copilot is on, what the local LLM hub sends to the model it routes hints to).
 
-## Portable install
+## Install
 
-A clean clone runs the same on any Windows PC: nothing outside the repo and the tools below is needed, and no other project has to be installed.
-
-**Prerequisites**
-
-- Windows 10/11, Python 3.12 or newer (the `py` launcher), Git
-- PowerPoint desktop (slide import through COM)
-- Zoom desktop with the meeting chat **popped out** (the chat reader targets that window) — or Microsoft Teams in the browser with the meeting chat open (see [Teams instead of Zoom](docs/chat-reader.md#teams-instead-of-zoom)), or a Google Meet tab with its chat panel open (see [Google Meet](docs/chat-reader.md#google-meet))
-- Optional: OBS Studio 28+ with obs-websocket enabled (scene switching per item), Tailscale (the phone remote over HTTPS), cloudflared (the public quiz), and a `.env` with the Spotify login (item music from Spotify)
-
-**Install**, from PowerShell — the full playbook (install, update, migrate, uninstall) is [docs/install.md](docs/install.md):
-
-```powershell
-git clone https://github.com/ferraroroberto/facilitation-suite.git
-cd facilitation-suite
-.\setup.bat      # venv, requirements, Chromium, configs, then a checklist of what is still missing
-.\tray.bat       # then open http://127.0.0.1:8456/
-```
-
-`setup.bat` is safe to run again: it never overwrites what a PC has configured, and `-WhatIf` changes nothing. Never activate the venv; invoke its interpreter directly. `tray.bat` and `tray.bat --restart` need nothing but the repo's own `.venv`; when the fleet's shared tray helper happens to be installed they use it, and the result is the same. Settings: [docs/configuration.md](docs/configuration.md).
-
-**Updating** any PC is `git pull --ff-only`, `setup.bat`, then `tray.bat --restart`: every file a run writes (config, ledger, `data/`, `tmp/`, logs, the certificate and tunnel config) is gitignored, no tracked file is rewritten at runtime, and the scripts start under any PowerShell execution policy, `AllSigned` included, without a signature or a policy override (under `AllSigned` the gate runs as `& .\.venv\Scripts\python.exe -m src.ps_script scripts\verify-before-ship.ps1`).
-
-**Settings → Available features** switches off, for this PC only (`config.json` `features`), a block it cannot or will not run: the chat reader, OBS scene switching, the live copilot, music, the public quiz link and the phone remote. A block switched off hides its parts and stops its work; one whose dependency is missing on this PC says why. Details: [docs/settings.md](docs/settings.md#available-features).
-
-**Developer-only tools** keep their own needs and are not part of running the app: `scripts/gen_icons.py` needs a project-scaffolding checkout, and the pre-ship gate (`scripts/verify-before-ship.ps1`) needs Node for its duplicate-block check.
+On a Windows PC, follow [Start here](docs/start-here.md): prerequisites, setup, first run and the optional pieces, each step with its own check; updating, migrating and uninstalling are in [docs/install.md](docs/install.md).
 
 ## Run
 
@@ -52,12 +28,13 @@ Open the app, `/presenter` on the second monitor, and `/stage` full-screen (F11)
 
 Appearance (light, dark or system), HTTPS for the phone remote and the log files: [docs/operations.md](docs/operations.md).
 
-**Restart matrix:** anything under `app/` or `src/` → `tray.bat --restart`. The `.js`/`.css` under `app/webapp/static/`, `assets/themes/` and `src/activities/` are stamped with one hash taken at startup and cached for good under it (the pages stay `no-cache`), so an edit to them shows up after the restart, not on a reload.
+**Restart matrix:** anything under `app/`, `src/` or `assets/themes/` → `tray.bat --restart`; every other case: [Quick reference](docs/quick-reference.md#restart-matrix).
 
 ## Features
 
 Each feature has its own reference in `docs/`:
 
+- **How it works behind the screens** — processes, ports, where state lives, the restart matrix: [docs/quick-reference.md](docs/quick-reference.md)
 - **Importing a PowerPoint** — slides exported as images with their text, notes and camera layout; re-import the whole deck or the selected slides, as a reviewed diff: [docs/import.md](docs/import.md)
 - **Planning** — the Plan tab, per-item timers, stage lettering and timer colours: [docs/planning.md](docs/planning.md)
 - **Presenting live** — stage and presenter, keys, restart behaviour: [docs/live.md](docs/live.md)
@@ -92,6 +69,8 @@ Where each folder's code goes: [docs/layout.md](docs/layout.md).
 ```
 
 The stages, in order, and what each one checks: [docs/verification.md](docs/verification.md) — the one place that lists them, so this page never drifts from the script.
+
+Developer-only tools have needs of their own that running the app does not: the gate needs Node for its duplicate-block check, and `scripts/gen_icons.py` needs a project-scaffolding checkout.
 
 ## Privacy
 
