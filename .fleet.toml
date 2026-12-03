@@ -30,8 +30,8 @@ home-head       = { src = "app/webapp/static/_vendored/home-head", sha = "a43dfb
 icon-button     = { src = "app/webapp/static/_vendored/icon-button", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/icon-button" }
 segmented       = { src = "app/webapp/static/_vendored/segmented", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/segmented" }
 text-size       = { src = "app/webapp/static/_vendored/text-size", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/text-size" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "app/webapp/static/_vendored/page-foot" }
-auto-update     = { src = "app/webapp/static/_vendored/auto-update", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "app/webapp/static/_vendored/auto-update" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/page-foot" }
+auto-update     = { src = "app/webapp/static/_vendored/auto-update", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/auto-update" }
 usage-log       = { src = "app/webapp/static/_vendored/usage-log", sha = "bfc660da641a05baf818d6ff7302bdd91b7d9a78", dest = "app/webapp/static/_vendored/usage-log" }
 action-row      = { src = "app/webapp/static/_vendored/action-row", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/action-row" }
 data-structure  = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
@@ -94,7 +94,7 @@ windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "7c49213
 # Needs Node and ruff in the gate's venv; a detector that cannot run exits 3, which fails
 # the gate. Vendored copies are duplicates by design, so they are excluded. Procedure +
 # limits: project-scaffolding docs/static-ratchet.md.
-self_restart = { src = "src/self_restart.py", sha = "54f08b8e1f6de5ab5b2aab31d09ce74309f1cddd", dest = "src/self_restart.py" }
+self_restart = { src = "src/self_restart.py", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "src/self_restart.py" }
 installer = { src = "src/installer.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/installer.py" }
 installer_migrate = { src = "src/installer_migrate.py", sha = "48169b83d116d89d467338b6a70e048f0fe01ea9", dest = "src/installer_migrate.py" }
 installer_declaration = { src = "src/installer_declaration.py", sha = "48169b83d116d89d467338b6a70e048f0fe01ea9", dest = "src/installer_declaration.py" }
