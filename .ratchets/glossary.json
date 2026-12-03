@@ -2,7 +2,6 @@
   "version": 1,
   "entries": [
     {"key": "CLAUDE.md", "counts": {"avoided-word": 1}},
-    {"key": "README.md", "counts": {"avoided-word": 1}},
     {"key": "docs/verification.md", "counts": {"avoided-word": 1}},
     {"key": "requirements.txt", "counts": {"avoided-word": 1}},
     {"key": "scripts/ratchet_gate.py", "counts": {"avoided-word": 1}},
