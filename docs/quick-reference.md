@@ -75,4 +75,4 @@ The build the running server serves is `GET /api/version` → `git_sha`; compare
 - [configuration.md](configuration.md) and [settings.md](settings.md): every key and switch.
 - [operations.md](operations.md): appearance, HTTPS, logs.
 - [live.md](live.md): presenting, keys, restart behaviour.
-- [verification.md](verification.md): the pre-ship gate.
+- [verification.md](verification.md): the gate.
