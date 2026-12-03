@@ -13,7 +13,12 @@ import yaml
 from playwright.sync_api import Browser, Page, expect
 
 from tests.e2e._data_structure import seed_usage_log, walk_data_structure
-from tests.e2e._geometry import assert_min_target, assert_no_horizontal_overflow, assert_no_overlap
+from tests.e2e._geometry import (
+    apply_matrix_leg,
+    assert_min_target,
+    assert_no_horizontal_overflow,
+    assert_no_overlap,
+)
 from tests.e2e._page_errors import record_page_errors
 from tests.e2e._surface import surface
 from tests.fixtures.demo import build_demo_session
@@ -124,5 +129,13 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
             assert_min_target(tabs)
             assert_no_overlap(tabs)
             surface(p, "sessions.phone-empty" if path == "/" else "remote.idle")
+        # a settings hint is one ellipsized line, so the auto-update one has to fit it on a phone
+        p.goto(webapp.base_url + "/#settings/about")
+        hint = p.locator("#autoUpdateRow [data-auto-update-hint]")
+        expect(hint).to_be_visible()
+        for theme in ("light", "dark"):
+            apply_matrix_leg(p, 390, theme)
+            shown, needed = hint.evaluate("el => [el.clientWidth, el.scrollWidth]")
+            assert needed <= shown, f"auto-update hint cut off at 390px, {theme} ({needed} > {shown})"
     finally:
         phone.close()
