@@ -2,6 +2,8 @@
 
 facilitation-suite installs, updates and migrates the way any app in the toolbox does: clone it and run one `setup.bat`. An update is a pull plus a restart. A migration, onto a fresh clone on the same PC or on another one, is one `setup.bat` call. None of them ever resets or overwrites what a PC has configured.
 
+For a first install guided step by step, each step with its own check, follow [start-here.md](start-here.md).
+
 ## Install
 
 You need:
@@ -28,7 +30,7 @@ cd facilitation-suite
 
 `.\setup.bat -WhatIf` lists every change it would make and makes none.
 
-Then set `session_root` (the folder new sessions go under) and, with OBS, its password in `config/config.json` or in the app's Settings ([Configuration](configuration.md)). Keep session folders outside the app folder.
+Then set `session_root` (the folder new sessions go under) in `config/config.json` and, with OBS, its password there or in the app's Settings ([Configuration](configuration.md)). Keep session folders outside the app folder.
 
 The optional features that may read `off`:
 
