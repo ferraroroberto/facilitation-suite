@@ -4,6 +4,8 @@
 // the room view (play.js → drawFormLink). Answers go to the server only; nothing comes back but
 // the acknowledgement (src/forms/service.py).
 
+import { esc, sleep } from '/play/static/shared.js';
+
 const THEME = 'facilitation-suite.play.theme';
 const PHONE = 'facilitation-suite.form.phone'; // this phone's own id: its rate limit, never shown
 const SEND_TRIES = 4;
@@ -64,9 +66,7 @@ let T = TEXT.en;
 const $ = (sel) => document.querySelector(sel);
 const main = $('.play');
 const token = new URLSearchParams(location.search).get('t') || '';
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let form = null; // {title, intro, questions}
 let picked = {}; // question id → the value a button control holds
