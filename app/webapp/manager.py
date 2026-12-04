@@ -104,7 +104,7 @@ def _stop_child(proc: subprocess.Popen, name: str) -> None:
 
 
 class WebappManager:
-    """Start / stop / health-check the webapp uvicorn process."""
+    """Start / stop / health-check the webapp process."""
 
     def __init__(self, config: WebappManagerConfig) -> None:
         self.config = config
@@ -301,7 +301,7 @@ class WebappManager:
         deadline = time.time() + self.config.startup_timeout_seconds
         while time.time() < deadline:
             if self._proc is None or self._proc.poll() is not None:
-                raise RuntimeError("webapp uvicorn exited before becoming ready")
+                raise RuntimeError(f"webapp exited before becoming ready (server: {self.config.server})")
             if self.is_reachable():
                 logger.info("✅ Webapp ready at %s", self.base_url)
                 return

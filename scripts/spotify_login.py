@@ -1,6 +1,6 @@
 """One-time Spotify login for the app's music (PKCE — no client secret anywhere).
 
-Before: create a Spotify developer app (README → Music → Spotify setup), add
+Before: create a Spotify developer app (docs/music.md, "Spotify setup (once)"), add
 the redirect URI ``http://127.0.0.1:8765/callback`` to it, and put its client
 id in ``.env`` as ``SPOTIFY_CLIENT_ID=...``. Then, on this PC:
 
@@ -64,7 +64,7 @@ def main() -> int:
     configure_logging(to_file=False)
     client_id = get_value(CLIENT_ID_KEY)
     if not client_id:
-        logger.error(f"❌ No {CLIENT_ID_KEY} in {env_path()} — create the Spotify developer app first (README → Music → Spotify setup).")
+        logger.error(f"❌ No {CLIENT_ID_KEY} in {env_path()} — create the Spotify developer app first (docs/music.md, 'Spotify setup (once)').")
         return 1
     redirect = redirect_uri(args.port)
     verifier, challenge = pkce_pair()
