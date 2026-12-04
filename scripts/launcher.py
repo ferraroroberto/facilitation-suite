@@ -3,7 +3,7 @@
 Usage:
     python scripts/launcher.py            # same as `tray`
     python scripts/launcher.py tray       # tray icon owning the webapp (config.json host:port, :8449)
-    python scripts/launcher.py webapp     # foreground uvicorn (dev / headless box), same bind
+    python scripts/launcher.py webapp     # foreground server (dev / headless box), same bind
 
 Puts the repository root (the parent of ``scripts/``) on ``sys.path`` so the
 top-level packages (``app``, ``src``, ``scripts``) resolve without an outer

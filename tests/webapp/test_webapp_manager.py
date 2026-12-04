@@ -189,3 +189,10 @@ def test_only_a_bind_other_devices_reach_is_given_the_certificate_name(
     monkeypatch.setattr(manager_module, "cert_paths", lambda: None)
     bound = WebappManager(WebappManagerConfig(host=host, port=8449))
     assert bound.public_url == ("https://pc.example.ts.net:8449" if named else bound.base_url)
+
+
+@pytest.mark.parametrize("server", ["hypercorn", "uvicorn"])
+def test_a_child_that_exits_during_startup_is_reported_with_its_configured_server(server: str) -> None:
+    dead = WebappManager(WebappManagerConfig(host="127.0.0.1", port=8449, server=server))
+    with pytest.raises(RuntimeError, match=rf"exited before becoming ready \(server: {server}\)"):
+        dead._wait_until_ready()
