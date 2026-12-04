@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from app.tray.single_instance import cross_process_lock
+from app.webapp.errors import LOOPBACK_HOSTS
 from app.webapp.event_loop import LOOP_FACTORY
 from src.certs import cert_hostname, cert_paths, ensure_cert_fresh, uvicorn_ssl_args
 from src.config import AppConfig
@@ -49,7 +50,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 OWNERSHIP_NONE = "none"
 OWNERSHIP_OURS = "ours"
 OWNERSHIP_EXTERNAL = "external"
-LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 
 @dataclass(frozen=True)

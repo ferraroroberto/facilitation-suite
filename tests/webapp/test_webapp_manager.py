@@ -177,3 +177,15 @@ def test_the_port_probe_reads_each_platforms_refusal_as_free(
     assert probe.is_port_in_use() is True, platform
     assert probe.is_port_in_use() is False, platform
     assert asked == [("127.0.0.1", 8449)] * 2  # a wildcard bind is asked on loopback
+
+
+@pytest.mark.parametrize(
+    ("host", "named"), [("127.0.0.1", False), ("::1", False), ("localhost", False), ("0.0.0.0", True)]
+)
+def test_only_a_bind_other_devices_reach_is_given_the_certificate_name(
+    host: str, named: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_module, "cert_hostname", lambda: "pc.example.ts.net")
+    monkeypatch.setattr(manager_module, "cert_paths", lambda: None)
+    bound = WebappManager(WebappManagerConfig(host=host, port=8449))
+    assert bound.public_url == ("https://pc.example.ts.net:8449" if named else bound.base_url)

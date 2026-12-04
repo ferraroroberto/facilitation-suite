@@ -11,6 +11,7 @@
 import { ConnState, connState } from '/play/static/conn-state.js';
 import { headingKind } from '/play/static/heading.js';
 import { startPoll, singleFlight } from '/play/static/fleet/poll.js';
+import { esc, sleep } from '/play/static/shared.js';
 
 const STORE = 'facilitation-suite.play';
 const THEME = 'facilitation-suite.play.theme';
@@ -220,8 +221,6 @@ function save(v) {
 }
 
 // -------------------------------------------------------------------- http
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function post(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
@@ -452,8 +451,6 @@ function onView(m) {
 function shape(n) {
   return `<svg aria-hidden="true"><use href="#s-${n}"/></svg>`;
 }
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // The answer text of tile n ('' when the server sent none).
 function answerText(v, n) {
