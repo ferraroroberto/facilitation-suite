@@ -173,13 +173,13 @@ class ObsService:
                 # Off costs nothing: the feature switch and stop() both set the wake event.
                 self._wake.wait()
                 self._wake.clear()
-                self._drain(lambda kind, arg: None)
+                self._drain()
                 continue
             if self.client is None and not self._connect():
                 self._failures += 1
                 self._wake.wait(BACKOFF_S[min(self._failures - 1, len(BACKOFF_S) - 1)])
                 self._wake.clear()
-                pending = self._drain(lambda kind, arg: None, pending)
+                pending = self._drain(pending)
                 continue
             if pending:
                 profile, pending = pending, None
@@ -199,7 +199,7 @@ class ObsService:
                 if not self._safe(lambda a=arg: self._apply(a)):
                     pending = arg  # retried after the reconnect
 
-    def _drain(self, handle: Callable[[str, Any], None], pending: Optional[str] = None) -> Optional[str]:
+    def _drain(self, pending: Optional[str] = None) -> Optional[str]:
         """Empty the queue while not connected, remembering the latest profile asked for."""
         while True:
             try:
@@ -208,7 +208,6 @@ class ObsService:
                 return pending
             if kind == "profile":
                 pending = arg
-            handle(kind, arg)
 
     def _safe(self, fn: Callable[[], Any]) -> bool:
         try:
