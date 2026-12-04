@@ -9,7 +9,6 @@ from __future__ import annotations
 import ast
 import re
 from collections import defaultdict
-from pathlib import Path
 
 from src.config import PROJECT_ROOT
 from tests.webapp.node_probe import probe_module
