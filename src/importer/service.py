@@ -273,7 +273,7 @@ def slide_item(s: dict[str, Any]) -> Item:
     return Item(kind="slide", slide_id=s["slide_id"], profile=s["profile"], include=not s["hidden"])
 
 
-def placeholder_item(s: dict[str, Any], ph: dict[str, Any]) -> Optional[Item]:
+def placeholder_item(s: dict[str, Any], ph: dict[str, Any]) -> Item:
     if ph["kind"] == "skip":
         return Item(kind="slide", slide_id=s["slide_id"], include=False, profile=s["profile"])
     if ph["kind"] == "activity":
@@ -298,8 +298,7 @@ def first_plan(meta: dict[str, Any], duration_minutes: int) -> list[Section]:
             sections.append(Section(name=starts.get(s["index"], "Opening"), items=[]))
         ph = s.get("placeholder")
         item = placeholder_item(s, ph) if ph else slide_item(s)
-        if item is not None:
-            sections[-1].items.append(item)
+        sections[-1].items.append(item)
     # Planned minutes: the session's duration split by item count, rounded to 5.
     total = sum(len(sec.items) for sec in sections) or 1
     for sec in sections:
