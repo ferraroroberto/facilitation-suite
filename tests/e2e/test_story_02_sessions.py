@@ -177,8 +177,11 @@ def _check_inline_details(page: Page, session_yaml: Path) -> None:
     settings.locator("[data-meta=chat_hint]").press("Enter")
     expect(hint).to_have_text("Contesta en el chat")
     settings.locator("[data-meta=answer_via]").select_option("chat")
-    expect(settings.locator("[data-meta=answer_via]")).to_have_value("chat")
-    saved = yaml.safe_load(session_yaml.read_text(encoding="utf-8"))
+    for _ in range(50):  # the select saves on its own; read the file once it holds the choice
+        if yaml.safe_load(session_yaml.read_text(encoding="utf-8")).get("answer_via") == "chat":
+            break
+        page.wait_for_timeout(100)
+    saved =yaml.safe_load(session_yaml.read_text(encoding="utf-8"))
     assert saved["title"] == "Workshop · cohort A (rehearsal)" and saved["duration_minutes"] == 90
     assert saved["language"] == "es" and saved["chat_hint"] == "Contesta en el chat"
     assert str(saved["date"]).startswith("2026-11-03") and saved["answer_via"] == "chat"
