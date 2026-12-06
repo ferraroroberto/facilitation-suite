@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from src.sessions.model import THEME_FONT, Font, parse_session
+from src.sessions.model import THEME_FONT, Font, dump_session, parse_session
 from src.sessions.theme import FAMILY, font_css
 
 VENDORED = Path(__file__).resolve().parent.parent / "app" / "webapp" / "static" / "fonts" / "PatrickHand-Regular.ttf"
@@ -215,8 +215,10 @@ def test_timer_defaults_match_the_theme_and_their_inks_hold_contrast() -> None:
     assert TIMER_DEFAULTS == {"idle": "#1f1f1f", "running": "#00a44e", "paused": "#f2b705", "done": "#c40c0c"}
     css = (Path(__file__).resolve().parent.parent / "assets" / "themes" / "default.css").read_text(encoding="utf-8")
     for state, colour in TIMER_DEFAULTS.items():
-        assert f"--st-timer-{state}: {colour};" in css.lower(), state
-        assert f"--st-timer-{state}-ink: {timer_ink(colour)};" in css.lower(), state
+        # the idle colour is the neutral dark, which a dark background flips (--st-idle)
+        name = "idle" if state == "idle" else f"timer-{state}"
+        assert f"--st-{name}: {colour};" in css.lower(), state
+        assert f"--st-{name}-ink: {timer_ink(colour)};" in css.lower(), state
         assert contrast(timer_ink(colour), colour) >= 3, state
     assert [timer_ink(c) for c in TIMER_DEFAULTS.values()] == ["#ffffff", "#ffffff", "#1f1f1f", "#ffffff"]
 
@@ -235,3 +237,34 @@ def test_a_run_item_has_a_size_only_when_it_sets_one() -> None:
     assert _item_font(a).get("size_px") is None and _item_font(b)["size_px"] == 90
     assert _item_font(c).get("size_px") is None and _item_font(d).get("size_px") is None
     assert _item_font(e).get("size_px") is None and _item_font(f)["size_px"] == 120
+
+
+def test_stage_background_is_checked_and_becomes_a_theme_variable() -> None:
+    """font.bg — a #rrggbb colour on the session and on an item; empty follows the theme's."""
+    from src.defaults import normal_font
+    from src.live.plan import build_run
+    from src.sessions.theme import THEME_BG, lettering_css
+
+    s = parse_session({"title": "x", "font": {"bg": " #000000 "}, "sections": [{"id": "s", "items": [
+        {"kind": "break", "id": "a", "font": {"bg": "#FFFFFF"}}, {"kind": "break", "id": "b"}]}]})
+    assert s.font is not None and s.font.bg == "#000000"
+    assert "--st-bg: #000000;" in font_css(s, "/f")
+    assert "--st-bg" not in font_css(parse_session({"title": "x", "font": {"stroke_px": 1}}), "/f")  # says nothing: the theme's
+    for bad in ("black", "#fff", "#12345g", "rgb(0,0,0)"):
+        with pytest.raises(ValidationError):
+            parse_session({"title": "x", "font": {"bg": bad}})
+        with pytest.raises(ValidationError):
+            parse_session({"title": "x", "sections": [{"id": "s", "items": [{"kind": "break", "id": "a", "font": {"bg": bad}}]}]})
+    # an item's own colour rides on its font; one without stays out of session.yaml and follows
+    own, follows = (it for sec in s.sections for it in sec.items)
+    assert own.font is not None and own.font.bg == "#ffffff"
+    run = build_run(s, None)
+    assert run["items"][0]["font"]["bg"] == "#ffffff" and run["items"][1]["font"].get("bg") is None
+    assert run["stage_bg"] == "#000000" and build_run(parse_session({"title": "x"}), None)["stage_bg"] == ""
+    dumped = dump_session(parse_session({"title": "x", "sections": [{"id": "s", "items": [{"kind": "break", "id": "a", "font": {"size_px": 90}}]}]}))
+    assert "bg" not in dumped["sections"][0]["items"][0]["font"]
+    # the Settings sample states it, so a session's colour never shows through it; the theme says the same grey
+    assert f"--st-bg: {THEME_BG};" in lettering_css(None, "/f", scope=".font-sample", complete=True)
+    assert f"--st-bg: {THEME_BG};" in (Path(__file__).resolve().parent.parent / "assets" / "themes" / "default.css").read_text(encoding="utf-8")
+    # a colour is a real difference from the theme (a default block saves as nothing)
+    assert normal_font(s.font) is not None and normal_font(parse_session({"title": "x", "font": {"bg": ""}}).font) is None

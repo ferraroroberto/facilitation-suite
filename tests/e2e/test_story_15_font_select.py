@@ -134,6 +134,14 @@ def _check_look_settings(page: Page, folder, card: Locator, sample: Locator, sho
     assert _saved(folder)["font"]["timer_idle"] == "#6a1b9a"
     expect(card.locator(".st-pill.idle")).to_have_css("background-color", "rgb(106, 27, 154)")
     expect(card.locator(".st-pill.running")).to_have_css("background-color", "rgb(21, 101, 192)")
+    # the stage background: a preset saves it and the sample turns dark with light ink; Theme puts it back
+    card.get_by_role("button", name="Black", exact=True).click()
+    _until(lambda: _saved(folder)["font"].get("bg") == "#000000")
+    expect(card.locator(".font-sample")).to_have_attribute("data-tone", "dark")
+    expect(card.locator(".font-sample")).to_have_css("background-color", "rgb(0, 0, 0)")
+    card.get_by_role("button", name="Theme", exact=True).click()
+    _until(lambda: not _saved(folder)["font"].get("bg"))
+    expect(card.locator(".font-sample")).not_to_have_attribute("data-tone", re.compile("."))
     page.wait_for_function("() => document.fonts.check('64px \"Session Font\"')")
     card.scroll_into_view_if_needed()
     shot(page, shots / "story-15-font-1-sessions.png")
@@ -161,6 +169,15 @@ def _check_plan_preview(page: Page) -> None:
     page.locator('[data-item="act-map"]').click()  # an item with no size of its own follows the session's
     expect(page.locator(".preview-frame .st-question")).to_have_css("font-size", "96px")
     expect(page.locator(".preview-frame .st-question")).to_have_css("color", "rgb(198, 40, 40)")
+    # an item's own background: black on its preview with light ink; Reset to presentation follows the session's again
+    canvas = page.locator(".preview-frame .stage-canvas")
+    row = page.locator('#panePlan .font-prop[data-prop="bg"]')
+    row.locator("select").select_option("#000000")
+    expect(canvas).to_have_css("background-color", "rgb(0, 0, 0)")
+    expect(canvas).to_have_attribute("data-tone", "dark")
+    expect(row.locator(".src-chip")).to_have_text("This item · presentation is theme")
+    row.get_by_role("button", name="Reset to presentation").click()
+    expect(canvas).to_have_css("background-color", "rgb(242, 242, 242)")
     page.locator('[data-item="act-kryptonite"]').click()
     expect(page.locator("#panePlan select[aria-label=\"Question font\"]")).to_have_value("theme")
     # this item's word cloud as typed after all: its own exception, on its preview only

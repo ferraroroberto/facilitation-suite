@@ -60,13 +60,17 @@
   /* The quiz leaderboard's first row. */
   --st-pill-bg: #1f1f1f;
   --st-pill-ink: #ffffff;
+  /* The idle timer's fill and the ink on it: the neutral dark that the dark-background rule
+     below flips, so a colour the session sets (--st-timer-idle) stays as chosen. */
+  --st-idle: #1f1f1f;
+  --st-idle-ink: #ffffff;
   /* The timer by state: before it starts, running, paused, ended. The pill takes the colour
      as its fill and the -ink as its text; the big clock takes it as its text. Set globally in
      Settings and per session (session.yaml → font.timer_idle / timer_running / timer_paused /
      timer_done; src/sessions/theme.py states the same defaults and picks the ink). The paused
      clock is the yellow darkened a third: the yellow itself is 1.6:1 on the grey. */
-  --st-timer-idle: #1f1f1f;
-  --st-timer-idle-ink: #ffffff;
+  --st-timer-idle: var(--st-idle);
+  --st-timer-idle-ink: var(--st-idle-ink);
   --st-timer-running: #00a44e;
   --st-timer-running-ink: #ffffff;
   --st-timer-paused: #f2b705;
@@ -88,6 +92,21 @@
   background: var(--st-bg);
   color: var(--st-ink);
   font-family: var(--st-ui-font);
+}
+
+/* A dark stage background (session.yaml → font.bg, or an item's own): the stage sets
+   data-tone="dark" on the canvas (stage-render.js, font-source.js → toneOf), and the ink,
+   the cards and the neutral timer flip to light so the text stays readable on it. */
+.stage-canvas[data-tone="dark"] {
+  --st-ink: #f2f2f2;
+  --st-muted: #b8b8b8;
+  --st-chip-bg: #2b2b2b;
+  --st-chip-line: #4a4a4a;
+  --st-pill-bg: #f2f2f2;
+  --st-pill-ink: #1f1f1f;
+  --st-idle: #f2f2f2;
+  --st-idle-ink: #1f1f1f;
+  --st-c6: #f2f2f2;
 }
 
 .stage-canvas .st-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

@@ -454,7 +454,7 @@ function openLettering() {
     const font = defs.stage.font;
     const top = body.scrollTop;
     body.innerHTML =
-      '<p class="small muted settings-note">The title font and the text font every new session starts from, which one each kind of text uses, and the colours of the timer (under Timer colours). A session can change its own; an item can set exceptions in the Plan tab.</p>' +
+      '<p class="small muted settings-note">The title font and the text font every new session starts from, which one each kind of text uses, and the stage background and the colours of the timer (under Background and Timer colours). A session can change its own; an item can set exceptions in the Plan tab.</p>' +
       fontEditorHtml(font, { hint: words('en').chat_hint, sampleClass: 'defaults-sample', library: defs.library.fonts });
     linkDefaultsFont(font);
     wireFontEditor(body, {

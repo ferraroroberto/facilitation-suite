@@ -128,4 +128,6 @@ def build_run(session: Session, meta: Optional[dict[str, Any]], rounds: Optional
             })
         start += sec.minutes
     return {"items": items, "sections": sections, "planned_minutes": start,
-            "chat_hint": session.chat_hint, "answer_via": session.answer_via, "language": session.language, "theme": session.theme}
+            "chat_hint": session.chat_hint, "answer_via": session.answer_via, "language": session.language, "theme": session.theme,
+            # the session's stage background, which the stage reads to pick light or dark ink (its colour comes in theme.css)
+            "stage_bg": session.font.bg if session.font else ""}

@@ -51,10 +51,31 @@ const READ = {
       return ownFamily(((it.font || {}).family || '').trim()) || undefined;
     },
   },
+  // the stage background: '' = the theme's; every kind of item can set one (a slide's letterbox too)
+  bg: {
+    layer: (f) => ((f || {}).bg || '').toLowerCase(),
+    item: (it) => ((it.font || {}).bg ? it.font.bg.toLowerCase() : undefined),
+  },
 };
 
 /** The key an item's own value is saved under (session.yaml → item.font). */
-export const ITEM_KEY = { size: 'size_px', caps: 'caps', family: 'family' };
+export const ITEM_KEY = { size: 'size_px', caps: 'caps', family: 'family', bg: 'bg' };
+
+/** The default theme's stage background (assets/themes/default.css): where a colour picker starts while none is set. */
+export const THEME_BG = '#f2f2f2';
+
+/** The background presets: value ('' = the theme's) and label. */
+export const BG_PRESETS = [['', 'Theme'], ['#000000', 'Black'], ['#ffffff', 'White']];
+
+/** The ink a background asks for: 'dark' (light ink — assets/themes/default.css → [data-tone="dark"]) when light ink reads better on it than the theme's dark ink, else ''. */
+export function toneOf(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '';
+  const lum = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const l = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  return ratio(0.8879, l) > ratio(0.0137, l) ? 'dark' : '';  // luminance of the light ink #f2f2f2 and of the dark ink #1f1f1f
+}
 
 /**
  * One font property in effect: `{ value, source, presentation, global }`, `source` ∈
@@ -71,10 +92,11 @@ export function resolveFont(session, defaults, item, prop) {
   return { value: presentation, source: presentation === global ? 'global' : 'presentation', presentation, global };
 }
 
-/** A property's value in words: '72', 'ALL CAPS' / 'as typed', or the font's name. */
+/** A property's value in words: '72', 'ALL CAPS' / 'as typed', a colour's name, or the font's name. */
 export function fontValueText(prop, value) {
   if (prop === 'size') return String(value);
   if (prop === 'caps') return value ? 'ALL CAPS' : 'as typed';
+  if (prop === 'bg') return (BG_PRESETS.find(([v]) => v === value) || [null, value])[1].toLowerCase();
   return value.startsWith('file:') ? fileName(value.slice(5)) : letteringLabel({ family: value });
 }
 
@@ -86,8 +108,9 @@ export function sourceLabel(prop, r) {
   return `This item · presentation is ${fontValueText(prop, r.presentation)}`;
 }
 
-/** Whether an item can hold the global value as its own: an item names an installed font, never a file or the theme's. */
+/** Whether an item can hold the global value as its own: an item names an installed font, never a file or the theme's; and a colour, never the theme's (none = follows). */
 export function itemCanHold(prop, value) {
+  if (prop === 'bg') return value !== '';
   return prop !== 'family' || (value !== '' && !value.startsWith('file:'));
 }
 
@@ -108,14 +131,15 @@ export function globalPatch(prop, defaults) {
   const g = ((defaults || {}).stage || {}).font || {};
   if (prop === 'size') return { title_size: Number(g.title_size) || 0 };
   if (prop === 'caps') return { caps: g.caps !== false };
+  if (prop === 'bg') return { bg: (g.bg || '').toLowerCase() };
   return { file: g.file || '', family: g.family || '' };
 }
 
 /** What an item's own lettering overrides, one phrase each ("size 120 px (presentation: 72 px)"); empty when it follows. */
 export function ownLettering(session, defaults, item) {
   const out = [];
-  const words = { size: 'size', caps: 'capitals', family: 'font' };
-  ['size', 'caps', 'family'].forEach((prop) => {
+  const words = { size: 'size', caps: 'capitals', family: 'font', bg: 'background' };
+  ['size', 'caps', 'family', 'bg'].forEach((prop) => {
     const r = resolveFont(session, defaults, item, prop);
     if (r.source !== 'item') return;
     const px = prop === 'size' ? ' px' : '';

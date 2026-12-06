@@ -27,6 +27,11 @@ CASES = {
     "caps_null_follows": [None, None, {"kind": "break", "font": {"caps": None}}, "caps"],
     "family_global_file": [{"file": "C:/f/Hand.ttf"}, {"file": "C:/f/Hand.ttf"}, {"kind": "activity", "font": {"family": "Patrick Hand"}}, "family"],
     "family_item": [{"family": "Georgia"}, None, {"kind": "activity", "font": {"family": "system-ui"}}, "family"],
+    "bg_global": [{"bg": "#000000"}, {"bg": "#000000"}, {"kind": "slide"}, "bg"],
+    "bg_presentation": [{"bg": "#000000"}, None, {"kind": "activity"}, "bg"],
+    "bg_item_on_a_slide": [{"bg": "#ffffff"}, {"bg": "#000000"}, {"kind": "slide", "font": {"bg": "#000000"}}, "bg"],
+    "bg_item_matches_global": [{"bg": "#ffffff"}, {"bg": "#000000"}, {"kind": "break", "font": {"bg": "#000000"}}, "bg"],
+    "bg_null_follows": [None, None, {"kind": "break", "font": {"bg": None}}, "bg"],
 }
 
 SCRIPT = """
@@ -45,6 +50,13 @@ const r = m.resolveFont({ font: { caps: false } }, null, it, 'caps');
 m.holdGlobal(it, 'caps', r);
 out.held = it;
 out.patch = m.globalPatch('family', { stage: { font: { family: 'Georgia' } } });
+const slide = { kind: 'slide', font: { family: 'theme', bg: '#000000' } };
+out.bgOwn = m.ownLettering({ font: {} }, null, slide);
+out.bgHold = [m.itemCanHold('bg', ''), m.itemCanHold('bg', '#000000')];
+m.followPresentation(slide, 'bg');
+out.bgFollowed = slide;
+out.bgPatch = m.globalPatch('bg', { stage: { font: { bg: '#000000' } } });
+out.tone = ['#000000', '#1f1f1f', '#333333', '#f2f2f2', '#ffffff', '#c62828', '#1565c0', '', null, 'black'].map((c) => m.toneOf(c));
 out.family = [undefined, "", "theme", "Patrick Hand", "Georgia"].map((f) => [m.normalizeFamily(f), m.ownFamily(f)]);
 console.log(JSON.stringify(out));
 """
@@ -91,3 +103,22 @@ def test_resets_and_overrides(resolved: dict) -> None:
 def test_the_theme_family_has_one_resolver(resolved: dict) -> None:
     # (normalized for the select, the family an item sets itself) per stored value
     assert resolved["family"] == [[None, ""], ["", ""], ["theme", ""], ["theme", ""], ["Georgia", "Georgia"]]
+
+
+def test_the_background_has_the_same_three_layers(resolved: dict) -> None:
+    assert resolved["bg_global"]["source"] == "global" and resolved["bg_global"]["value"] == "#000000"
+    assert resolved["bg_presentation"]["label"] == "Presentation · global is theme"
+    # a slide's own background counts: it fills the bars around the picture
+    assert resolved["bg_item_on_a_slide"] == {"value": "#000000", "source": "item", "presentation": "#ffffff", "global": "#000000",
+                                              "label": "This item · matches global"}
+    assert resolved["bg_item_matches_global"]["label"] == "This item · matches global"
+    assert resolved["bg_null_follows"]["source"] == "global"
+    assert resolved["bgOwn"] == ["background black (presentation: theme)"]
+    assert resolved["bgHold"] == [False, True]  # an item cannot hold "the theme's": it follows instead
+    assert resolved["bgFollowed"] == {"kind": "slide", "font": {"family": "theme"}}
+    assert resolved["bgPatch"] == {"bg": "#000000"}
+
+
+def test_a_dark_background_asks_for_light_ink(resolved: dict) -> None:
+    # black, near-black and dark red/blue are dark; the grey theme, white and mid-light colours are not; garbage is not
+    assert resolved["tone"] == ["dark", "dark", "dark", "", "", "dark", "dark", "", "", ""]

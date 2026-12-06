@@ -15,8 +15,9 @@ import { createStage, applyTheme } from '/static/js/stage-render.js';
 const UPDATE_TICK_MS = 250; // clocks and timers on the stage tick locally between snapshots, a quarter second apart
 const IDLE_CURSOR_MS = 2000; // the pointer hides after two quiet seconds so it never sits on the captured stage
 
-// The letterbox around the scaled canvas is the theme's own background, which
-// only the canvas can read (the theme scopes its variables under .stage-canvas).
+// The letterbox around the scaled canvas is the background in effect on the canvas — the
+// item's, the session's or the theme's — which only the canvas can read (the theme scopes
+// its variables under .stage-canvas).
 function syncLetterbox() {
   const canvas = host.querySelector('.stage-canvas');
   if (canvas) document.body.style.background = getComputedStyle(canvas).backgroundColor;
@@ -93,6 +94,7 @@ function runLive() {
     if (!plan || !live.state || live.state.plan_rev !== plan.rev) return;
     const ctx = { plan, state: live.state, now: live.now() };
     stage.render(current(), ctx);
+    syncLetterbox(); // an item can set its own background, so the bars around the canvas follow each one
     if (plan.active) preload();
     document.title = plan.active ? `Stage · ${plan.session.title}` : 'facilitation-suite · stage';
   }
