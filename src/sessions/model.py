@@ -126,7 +126,8 @@ class Font(_Open):
     scaled to its window); ``caps`` — capitals or as typed — is ``None`` to
     follow the session. Those three are the item's title; ``roles`` sets its
     other text (``TEXT_ROLES`` but ``title``) apart from the session's. No
-    ``size_px`` = the session's title size (``StageFont.title_size``, else 72)."""
+    ``size_px`` = the session's title size (``StageFont.title_size``, else 72). On a
+    slide, ``size_px`` is its title text's size instead (``StageFont.slide_size``)."""
 
     family: str = THEME_FONT
     size_px: Optional[int] = Field(None, ge=12, le=240)
@@ -171,6 +172,10 @@ class StageFont(_Open):
     # "" / 0 = the theme's ink and 72 px. An item's own size (``Item.font``) still wins.
     title_color: str = ""
     title_size: int = Field(0, ge=0, le=240)
+    # The size (stage px) of an imported slide's title text, drawn exactly, its other text scaled
+    # by the same ratio; 0 = the sizes PowerPoint gave, shrunk to fit their boxes. A slide's own
+    # ``Item.font.size_px`` still wins.
+    slide_size: int = Field(0, ge=0, le=240)
     # The colour (#rrggbb) of the stage timer — the pill and the big clock — before it starts,
     # while it runs, paused and at the end; "" = the theme's.
     timer_idle: str = ""
