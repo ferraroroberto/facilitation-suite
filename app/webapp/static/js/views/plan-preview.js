@@ -18,6 +18,12 @@ export function createPreview({ st, getEditor, slideOf, titleOf }) {
   const previewResults = new Map();
   let previewTimer = null;
 
+  /** A slide's title size where the slide or the session sets one (src/live/plan.py `_slide_text`); none = PowerPoint's. */
+  const slideSize = (it) => {
+    const size = (it.font || {}).size_px || Number((st.session.font || {}).slide_size) || 0;
+    return size ? { slide_size: size } : {};
+  };
+
   /** A plan item as the live run shows it (src/live/plan.py), for the stage renderer. */
   function runItem(it) {
     const s = slideOf(it);
@@ -32,7 +38,7 @@ export function createPreview({ st, getEditor, slideOf, titleOf }) {
       timer: it.timer && it.timer.enabled !== false ? it.timer : null,
       ...(it.type === 'groups_reveal' ? { rooms: (st.rounds || {})[(it.options || {}).round || 'pairs'] || [] } : {}),
       ...(it.kind === 'breakout' ? { rooms: (st.rounds || {})[(it.options || {}).round || ''] || [] } : {}),
-      ...(s && s.bg_file && s.boxes && it.live_text !== false ? { slide_bg: s.bg_file, text_boxes: s.boxes } : {}),
+      ...(s && s.bg_file && s.boxes && it.live_text !== false ? { slide_bg: s.bg_file, text_boxes: s.boxes, ...slideSize(it) } : {}),
     };
   }
 

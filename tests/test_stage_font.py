@@ -239,6 +239,29 @@ def test_a_run_item_has_a_size_only_when_it_sets_one() -> None:
     assert _item_font(e).get("size_px") is None and _item_font(f)["size_px"] == 120
 
 
+def test_a_slide_size_reaches_only_slides_drawn_in_the_stage_lettering() -> None:
+    """font.slide_size on the session, font.size_px on a slide: the run item's ``slide_size``
+    (none = PowerPoint's sizes), only on a slide whose text the stage draws."""
+    from src.live.plan import build_run
+
+    box = {"x": 0, "y": 0, "w": 100, "h": 50, "text": "Hi", "size": 88, "title": True}
+    meta = {"slides": [{"slide_id": n, "index": n, "file": f"s{n}.png", "bg_file": f"s{n}-bg.png", "boxes": [box]}
+                       for n in (1, 2, 3)]}
+    items = [{"kind": "slide", "id": "a", "slide_id": 1}, {"kind": "slide", "id": "b", "slide_id": 2, "font": {"size_px": 100}},
+             {"kind": "slide", "id": "c", "slide_id": 3, "live_text": False, "font": {"size_px": 100}},
+             {"kind": "activity", "id": "d", "type": "word_cloud"}]
+
+    def sizes(font: dict) -> list:
+        s = parse_session({"title": "x", "font": font, "sections": [{"id": "s", "items": items}]})
+        return [it.get("slide_size") for it in build_run(s, meta)["items"]]
+
+    assert sizes({}) == [None, 100, None, None]
+    assert sizes({"slide_size": 88}) == [88, 100, None, None]
+    assert parse_session({"title": "x", "font": {"slide_size": 0}}).font.slide_size == 0
+    with pytest.raises(ValidationError):
+        parse_session({"title": "x", "font": {"slide_size": 241}})
+
+
 def test_stage_background_is_checked_and_becomes_a_theme_variable() -> None:
     """font.bg — a #rrggbb colour on the session and on an item; empty follows the theme's."""
     from src.defaults import normal_font

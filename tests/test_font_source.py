@@ -22,6 +22,10 @@ CASES = {
     "item": [{"title_size": 90}, {"title_size": 72}, {"kind": "activity", "font": {"size_px": 120}}, "size"],
     "item_matches_global": [{"title_size": 90}, None, {"kind": "activity", "font": {"size_px": 72}}, "size"],
     "slide_has_no_size": [None, None, {"kind": "slide", "font": {"size_px": 120}}, "size"],
+    "slide_size_powerpoint": [None, None, {"kind": "slide", "font": {"family": "theme"}}, "slide_size"],
+    "slide_size_presentation": [{"slide_size": 88}, None, {"kind": "slide"}, "slide_size"],
+    "slide_size_item": [{"slide_size": 88}, {"slide_size": 72}, {"kind": "slide", "font": {"size_px": 100}}, "slide_size"],
+    "slide_size_not_an_activity": [{"slide_size": 88}, None, {"kind": "activity", "font": {"size_px": 100}}, "slide_size"],
     "caps_presentation": [{"caps": False}, None, None, "caps"],
     "caps_item": [None, None, {"kind": "break", "font": {"caps": False}}, "caps"],
     "caps_null_follows": [None, None, {"kind": "break", "font": {"caps": None}}, "caps"],
@@ -56,6 +60,13 @@ out.bgHold = [m.itemCanHold('bg', ''), m.itemCanHold('bg', '#000000')];
 m.followPresentation(slide, 'bg');
 out.bgFollowed = slide;
 out.bgPatch = m.globalPatch('bg', { stage: { font: { bg: '#000000' } } });
+const deck = { kind: 'slide', font: { family: 'theme', size_px: 100 } };
+out.slideOwn = m.ownLettering({ font: {} }, null, deck);
+out.slideOwnOver = m.ownLettering({ font: { slide_size: 88 } }, null, deck);
+out.slideHold = [m.itemCanHold('slide_size', 0), m.itemCanHold('slide_size', 88)];
+m.followPresentation(deck, 'slide_size');
+out.slideFollowed = deck;
+out.slidePatch = m.globalPatch('slide_size', { stage: { font: { slide_size: 72 } } });
 out.tone = ['#000000', '#1f1f1f', '#333333', '#f2f2f2', '#ffffff', '#c62828', '#1565c0', '', null, 'black'].map((c) => m.toneOf(c));
 out.family = [undefined, "", "theme", "Patrick Hand", "Georgia"].map((f) => [m.normalizeFamily(f), m.ownFamily(f)]);
 console.log(JSON.stringify(out));
@@ -122,3 +133,16 @@ def test_the_background_has_the_same_three_layers(resolved: dict) -> None:
 def test_a_dark_background_asks_for_light_ink(resolved: dict) -> None:
     # black, near-black and dark red/blue are dark; the grey theme, white and mid-light colours are not; garbage is not
     assert resolved["tone"] == ["dark", "dark", "dark", "", "", "dark", "dark", "", "", ""]
+
+
+def test_a_slide_size_has_the_same_three_layers(resolved: dict) -> None:
+    assert resolved["slide_size_powerpoint"] == {"value": 0, "source": "global", "presentation": 0, "global": 0, "label": "Global"}
+    assert resolved["slide_size_presentation"]["label"] == "Presentation · global is from PowerPoint"
+    assert resolved["slide_size_item"] == {"value": 100, "source": "item", "presentation": 88, "global": 72,
+                                           "label": "This item · presentation is 88"}
+    assert resolved["slide_size_not_an_activity"]["source"] == "presentation"  # an activity's size_px is its title size
+    assert resolved["slideOwn"] == ["size 100 px (presentation: from PowerPoint)"]
+    assert resolved["slideOwnOver"] == ["size 100 px (presentation: 88 px)"]
+    assert resolved["slideHold"] == [False, True]  # an item cannot hold PowerPoint's sizes: it follows instead
+    assert resolved["slideFollowed"] == {"kind": "slide", "font": {"family": "theme"}}
+    assert resolved["slidePatch"] == {"slide_size": 72}

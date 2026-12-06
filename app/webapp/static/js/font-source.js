@@ -41,6 +41,11 @@ const READ = {
     layer: (f) => Number((f || {}).title_size) || 72,
     item: (it) => (it.kind !== 'slide' && (it.font || {}).size_px ? it.font.size_px : undefined),
   },
+  // an imported slide's title size: 0 = the sizes PowerPoint gave; a slide's own is its font.size_px
+  slide_size: {
+    layer: (f) => Number((f || {}).slide_size) || 0,
+    item: (it) => (it.kind === 'slide' && (it.font || {}).size_px ? it.font.size_px : undefined),
+  },
   caps: {
     layer: (f) => (f || {}).caps !== false,
     item: (it) => ((it.font || {}).caps === true || (it.font || {}).caps === false ? it.font.caps : undefined),
@@ -59,7 +64,7 @@ const READ = {
 };
 
 /** The key an item's own value is saved under (session.yaml → item.font). */
-export const ITEM_KEY = { size: 'size_px', caps: 'caps', family: 'family', bg: 'bg' };
+export const ITEM_KEY = { size: 'size_px', slide_size: 'size_px', caps: 'caps', family: 'family', bg: 'bg' };
 
 /** The default theme's stage background (assets/themes/default.css): where a colour picker starts while none is set. */
 export const THEME_BG = '#f2f2f2';
@@ -81,7 +86,7 @@ export function toneOf(hex) {
  * One font property in effect: `{ value, source, presentation, global }`, `source` ∈
  * 'global' | 'presentation' | 'item'. `session` is the session (its `font`), `defaults`
  * the Settings defaults payload (`{ stage: { font } }`), `item` a plan item or null
- * (Stage look), `prop` ∈ 'size' | 'caps' | 'family'.
+ * (Stage look), `prop` ∈ 'size' | 'slide_size' | 'caps' | 'family' | 'bg'.
  */
 export function resolveFont(session, defaults, item, prop) {
   const read = READ[prop];
@@ -92,9 +97,10 @@ export function resolveFont(session, defaults, item, prop) {
   return { value: presentation, source: presentation === global ? 'global' : 'presentation', presentation, global };
 }
 
-/** A property's value in words: '72', 'ALL CAPS' / 'as typed', a colour's name, or the font's name. */
+/** A property's value in words: '72' (a slide size of 0: 'from PowerPoint'), 'ALL CAPS' / 'as typed', a colour's name, or the font's name. */
 export function fontValueText(prop, value) {
   if (prop === 'size') return String(value);
+  if (prop === 'slide_size') return value ? String(value) : 'from PowerPoint';
   if (prop === 'caps') return value ? 'ALL CAPS' : 'as typed';
   if (prop === 'bg') return (BG_PRESETS.find(([v]) => v === value) || [null, value])[1].toLowerCase();
   return value.startsWith('file:') ? fileName(value.slice(5)) : letteringLabel({ family: value });
@@ -108,9 +114,10 @@ export function sourceLabel(prop, r) {
   return `This item · presentation is ${fontValueText(prop, r.presentation)}`;
 }
 
-/** Whether an item can hold the global value as its own: an item names an installed font, never a file or the theme's; and a colour, never the theme's (none = follows). */
+/** Whether an item can hold the global value as its own: an item names an installed font, never a file or the theme's; a colour, never the theme's; a slide size, never PowerPoint's (none = follows). */
 export function itemCanHold(prop, value) {
   if (prop === 'bg') return value !== '';
+  if (prop === 'slide_size') return value > 0;
   return prop !== 'family' || (value !== '' && !value.startsWith('file:'));
 }
 
@@ -130,6 +137,7 @@ export function holdGlobal(item, prop, r) {
 export function globalPatch(prop, defaults) {
   const g = ((defaults || {}).stage || {}).font || {};
   if (prop === 'size') return { title_size: Number(g.title_size) || 0 };
+  if (prop === 'slide_size') return { slide_size: Number(g.slide_size) || 0 };
   if (prop === 'caps') return { caps: g.caps !== false };
   if (prop === 'bg') return { bg: (g.bg || '').toLowerCase() };
   return { file: g.file || '', family: g.family || '' };
@@ -138,12 +146,12 @@ export function globalPatch(prop, defaults) {
 /** What an item's own lettering overrides, one phrase each ("size 120 px (presentation: 72 px)"); empty when it follows. */
 export function ownLettering(session, defaults, item) {
   const out = [];
-  const words = { size: 'size', caps: 'capitals', family: 'font', bg: 'background' };
-  ['size', 'caps', 'family', 'bg'].forEach((prop) => {
+  const words = { size: 'size', slide_size: 'size', caps: 'capitals', family: 'font', bg: 'background' };
+  const px = (prop, value) => fontValueText(prop, value) + ((prop === 'size' || prop === 'slide_size') && value ? ' px' : '');
+  [item.kind === 'slide' ? 'slide_size' : 'size', 'caps', 'family', 'bg'].forEach((prop) => {
     const r = resolveFont(session, defaults, item, prop);
     if (r.source !== 'item') return;
-    const px = prop === 'size' ? ' px' : '';
-    out.push(`${words[prop]} ${fontValueText(prop, r.value)}${px} (presentation: ${fontValueText(prop, r.presentation)}${px})`);
+    out.push(`${words[prop]} ${px(prop, r.value)} (presentation: ${px(prop, r.presentation)})`);
   });
   if (Object.keys((item.font || {}).roles || {}).length) out.push('other text');
   return out;

@@ -13,7 +13,7 @@ import { STAGE_FONTS, BG_PRESETS, THEME_BG, letteringLabel, resolveFont, fontVal
 export { letteringLabel };
 
 export const FONT_DEFAULTS = {
-  file: '', family: '', weight: 400, stroke_px: 0, caps: true, title_color: '', title_size: 0, bg: '',
+  file: '', family: '', weight: 400, stroke_px: 0, caps: true, title_color: '', title_size: 0, slide_size: 0, bg: '',
   timer_idle: '', timer_running: '', timer_paused: '', timer_done: '', text_family: '', text_weight: 400, roles: {},
 };
 
@@ -27,7 +27,7 @@ export const TIMER_STATES = [
 
 /** A lettering block that says nothing the theme doesn't: saved as no block at all. */
 export function isThemeLettering(f) {
-  return !f.file && !f.family && f.weight === 400 && !f.stroke_px && f.caps !== false && !f.title_color && !f.title_size && !f.bg &&
+  return !f.file && !f.family && f.weight === 400 && !f.stroke_px && f.caps !== false && !f.title_color && !f.title_size && !f.slide_size && !f.bg &&
     !TIMER_STATES.some(([key]) => f[`timer_${key}`]) &&
     !f.text_family && f.text_weight === 400 && !Object.keys(f.roles || {}).length;
 }
@@ -118,6 +118,7 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
   const stroke = Number(f.stroke_px) || 0;
   const color = f.title_color || '';
   const size = Number(f.title_size) || 0;
+  const slideSize = Number(f.slide_size) || 0;
   const inLibrary = library.some((l) => l.path === file);
   const timerVars = TIMER_STATES.filter(([key]) => f[`timer_${key}`])
     .map(([key]) => `;--st-timer-${key}:${esc(f[`timer_${key}`])};--st-timer-${key}-ink:${timerInk(f[`timer_${key}`])}`).join('');
@@ -146,8 +147,11 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
     `<span class="small muted" data-contrast></span></span></div>` +
     `<label class="font-row"><span class="small">Size</span><span class="inline-controls">` +
     `<input type="number" class="input font-size-input" min="24" max="240" step="2" placeholder="72" value="${size || ''}" aria-label="Title size in stage px" data-title-size>` +
-    `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'size') + `</div>` +
-    `<p class="small muted font-note">Colour and size letter activity titles and questions; an empty size is 72. Imported slides keep their PowerPoint size and colour.</p>` +
+    `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'size') +
+    `<label class="font-row"><span class="small">Slide size</span><span class="inline-controls">` +
+    `<input type="number" class="input font-size-input" min="12" max="240" step="2" placeholder="PowerPoint" value="${slideSize || ''}" aria-label="Slide title size in stage px" data-slide-size>` +
+    `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'slide_size') + `</div>` +
+    `<p class="small muted font-note">Colour and size letter activity titles and questions; an empty size is 72. Imported slides keep their PowerPoint colour; a slide size draws each slide's title at that size exactly and scales its other text with it, empty keeps the PowerPoint sizes.</p>` +
     (file ? `<p class="mono small muted font-path" title="${esc(file)}">${esc(file)}</p>` : '') +
     `<h4 class="font-group">Text font</h4><div class="font-rows">` +
     `<label class="font-row"><span class="small">Font</span><select class="select-native" aria-label="Text font" data-text-family data-track="font.text-family">` +
@@ -250,6 +254,15 @@ export function wireFontEditor(card, { current, save, redraw, pickFile, defaults
     sizeEl.value = size || '';
     if (!(await saveFont({ title_size: size }))) return;
     toast(size ? `Title size ${size} px saved` : 'Title size back to the theme’s');
+    if (defaults) redraw();  // its difference from the global default
+  });
+  const slideSizeEl = card.querySelector('[data-slide-size]');
+  slideSizeEl.addEventListener('change', async () => {
+    const n = Math.round(Number(slideSizeEl.value)) || 0;
+    const size = n ? Math.min(240, Math.max(12, n)) : 0;
+    slideSizeEl.value = size || '';
+    if (!(await saveFont({ slide_size: size }))) return;
+    toast(size ? `Slide size ${size} px saved` : 'Slide sizes back to PowerPoint’s');
     if (defaults) redraw();  // its difference from the global default
   });
   range.addEventListener('input', () => {

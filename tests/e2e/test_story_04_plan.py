@@ -268,6 +268,27 @@ def _check_previews_refit(page: Page) -> None:
     expect(page.locator(".preview-frame .wc-word").first).to_be_visible()
 
 
+def _size_a_slide(page: Page) -> None:
+    """The opening divider's title size: its own 96 px draws the title exactly and scales its tagline (22 of 48) with it;
+    back to the presentation it follows PowerPoint's sizes again, then holds 96 for the save."""
+    page.locator(".item-row", has_text="Welcome to the workshop").click()
+    size = page.locator(".ed-row", has_text="Title font").locator(".font-prop[data-prop=slide_size]")
+    expect(size.locator(".src-chip")).to_have_text("Global")
+    expect(size.locator("input")).to_have_value("")
+    size.locator("input").fill("96")
+    expect(size.locator(".src-chip")).to_have_text("This item · presentation is from PowerPoint")
+    expect(page.locator(".item-row.selected .lettering-chip")).to_have_text("96 px")
+    boxes = page.locator(".preview-frame .st-tbox")
+    expect(boxes.first).to_have_css("font-size", "96px")
+    expect(boxes.nth(1)).to_have_css("font-size", "44px")
+    size.get_by_role("button", name="Reset to presentation").click()
+    expect(size.locator(".src-chip")).to_have_text("Global")
+    expect(page.locator(".item-row.selected .lettering-chip")).to_have_count(0)
+    expect(page.locator(".preview-frame .st-tbox.exact")).to_have_count(0)
+    size.locator("input").fill("96")
+    page.locator(".item-row", has_text="Take-home word").first.click()  # the story goes on with the closing activity
+
+
 def _save_and_check_yaml(page: Page, shots, folder) -> None:
     """Save, and read the plan back from session.yaml."""
     shot(page, shots / "story-04-plan-1-desktop.png")
@@ -292,6 +313,7 @@ def _save_and_check_yaml(page: Page, shots, folder) -> None:
     assert copy["id"] != act["id"] and {k: v for k, v in copy.items() if k != "id"} == {k: v for k, v in act.items() if k != "id"}
     # untouched items keep no timer: timers are decided item by item
     assert "timer" not in saved["sections"][0]["items"][0]
+    assert saved["sections"][0]["items"][0]["font"]["size_px"] == 96  # the opening divider's own title size
 
 
 def test_edit_the_plan_and_save_it(page: Page, webapp, shots) -> None:
@@ -311,6 +333,7 @@ def test_edit_the_plan_and_save_it(page: Page, webapp, shots) -> None:
     assert page.locator("#panePlan").bounding_box()["width"] > 1000
     _fold_sections(page)
     theme = _edit_closing_activity(page)
+    _size_a_slide(page)
     _edit_music_and_answers(page, theme)
     _duplicate_and_skip(page)
     _hide_slides_and_reorder(page, theme)

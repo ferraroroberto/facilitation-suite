@@ -79,23 +79,33 @@ function titleBoxes(boxes) {
   return boxes.map((b) => (Number(b.size) || 0) === biggest);
 }
 
-/** A slide's text boxes (from the import), drawn over its text-free picture: its title in the title lettering, the rest as slide text. */
+/**
+ * A slide's text boxes (from the import), drawn over its text-free picture: its title in the title
+ * lettering, the rest as slide text. With a slide size (`it.slide_size`, stage px) the title is drawn
+ * at that size and every other box scaled by the same ratio, exactly: such a box is marked `exact`,
+ * which fitSlideText leaves alone, so a long title runs past its PowerPoint box instead of shrinking.
+ */
 function slideText(it) {
   const own = lettering(Object.assign({}, it.font, { size_px: null, roles: null }));
   const titles = titleBoxes(it.text_boxes);
-  return `<div class="st-slide-text">` + it.text_boxes.map((b, i) =>
-    `<div class="st-tbox${titles[i] ? ' title' : ''}" data-size="${Number(b.size) || 40}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;` +
+  const sizeOf = (b) => Number(b.size) || 40;
+  const target = Number(it.slide_size) || 0;
+  const ratio = target ? target / Math.max(...it.text_boxes.filter((b, i) => titles[i]).map(sizeOf)) : 1;
+  return `<div class="st-slide-text">` + it.text_boxes.map((b, i) => {
+    const size = Math.round(sizeOf(b) * ratio * 10) / 10;
+    return `<div class="st-tbox${titles[i] ? ' title' : ''}${target ? ' exact' : ''}" data-size="${size}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;` +
     `padding:${(b.pad || []).map((p) => `${Number(p) || 0}px`).join(' ')};color:${esc(b.color)};text-align:${esc(b.align)};` +
-    `justify-content:${ANCHOR[b.anchor] || 'flex-start'};font-size:${Number(b.size) || 40}px;${titles[i] ? own : ''}"><span>${esc(b.text)}</span></div>`).join('') +
-    '</div>';
+    `justify-content:${ANCHOR[b.anchor] || 'flex-start'};font-size:${size}px;${titles[i] ? own : ''}"><span>${esc(b.text)}</span></div>`;
+  }).join('') + '</div>';
 }
 
 /**
  * Shrink each slide text box until its text fits (a handwriting font can run
- * wider or taller than PowerPoint's), down to 60 % of its size.
+ * wider or taller than PowerPoint's), down to 60 % of its size; a box drawn at
+ * a set size (`exact`) keeps it.
  */
 function fitSlideText(root) {
-  root.querySelectorAll('.st-tbox').forEach((b) => {
+  root.querySelectorAll('.st-tbox:not(.exact)').forEach((b) => {
     const base = Number(b.dataset.size) || 40;
     let size = base;
     b.style.fontSize = `${size}px`;

@@ -67,11 +67,13 @@ def _item_font(item: Any) -> dict[str, Any]:
     return item.font.model_dump() if item.font else {"family": THEME_FONT}
 
 
-def _slide_text(item: Any, slide: Optional[dict[str, Any]]) -> dict[str, Any]:
-    """A slide whose text the stage draws itself: its text-free picture and text boxes."""
+def _slide_text(item: Any, slide: Optional[dict[str, Any]], session: Session) -> dict[str, Any]:
+    """A slide whose text the stage draws itself: its text-free picture and text boxes, and
+    its title size in stage px where the slide or the session sets one (none = PowerPoint's)."""
     if item.kind != "slide" or item.live_text is False or not slide or not slide.get("bg_file") or not slide.get("boxes"):
         return {}
-    return {"slide_bg": slide["bg_file"], "text_boxes": slide["boxes"]}
+    size = (item.font.size_px if item.font else None) or (session.font.slide_size if session.font else 0)
+    return {"slide_bg": slide["bg_file"], "text_boxes": slide["boxes"], **({"slide_size": size} if size else {})}
 
 
 def build_run(session: Session, meta: Optional[dict[str, Any]], rounds: Optional[dict[str, Any]] = None,
@@ -113,7 +115,7 @@ def build_run(session: Session, meta: Optional[dict[str, Any]], rounds: Optional
                 "notes": it.notes or ((slide or {}).get("notes", "") if it.kind == "slide" else ""),
                 "notes_own": bool(it.notes),
                 "slide_file": (slide or {}).get("file") if slide else None,
-                **_slide_text(it, slide),
+                **_slide_text(it, slide, session),
                 "slide_missing": it.kind == "slide" and slide is None,
                 "profile": profile,
                 "zone": zones.get(profile),
