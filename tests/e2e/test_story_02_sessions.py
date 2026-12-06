@@ -176,15 +176,18 @@ def _check_inline_details(page: Page, session_yaml: Path) -> None:
     settings.locator("[data-meta=chat_hint]").fill("Contesta en el chat")
     settings.locator("[data-meta=chat_hint]").press("Enter")
     expect(hint).to_have_text("Contesta en el chat")
+    settings.locator("[data-meta=answer_via]").select_option("chat")
+    expect(settings.locator("[data-meta=answer_via]")).to_have_value("chat")
     saved = yaml.safe_load(session_yaml.read_text(encoding="utf-8"))
     assert saved["title"] == "Workshop · cohort A (rehearsal)" and saved["duration_minutes"] == 90
     assert saved["language"] == "es" and saved["chat_hint"] == "Contesta en el chat"
-    assert str(saved["date"]).startswith("2026-11-03")
+    assert str(saved["date"]).startswith("2026-11-03") and saved["answer_via"] == "chat"
     page.reload()
     expect(title).to_have_value("Workshop · cohort A (rehearsal)")
     expect(settings.locator("[data-meta=date]")).to_have_value("2026-11-03T09:30")
     expect(settings.locator("[data-meta=duration_minutes]")).to_have_value("90")
     expect(settings.locator("[data-meta=language]")).to_have_value("es")
+    expect(settings.locator("[data-meta=answer_via]")).to_have_value("chat")
     expect(hint).to_have_text("Contesta en el chat")
 
 

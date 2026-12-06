@@ -365,7 +365,8 @@ function paintTitle(el, s) {
 }
 
 const languageLabel = (code) => (LANGUAGES.find(([k]) => k === code) || LANGUAGES[0])[1];
-const hintOf = (s) => s.chat_hint || words(s.language).chat_hint;
+const ANSWER_VIA = [['both', 'In the room and in the chat'], ['room', 'In the room (QR code)'], ['chat', 'In the chat']];
+const hintOf =(s) => s.chat_hint || words(s.language).chat_hint;
 
 /** An ISO date as a datetime-local value, in this PC's time. */
 function localValue(iso) {
@@ -389,6 +390,9 @@ function settingsHtml(s, look) {
     `</select><span class="small muted">The words the stage says by itself: the chat hint, default titles, breakout rooms, the quiz.</span></span></label>` +
     `<label class="font-row"><span class="small">Stage hint</span><span class="meta-control"><input class="input" data-meta="chat_hint" value="${esc(s.chat_hint || '')}" placeholder="${esc(words(s.language).chat_hint)}" aria-label="Stage hint under activities">` +
     `<span class="small muted">Under activities. Empty = the language's own: “${esc(words('en').chat_hint)}” · “${esc(words('es').chat_hint)}”.</span></span></label>` +
+    `<label class="font-row"><span class="small">People answer</span><span class="meta-control"><select class="select-native" data-meta="answer_via" data-track="sessions.answer-via" aria-label="How people answer a poll">` +
+    ANSWER_VIA.map(([v, l]) => `<option value="${esc(v)}"${v === (s.answer_via || 'both') ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+    `</select><span class="small muted">What a poll slide tells people. In the room: the QR code, link and PIN. In the chat: the chat hint. Both is today's behaviour.</span></span></label>` +
     `<div class="font-row"><span class="small">Capture scope</span><span class="meta-control" data-capture-scope></span></div>` +
     `</div>` +
     `<div class="settings-sub"><h4 class="settings-sub-title">${icon('type')} Stage look</h4>` +
@@ -448,6 +452,7 @@ function wireDetails(card, sid, s, saveSession, onDetails) {
     },
     language: (el) => el.value,
     chat_hint: (el) => el.value.trim(),
+    answer_via: (el) => el.value,
   };
   const showField = {
     title: (el) => { el.value = s.title; },
@@ -455,6 +460,7 @@ function wireDetails(card, sid, s, saveSession, onDetails) {
     duration_minutes: (el) => { el.value = s.duration_minutes; },
     language: (el) => { el.value = s.language || 'en'; },
     chat_hint: (el) => { el.value = s.chat_hint || ''; },
+    answer_via: (el) => { el.value = s.answer_via || 'both'; },
   };
   const sameDate = (a, b) => (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null);
   const commit = async (name) => {

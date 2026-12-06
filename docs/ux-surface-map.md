@@ -500,7 +500,7 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** inside the open session
 - **Holds:**
-  - Title, Date and time, Duration, Stage language, Stage hint, Capture scope (a switch)
+  - Title, Date and time, Duration, Stage language, Stage hint, People answer (in the room and in the chat, in the room, or in the chat), Capture scope (a switch)
   - the Stage look: Using the default or Overridden, Reset all to defaults, the colour set, then the lettering editor
 - **Does:**
   - each field saves on blur, Enter or a select change, one at a time, and a refused save undoes it
@@ -2101,7 +2101,7 @@ flowchart LR
 - **Holds:**
   - the question, a body drawn by the activity's plug-in, a footer with the chat hint, the answer count and the timer pill
   - on a poll slide (an activity a phone can answer), a join badge first in the footer: the room's QR code, the join link and the PIN
-- **States:** the join badge shows only while the room is open and the public join link checks reachable; otherwise it is hidden and the chat hint stays, so the chat is the fallback
+- **States:** the join badge shows only while the room is open and the public join link checks reachable; otherwise it is hidden and the chat hint stays, so the chat is the fallback. With People answer set to the chat the badge is never shown, and set to the room the chat hint is hidden
 - **Leads to:**
   - [Word cloud](#stageword-cloud-word-cloud)
   - [Map](#stagemap-map)

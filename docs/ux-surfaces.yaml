@@ -528,7 +528,7 @@ surfaces:
     reach:
       - inside the open session
     holds:
-      - Title, Date and time, Duration, Stage language, Stage hint, Capture scope (a switch)
+      - Title, Date and time, Duration, Stage language, Stage hint, People answer (in the room and in the chat, in the room, or in the chat), Capture scope (a switch)
       - >-
           the Stage look: Using the default or Overridden, Reset all to defaults, the colour set,
           then the lettering editor
@@ -2418,7 +2418,9 @@ surfaces:
     states:
       - >-
           the join badge shows only while the room is open and the public join link checks
-          reachable; otherwise it is hidden and the chat hint stays, so the chat is the fallback
+          reachable; otherwise it is hidden and the chat hint stays, so the chat is the fallback.
+          With People answer set to the chat the badge is never shown, and set to the room the chat
+          hint is hidden
     links:
       - to: stage.word-cloud
       - to: stage.map

@@ -380,6 +380,16 @@ def test_the_session_language_names_default_titles_and_the_hint() -> None:
         parse_session({"title": "x", "language": "fr"})
 
 
+def test_the_session_says_how_people_answer() -> None:
+    s = parse_session({"title": "x", "sections": []})
+    assert s.answer_via == "both"  # a plan that never set it advertises both routes
+    assert build_run(s, None)["answer_via"] == "both"
+    for via in ("room", "chat"):
+        assert build_run(parse_session({"title": "x", "answer_via": via}), None)["answer_via"] == via
+    with pytest.raises(ValueError):
+        parse_session({"title": "x", "answer_via": "phone"})
+
+
 def test_default_titles_match_the_stage_words() -> None:
     # src/live/plan.py and stage-words.js say the same default titles in each language.
     js = (Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "js" / "stage-words.js").read_text(encoding="utf-8")
