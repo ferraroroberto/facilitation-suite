@@ -77,7 +77,7 @@ def _edit_closing_activity(page: Page) -> str:
     page.locator(".item-row", has_text="What do you take away today?").click()
     page.locator(".ed-row", has_text="Title").locator("input").fill("Take-home word")
     page.get_by_placeholder("What did you learn about this group?").fill(r"One word\nyou take home")
-    page.locator(".ed-row", has_text="Question font").locator("input").fill("88")
+    page.locator(".ed-row", has_text="Question font").locator(".font-prop[data-prop=size] input").fill("88")
     # the size row says where its value comes from: the item's own, back to the presentation's, then its own again
     size = page.locator(".ed-row", has_text="Question font").locator(".font-prop[data-prop=size]")
     expect(size.locator(".src-chip")).to_have_text(re.compile(r"^This item · presentation is \d+$"))
