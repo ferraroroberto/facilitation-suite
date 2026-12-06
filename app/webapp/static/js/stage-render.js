@@ -196,6 +196,7 @@ function breakHtml(it, lang) {
     (it.timer ? `<div class="st-break-clock" data-clock></div>` : '') + `</div></div>`;
 }
 
+/** An activity box; `hint` is the chat hint, or null when the session sends people to their phones only. */
 function activityHtml(it, lang, hint) {
   const text = it.capture ? (it.question || it.title) : it.title;
   return `<div class="st-content">` +
@@ -207,9 +208,9 @@ function activityHtml(it, lang, hint) {
     (it.capture ? `<div class="st-join" data-join hidden><img class="st-join-qr" alt="" data-join-qr>` +
       `<span class="st-join-text"><span class="st-join-label">${esc(words(lang).join_scan)}</span>` +
       `<span class="st-join-url" data-join-url></span><span class="st-join-pin" data-join-pin></span></span></div>` : '') +
-    (it.capture ? `<span class="st-hint">${icon('message-square')}${esc(hint)}</span>` : '') +
+    (it.capture && hint ? `<span class="st-hint">${icon('message-square')}${esc(hint)}</span>` : '') +
     // a quiz question takes chat answers too while its lobby accepts them: shown while it is open
-    (it.type === 'quiz' ? `<span class="st-hint" data-quizhint hidden>${icon('message-square')}${esc(words(lang).quiz_hint)}</span>` : '') +
+    (it.type === 'quiz' && hint ? `<span class="st-hint" data-quizhint hidden>${icon('message-square')}${esc(words(lang).quiz_hint)}</span>` : '') +
     `<span class="st-spacer"></span><span class="st-count" data-count></span>` +
     `<span class="st-pill" data-pill hidden>${icon('timer')}<span data-pill-text></span></span>` +
     `</div></div>`;
@@ -261,12 +262,17 @@ function joinFor(item, ctx) {
   return j && j.item_id === item.id ? j : null;
 }
 
-/** A poll slide's corner badge: the QR, the link and the PIN while phones can join, hidden otherwise. */
+/** How the session has people answer: `both` (the default), `room` (QR badge only) or `chat` (chat hint only). */
+function answerVia(plan) {
+  return (plan && plan.run && plan.run.answer_via) || 'both';
+}
+
+/** A poll slide's corner badge: the QR, the link and the PIN while phones can join and the session answers in the room. */
 function syncJoin(canvas, item, ctx) {
   const badge = canvas.querySelector('[data-join]');
   if (!badge) return;
   const j = joinFor(item, ctx);
-  badge.hidden = !(j && j.ok);
+  badge.hidden = answerVia(ctx.plan) === 'chat' || !(j && j.ok);
   if (badge.hidden) return;
   const src = `/api/quiz/qr.svg?pin=${encodeURIComponent(j.pin)}`;
   const qr = badge.querySelector('[data-join-qr]');
@@ -293,7 +299,8 @@ function fitCanvas(host, canvas) {
 /** Draw `it` into the canvas and fit its text; returns the language it was drawn in. */
 function paintItem(canvas, it, ctx, opts, isCurrent) {
   const lang = ctx.plan.run.language || 'en';
-  canvas.innerHTML = itemHtml(it, ctx.plan.session.id, lang, ctx.plan.run.chat_hint || words(lang).chat_hint, opts);
+  const hint = answerVia(ctx.plan) === 'room' ? null : ctx.plan.run.chat_hint || words(lang).chat_hint;
+  canvas.innerHTML = itemHtml(it, ctx.plan.session.id, lang, hint, opts);
   if (it.text_boxes) fitSlideText(canvas);
   centreOnCamera(canvas, it);
   document.fonts.ready.then(() => {

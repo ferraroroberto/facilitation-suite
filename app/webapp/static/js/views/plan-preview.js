@@ -41,7 +41,7 @@ export function createPreview({ st, getEditor, slideOf, titleOf }) {
     if (!frame) return;
     if (!pv || pv.frame !== frame) pv = { frame, stage: createStage(frame, { guides: true, slideGuides: true }) };
     const item = runItem(it);
-    const plan = { rev: 0, active: true, session: { id: st.sid }, run: { chat_hint: st.session.chat_hint, language: st.session.language, theme: st.session.theme } };
+    const plan = { rev: 0, active: true, session: { id: st.sid }, run: { chat_hint: st.session.chat_hint, answer_via: st.session.answer_via, language: st.session.language, theme: st.session.theme } };
     const opts = Object.assign({}, ...((st.types[item.type] || {}).options || []).map((o) => ({ [o.key]: o.default })), item.options);
     const key = JSON.stringify([item.type, item.options]);
     const draw = () => pv.stage.render(item, {

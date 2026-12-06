@@ -44,6 +44,8 @@ _WINDOWS_RESERVED = frozenset({"con", "prn", "aux", "nul"} |
 
 Profile = Literal["camera_strip", "camera_pip", "screen_only"]
 Language = Literal["en", "es"]
+# How people answer a poll: on their phones in the room (the QR badge), in the chat (the chat hint), or both.
+AnswerVia = Literal["both", "room", "chat"]
 # The stage hint's old stored default: it now comes from the session's language.
 LEGACY_CHAT_HINT = "Write your answer in the Zoom chat"
 PROFILES: tuple[str, ...] = ("camera_strip", "camera_pip", "screen_only")
@@ -229,6 +231,8 @@ class Session(_Open):
     language: Language = "en"
     # The chip on the stage under every activity; empty = the language's own.
     chat_hint: str = ""
+    # Which answer routes the stage advertises: ``room`` drops the chat hints, ``chat`` drops the QR badge.
+    answer_via: AnswerVia = "both"
     # Chat senders no activity counts (a co-host, a producer account), set from the presenter's chat.
     excluded_senders: list[str] = Field(default_factory=list)
     # A capture stops when its activity is left or its timer ends with ``hide``. Off for a plan
