@@ -56,6 +56,21 @@ function paintSampleBg(sample, bg) {
   if (toneOf(bg)) sample.dataset.tone = toneOf(bg); else delete sample.dataset.tone;
 }
 
+/** The timer's four colours: the sample pills follow as you pick, a change saves; the theme's own colour saves as none. */
+function wireTimerColours(card, sample, save) {
+  TIMER_STATES.forEach(([key, , theme]) => {
+    const el = card.querySelector(`[data-timer-color=${key}]`);
+    el.addEventListener('input', () => {
+      sample.style.setProperty(`--st-timer-${key}`, el.value);
+      sample.style.setProperty(`--st-timer-${key}-ink`, timerInk(el.value));
+      card.querySelector('[data-timer-reset]').disabled = false;
+    });
+    el.addEventListener('change', () => save({ [`timer_${key}`]: el.value === theme ? '' : el.value }));
+  });
+  card.querySelector('[data-timer-reset]').addEventListener('click',
+    () => save(Object.fromEntries(TIMER_STATES.map(([key]) => [`timer_${key}`, '']))));
+}
+
 /** The background rows: a preset saves at once; the picker's sample follows as you pick, a change saves. */
 function wireBackground(card, sample, save, onPaint) {
   const bgEl = card.querySelector('[data-bg-color]');
@@ -227,18 +242,7 @@ export function wireFontEditor(card, { current, save, redraw, pickFile, defaults
   colorEl.addEventListener('change', () => again(saveFont({ title_color: colorEl.value })));
   card.querySelector('[data-title-color-reset]').addEventListener('click', () => again(saveFont({ title_color: '' })));
   wireBackground(card, sample, (bg) => again(saveFont({ bg })), paintContrast);
-  // the timer's four colours: the sample pills follow as you pick, a change saves; the theme's own colour saves as none
-  TIMER_STATES.forEach(([key, , theme]) => {
-    const el = card.querySelector(`[data-timer-color=${key}]`);
-    el.addEventListener('input', () => {
-      sample.style.setProperty(`--st-timer-${key}`, el.value);
-      sample.style.setProperty(`--st-timer-${key}-ink`, timerInk(el.value));
-      card.querySelector('[data-timer-reset]').disabled = false;
-    });
-    el.addEventListener('change', () => again(saveFont({ [`timer_${key}`]: el.value === theme ? '' : el.value })));
-  });
-  card.querySelector('[data-timer-reset]').addEventListener('click',
-    () => again(saveFont(Object.fromEntries(TIMER_STATES.map(([key]) => [`timer_${key}`, ''])))));
+  wireTimerColours(card, sample, (change) => again(saveFont(change)));
   sizeEl.addEventListener('input', () => sample.style.setProperty('--st-title-size', `${Number(sizeEl.value) || 72}px`));
   sizeEl.addEventListener('change', async () => {
     const n = Math.round(Number(sizeEl.value)) || 0;
