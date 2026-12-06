@@ -186,7 +186,7 @@ function fontField({ st, markDirty, updatePreview, renderList, renderEditor }, i
     // a slide's title size: empty while it follows sizes from PowerPoint; its other text scales with it
     const size = input(resolveFont(st.session, defaults, it, 'slide_size').value || '', (v) => { const n = parseInt(v, 10); if (n >= 12 && n <= 240) set({ size_px: n }); },
       { type: 'number', min: '12', max: '240', placeholder: 'PowerPoint', 'aria-label': 'Slide title size in stage px (1920 wide)' });
-    size.classList.add('size-input');
+    size.classList.add('size-input', 'slide-size-input');
     prop('slide_size', 'Size', size, Object.assign(document.createElement('span'), { className: 'muted small', textContent: 'px' }));
   }
   const capsValue = font.caps === true ? 'caps' : font.caps === false ? 'typed' : '';

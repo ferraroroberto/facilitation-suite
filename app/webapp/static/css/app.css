@@ -465,6 +465,8 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .inline-controls { display: flex; align-items: center; gap: var(--space-sm); }
 .inline-controls .select-native { flex: 1; min-width: 0; }
 .size-input { width: 80px; }
+/* a slide size reads "PowerPoint" while it is empty */
+.size-input.slide-size-input, .font-size-input.slide-size-input { width: 128px; }
 /* An item's font rows: which layer each value comes from (dashed and dimmed = inherited, accent = its own) */
 .font-props { display: grid; gap: var(--space-sm); }
 .font-prop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }

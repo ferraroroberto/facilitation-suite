@@ -149,7 +149,7 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
     `<input type="number" class="input font-size-input" min="24" max="240" step="2" placeholder="72" value="${size || ''}" aria-label="Title size in stage px" data-title-size>` +
     `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'size') +
     `<label class="font-row"><span class="small">Slide size</span><span class="inline-controls">` +
-    `<input type="number" class="input font-size-input" min="12" max="240" step="2" placeholder="PowerPoint" value="${slideSize || ''}" aria-label="Slide title size in stage px" data-slide-size>` +
+    `<input type="number" class="input font-size-input slide-size-input" min="12" max="240" step="2" placeholder="PowerPoint" value="${slideSize || ''}" aria-label="Slide title size in stage px" data-slide-size>` +
     `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'slide_size') + `</div>` +
     `<p class="small muted font-note">Colour and size letter activity titles and questions; an empty size is 72. Imported slides keep their PowerPoint colour; a slide size draws each slide's title at that size exactly and scales its other text with it, empty keeps the PowerPoint sizes.</p>` +
     (file ? `<p class="mono small muted font-path" title="${esc(file)}">${esc(file)}</p>` : '') +
