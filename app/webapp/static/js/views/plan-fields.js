@@ -6,7 +6,7 @@
 import { icon } from '/static/_vendored/icons/icons.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
 import { ROLES, TEXT_FONTS, sessionRole, fontName } from '/static/js/lettering.js';
-import { STAGE_FONTS, normalizeFamily, resolveFont, fontValueText, sourceLabel, itemCanHold, followPresentation, holdGlobal, ownLettering } from '/static/js/font-source.js';
+import { STAGE_FONTS, BG_PRESETS, THEME_BG, normalizeFamily, resolveFont, fontValueText, sourceLabel, itemCanHold, followPresentation, holdGlobal, ownLettering } from '/static/js/font-source.js';
 
 // An item's own title font; its first choice, 'theme', follows the presentation (fontField names it).
 const FONTS = STAGE_FONTS.slice(1);
@@ -194,6 +194,17 @@ function fontField({ st, markDirty, updatePreview, renderList, renderEditor }, i
     [['', `As the presentation (${presentation('caps')})`], ['caps', 'ALL CAPS'], ['typed', 'As typed']],
     capsValue,
     (v) => set({ caps: v === 'caps' ? true : v === 'typed' ? false : null }), { track: 'plan.font-caps' }));
+  // the background behind this item — a slide's too, where it fills the bars around the picture: a preset or a colour
+  const ownBg = String(font.bg || '').toLowerCase();
+  const bgOptions = [['', `As the presentation (${presentation('bg')})`], ...BG_PRESETS.filter(([v]) => v)];
+  if (ownBg && !bgOptions.some(([v]) => v === ownBg)) bgOptions.push([ownBg, ownBg]);
+  const picker = Object.assign(document.createElement('input'), { type: 'color', className: 'font-color', value: ownBg || resolveFont(st.session, defaults, null, 'bg').value || THEME_BG });
+  picker.setAttribute('aria-label', 'Background colour');
+  picker.dataset.track = 'plan.font-bg-color';
+  picker.addEventListener('change', () => reset(() => { it.font = Object.assign(fontSeed(), it.font, { bg: picker.value }); }));
+  prop('bg', 'Background', selectField('Background', bgOptions, ownBg,
+    (v) => (v ? set({ bg: v }) : reset(() => followPresentation(it, 'bg'))), { track: 'plan.font-bg' }), picker);
+  paints.push(() => { picker.value = resolveFont(st.session, defaults, it, 'bg').value || THEME_BG; });
   paints.forEach((paint) => paint());
   return field(label, box);
 }
@@ -203,7 +214,7 @@ function letteringChip({ st }, it) {
   const own = ownLettering(st.session, defaults, it);
   if (!own.length) return '';
   const size = resolveFont(st.session, defaults, it, 'size');
-  return `<span class="chip lettering-chip" title="${esc(`Overrides: ${own.join(', ')}`)}">${icon('type')}${size.source === 'item' ? `${size.value} px` : 'Own font'}</span>`;
+  return `<span class="chip lettering-chip" title="${esc(`Overrides: ${own.join(', ')}`)}">${icon('type')}${size.source === 'item' ? `${size.value} px` : own.every((o) => o.startsWith('background')) ? 'Own colour' : 'Own font'}</span>`;
 }
 
 /**

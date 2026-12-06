@@ -522,10 +522,11 @@ flowchart LR
   - Title font: font, weight, line thickness, colour, size
   - Text font: font, weight
   - Each kind of text: which font, capitals or as typed
+  - Background: presets Theme, Black and White and a colour picker
   - Timer colours for the four states
 - **Does:**
   - every change saves at once; the sample follows as you pick
-  - a session shows "Differs from global" with Reset to global for a title size, capitals or font that departs from the default
+  - a session shows "Differs from global" with Reset to global for a title size, capitals, font or background that departs from the default
 - **Leads to:** [Lettering sheet](#settingslettering-lettering-sheet) (the defaults editor)
 
 ### `sessions.confirm-look-reset` Reset all to defaults?
@@ -811,7 +812,7 @@ flowchart LR
 - **Holds:**
   - the title (the item's name, its section and position, what it follows)
   - the stage preview
-  - an editor card: for an activity Type, Title, Question, Question font, lettering per kind of text, Prompt for chat; for a slide, break or breakout Title, lettering, Rooms (breakout) and Slide text (slide); then Camera layout, Timer, Music, In this session, Answers (an activity's own options), Notes
+  - an editor card: for an activity Type, Title, Question, Question font (font, size, capitals, background), lettering per kind of text, Prompt for chat; for a slide, break or breakout Title, lettering, Rooms (breakout) and Slide text (slide); then Camera layout, Timer, Music, In this session, Answers (an activity's own options), Notes
   - Move up · Move down · Duplicate · Delete, and Save to session.yaml
 - **Does:**
   - every field edits the staged plan and redraws the preview; Save writes it

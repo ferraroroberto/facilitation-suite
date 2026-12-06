@@ -8,7 +8,7 @@ import { esc, lines } from '/static/js/ui.js';
 import { remaining, timerMode } from '/static/js/live.js';
 import { words, roundLine, spacedPin, shortUrl } from '/static/js/stage-words.js';
 import { roleStyle } from '/static/js/lettering.js';
-import { ownFamily } from '/static/js/font-source.js';
+import { ownFamily, toneOf } from '/static/js/font-source.js';
 import { icon } from '/static/_vendored/icons/icons.js';
 
 export const W = 1920;
@@ -296,6 +296,20 @@ function fitCanvas(host, canvas) {
   return w > 0 && h > 0;
 }
 
+/**
+ * The canvas's background for `it`: its own colour, set inline on the canvas (which wins over the
+ * session's, loaded with the theme), and the light or dark ink the colour in effect asks for. An item
+ * with none follows the session's colour, then the theme's; the letterbox follows the canvas (stage.js).
+ */
+function paintBackground(canvas, it, plan) {
+  const own = ((it && it.font) || {}).bg || '';
+  if (own) canvas.style.setProperty('--st-bg', own);
+  else canvas.style.removeProperty('--st-bg');
+  const tone = toneOf(own || (plan.run || {}).stage_bg);
+  if (tone) canvas.dataset.tone = tone;
+  else delete canvas.dataset.tone;
+}
+
 /** Draw `it` into the canvas and fit its text; returns the language it was drawn in. */
 function paintItem(canvas, it, ctx, opts, isCurrent) {
   const lang = ctx.plan.run.language || 'en';
@@ -309,6 +323,12 @@ function paintItem(canvas, it, ctx, opts, isCurrent) {
     centreOnCamera(canvas, it);
   });
   return lang;
+}
+
+/** The blackout layer is up while the presenter has blacked the stage out (never on a preview that opts out). */
+function syncBlackout(canvas, state, opts) {
+  const blk = canvas.querySelector('[data-blackout]');
+  if (blk) blk.hidden = !(opts.blackout !== false && state.blackout);
 }
 
 /** The scaled canvas inside a frame appended to `host`. */
@@ -414,6 +434,7 @@ export function createStage(host, opts = {}) {
         if (lastCtx) update(lastCtx);
       });
     }
+    paintBackground(canvas, it, ctx.plan);
     if (!it) {
       canvas.innerHTML = '';
       return;
@@ -425,8 +446,7 @@ export function createStage(host, opts = {}) {
   function update(ctx) {
     lastCtx = ctx;
     const state = ctx.state || {};
-    const blk = canvas.querySelector('[data-blackout]');
-    if (blk) blk.hidden = !(opts.blackout !== false && state.blackout);
+    syncBlackout(canvas, state, opts);
     if (!item) return;
     syncTimers(canvas, item, stageTimer(item, state), ctx, opts);
     syncJoin(canvas, item, ctx);
@@ -452,7 +472,7 @@ export function createStage(host, opts = {}) {
     el: canvas,
     /** Draw `it` (rebuilt only when the item or the plan changes), then update. */
     render(it, ctx) {
-      const k = it ? `${ctx.plan.session.id}|${JSON.stringify(it)}` : null;
+      const k = it ? `${ctx.plan.session.id}|${ctx.plan.run.stage_bg || ''}|${JSON.stringify(it)}` : null;
       if (k !== key) {
         key = k;
         build(it, ctx);

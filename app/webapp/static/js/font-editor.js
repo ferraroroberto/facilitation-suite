@@ -8,12 +8,12 @@
 import { icon } from '/static/_vendored/icons/icons.js';
 import { esc, toast } from '/static/js/ui.js';
 import { ROLES, TEXT_FONTS, sessionRole } from '/static/js/lettering.js';
-import { STAGE_FONTS, letteringLabel, resolveFont, fontValueText, globalPatch } from '/static/js/font-source.js';
+import { STAGE_FONTS, BG_PRESETS, THEME_BG, letteringLabel, resolveFont, fontValueText, globalPatch, toneOf } from '/static/js/font-source.js';
 
 export { letteringLabel };
 
 export const FONT_DEFAULTS = {
-  file: '', family: '', weight: 400, stroke_px: 0, caps: true, title_color: '', title_size: 0,
+  file: '', family: '', weight: 400, stroke_px: 0, caps: true, title_color: '', title_size: 0, bg: '',
   timer_idle: '', timer_running: '', timer_paused: '', timer_done: '', text_family: '', text_weight: 400, roles: {},
 };
 
@@ -27,7 +27,7 @@ export const TIMER_STATES = [
 
 /** A lettering block that says nothing the theme doesn't: saved as no block at all. */
 export function isThemeLettering(f) {
-  return !f.file && !f.family && f.weight === 400 && !f.stroke_px && f.caps !== false && !f.title_color && !f.title_size &&
+  return !f.file && !f.family && f.weight === 400 && !f.stroke_px && f.caps !== false && !f.title_color && !f.title_size && !f.bg &&
     !TIMER_STATES.some(([key]) => f[`timer_${key}`]) &&
     !f.text_family && f.text_weight === 400 && !Object.keys(f.roles || {}).length;
 }
@@ -49,6 +49,35 @@ export function contrastRatio(hex, bg) {
 }
 
 const fileName = (path) => String(path || '').split(/[\\/]/).pop();
+
+/** The sample canvas shows a background as the stage does: the colour, and the light ink a dark one asks for. */
+function paintSampleBg(sample, bg) {
+  if (bg) sample.style.setProperty('--st-bg', bg); else sample.style.removeProperty('--st-bg');
+  if (toneOf(bg)) sample.dataset.tone = toneOf(bg); else delete sample.dataset.tone;
+}
+
+/** The timer's four colours: the sample pills follow as you pick, a change saves; the theme's own colour saves as none. */
+function wireTimerColours(card, sample, save) {
+  TIMER_STATES.forEach(([key, , theme]) => {
+    const el = card.querySelector(`[data-timer-color=${key}]`);
+    el.addEventListener('input', () => {
+      sample.style.setProperty(`--st-timer-${key}`, el.value);
+      sample.style.setProperty(`--st-timer-${key}-ink`, timerInk(el.value));
+      card.querySelector('[data-timer-reset]').disabled = false;
+    });
+    el.addEventListener('change', () => save({ [`timer_${key}`]: el.value === theme ? '' : el.value }));
+  });
+  card.querySelector('[data-timer-reset]').addEventListener('click',
+    () => save(Object.fromEntries(TIMER_STATES.map(([key]) => [`timer_${key}`, '']))));
+}
+
+/** The background rows: a preset saves at once; the picker's sample follows as you pick, a change saves. */
+function wireBackground(card, sample, save, onPaint) {
+  const bgEl = card.querySelector('[data-bg-color]');
+  bgEl.addEventListener('input', () => { paintSampleBg(sample, bgEl.value); onPaint(); });
+  bgEl.addEventListener('change', () => save(bgEl.value));
+  card.querySelectorAll('[data-bg-preset]').forEach((b) => b.addEventListener('click', () => save(b.dataset.bgPreset)));
+}
 
 /**
  * A session's title size, capitals or font against the global default (Settings → Stage
@@ -92,8 +121,9 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
   const inLibrary = library.some((l) => l.path === file);
   const timerVars = TIMER_STATES.filter(([key]) => f[`timer_${key}`])
     .map(([key]) => `;--st-timer-${key}:${esc(f[`timer_${key}`])};--st-timer-${key}-ink:${timerInk(f[`timer_${key}`])}`).join('');
-  return `<div class="font-sample-host"><div class="stage-canvas font-sample ${esc(sampleClass)}" style="--st-font-stroke:${stroke}px` +
-    `${color ? `;--st-title-color:${esc(color)}` : ''}${size ? `;--st-title-size:${size}px` : ''}${timerVars}">` +
+  const bg = f.bg || '';
+  return `<div class="font-sample-host"><div class="stage-canvas font-sample ${esc(sampleClass)}"${toneOf(bg) ? ` data-tone="${toneOf(bg)}"` : ''} style="--st-font-stroke:${stroke}px` +
+    `${bg ? `;--st-bg:${esc(bg)}` : ''}${color ? `;--st-title-color:${esc(color)}` : ''}${size ? `;--st-title-size:${size}px` : ''}${timerVars}">` +
     `<h1 class="st-question">Hello, group!</h1>` +
     `<div class="font-sample-row"><span class="st-hint">${icon('message-square')}${esc(hint)}</span>` +
     `<div class="st-body"><span class="font-sample-words">meetings · focus</span></div></div>` +
@@ -133,6 +163,12 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
         tabs({ track: 'font.role-caps', label: `${r.label}: capitals`, attr: 'data-role-caps', options: [['true', 'ALL CAPS'], ['false', 'As typed']], value: String(now.caps) }) + '</div>' +
         (r.key === 'title' ? globalDiff(font, defaults, 'caps') : '');  // a title's capitals are font.caps
     }).join('') + `</div>` +
+    `<h4 class="font-group">Background</h4><div class="font-rows">` +
+    `<div class="font-row"><span class="small">Colour</span><span class="inline-controls">` +
+    tabs({ track: 'font.bg-preset', label: 'Background preset', attr: 'data-bg-preset', options: BG_PRESETS, value: bg }) +
+    `<input type="color" class="font-color" aria-label="Background colour" data-bg-color data-track="font.bg-color" value="${esc(bg || THEME_BG)}"></span></div>` +
+    globalDiff(font, defaults, 'bg') + `</div>` +
+    `<p class="small muted font-note">The stage background behind every item that does not set its own: the canvas, the bars around it in the /stage window and the area around the camera. A dark colour turns the text light. An item can set its own in the Plan tab.</p>` +
     `<h4 class="font-group">Timer colours</h4><div class="font-rows">` +
     TIMER_STATES.map(([key, label, theme]) =>
       `<div class="font-row"><span class="small">${esc(label)}</span><span class="inline-controls">` +
@@ -205,18 +241,8 @@ export function wireFontEditor(card, { current, save, redraw, pickFile, defaults
   });
   colorEl.addEventListener('change', () => again(saveFont({ title_color: colorEl.value })));
   card.querySelector('[data-title-color-reset]').addEventListener('click', () => again(saveFont({ title_color: '' })));
-  // the timer's four colours: the sample pills follow as you pick, a change saves; the theme's own colour saves as none
-  TIMER_STATES.forEach(([key, , theme]) => {
-    const el = card.querySelector(`[data-timer-color=${key}]`);
-    el.addEventListener('input', () => {
-      sample.style.setProperty(`--st-timer-${key}`, el.value);
-      sample.style.setProperty(`--st-timer-${key}-ink`, timerInk(el.value));
-      card.querySelector('[data-timer-reset]').disabled = false;
-    });
-    el.addEventListener('change', () => again(saveFont({ [`timer_${key}`]: el.value === theme ? '' : el.value })));
-  });
-  card.querySelector('[data-timer-reset]').addEventListener('click',
-    () => again(saveFont(Object.fromEntries(TIMER_STATES.map(([key]) => [`timer_${key}`, ''])))));
+  wireBackground(card, sample, (bg) => again(saveFont({ bg })), paintContrast);
+  wireTimerColours(card, sample, (change) => again(saveFont(change)));
   sizeEl.addEventListener('input', () => sample.style.setProperty('--st-title-size', `${Number(sizeEl.value) || 72}px`));
   sizeEl.addEventListener('change', async () => {
     const n = Math.round(Number(sizeEl.value)) || 0;

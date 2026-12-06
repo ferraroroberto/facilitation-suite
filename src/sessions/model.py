@@ -111,6 +111,14 @@ def _known_roles(v: Any) -> Any:
     return {k: r for k, r in v.items() if k in TEXT_ROLES} if isinstance(v, dict) else v
 
 
+def hex_colour(v: str, name: Optional[str]) -> str:
+    """``v`` as a lower-case ``#rrggbb`` colour; ``""`` stays (it follows the theme's)."""
+    v = v.strip().lower()
+    if v and not re.fullmatch(r"#[0-9a-f]{6}", v):
+        raise ValueError(f"{name} must be a #rrggbb colour (or empty for the theme's)")
+    return v
+
+
 class Font(_Open):
     """One item's lettering, an exception to the session's (``StageFont``).
     ``family`` is ``"theme"`` (the session's stage font) or a font installed on
@@ -123,9 +131,17 @@ class Font(_Open):
     family: str = THEME_FONT
     size_px: Optional[int] = Field(None, ge=12, le=240)
     caps: Optional[bool] = None
+    # The stage background (#rrggbb) behind this item, the letterbox and the camera area
+    # included; ``None`` follows the session's, then the theme's.
+    bg: Optional[str] = None
     roles: dict[str, TextRole] = Field(default_factory=dict)
 
     _roles = field_validator("roles", mode="before")(classmethod(lambda cls, v: _known_roles(v)))
+
+    @field_validator("bg")
+    @classmethod
+    def _bg_colour(cls, v: Optional[str]) -> Optional[str]:
+        return hex_colour(v or "", "bg") or None
 
     @field_validator("family")
     @classmethod
@@ -161,19 +177,18 @@ class StageFont(_Open):
     timer_running: str = ""
     timer_paused: str = ""
     timer_done: str = ""
+    # The stage background (#rrggbb) of every item that does not set its own; "" = the theme's.
+    bg: str = ""
     text_family: str = ""
     text_weight: Literal[400, 700] = 400
     roles: dict[str, TextRole] = Field(default_factory=dict)
 
     _roles = field_validator("roles", mode="before")(classmethod(lambda cls, v: _known_roles(v)))
 
-    @field_validator("title_color", "timer_idle", "timer_running", "timer_paused", "timer_done")
+    @field_validator("title_color", "timer_idle", "timer_running", "timer_paused", "timer_done", "bg")
     @classmethod
     def _colour(cls, v: str, info: ValidationInfo) -> str:
-        v = v.strip().lower()
-        if v and not re.fullmatch(r"#[0-9a-f]{6}", v):
-            raise ValueError(f"{info.field_name} must be a #rrggbb colour (or empty for the theme's)")
-        return v
+        return hex_colour(v, info.field_name)
 
 
 class Item(_Open):
