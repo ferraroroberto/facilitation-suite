@@ -325,6 +325,12 @@ function paintItem(canvas, it, ctx, opts, isCurrent) {
   return lang;
 }
 
+/** The blackout layer is up while the presenter has blacked the stage out (never on a preview that opts out). */
+function syncBlackout(canvas, state, opts) {
+  const blk = canvas.querySelector('[data-blackout]');
+  if (blk) blk.hidden = !(opts.blackout !== false && state.blackout);
+}
+
 /** The scaled canvas inside a frame appended to `host`. */
 function mountCanvas(host) {
   const frame = document.createElement('div');
@@ -440,8 +446,7 @@ export function createStage(host, opts = {}) {
   function update(ctx) {
     lastCtx = ctx;
     const state = ctx.state || {};
-    const blk = canvas.querySelector('[data-blackout]');
-    if (blk) blk.hidden = !(opts.blackout !== false && state.blackout);
+    syncBlackout(canvas, state, opts);
     if (!item) return;
     syncTimers(canvas, item, stageTimer(item, state), ctx, opts);
     syncJoin(canvas, item, ctx);

@@ -56,6 +56,14 @@ function paintSampleBg(sample, bg) {
   if (toneOf(bg)) sample.dataset.tone = toneOf(bg); else delete sample.dataset.tone;
 }
 
+/** The background rows: a preset saves at once; the picker's sample follows as you pick, a change saves. */
+function wireBackground(card, sample, save, onPaint) {
+  const bgEl = card.querySelector('[data-bg-color]');
+  bgEl.addEventListener('input', () => { paintSampleBg(sample, bgEl.value); onPaint(); });
+  bgEl.addEventListener('change', () => save(bgEl.value));
+  card.querySelectorAll('[data-bg-preset]').forEach((b) => b.addEventListener('click', () => save(b.dataset.bgPreset)));
+}
+
 /**
  * A session's title size, capitals or font against the global default (Settings → Stage
  * defaults): a chip and a reset when they differ, nothing when they match or when the
@@ -218,11 +226,7 @@ export function wireFontEditor(card, { current, save, redraw, pickFile, defaults
   });
   colorEl.addEventListener('change', () => again(saveFont({ title_color: colorEl.value })));
   card.querySelector('[data-title-color-reset]').addEventListener('click', () => again(saveFont({ title_color: '' })));
-  // the background: a preset saves at once; the picker's sample follows as you pick, a change saves
-  const bgEl = card.querySelector('[data-bg-color]');
-  bgEl.addEventListener('input', () => { paintSampleBg(sample, bgEl.value); paintContrast(); });
-  bgEl.addEventListener('change', () => again(saveFont({ bg: bgEl.value })));
-  card.querySelectorAll('[data-bg-preset]').forEach((b) => b.addEventListener('click', () => again(saveFont({ bg: b.dataset.bgPreset }))));
+  wireBackground(card, sample, (bg) => again(saveFont({ bg })), paintContrast);
   // the timer's four colours: the sample pills follow as you pick, a change saves; the theme's own colour saves as none
   TIMER_STATES.forEach(([key, , theme]) => {
     const el = card.querySelector(`[data-timer-color=${key}]`);
