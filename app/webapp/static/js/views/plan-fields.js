@@ -327,7 +327,7 @@ function spotifyLink(m, markDirty) {
   wrap.appendChild(link);
   const help = document.createElement('p');
   help.className = 'ed-hint';
-  help.textContent = 'A playlist, album, artist or track link (Share → Copy link) — it plays on the Spotify desktop app of this PC (Premium; README → Music → Spotify setup).';
+  help.textContent = 'A playlist, album, artist or track link (Share → Copy link) — it plays on the Spotify desktop app of this PC (Premium; docs/music.md → Spotify setup).';
   wrap.appendChild(help);
   return wrap;
 }

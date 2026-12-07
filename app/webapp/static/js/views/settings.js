@@ -601,7 +601,7 @@ function drawSpotify() {
     (sp ? `<div class="list" data-spotify-card>${fact('Account', sp.detail)}${fact('Plays on', sp.device || 'The Spotify app on this PC')}${fact('Last check', whenText(sp.checked_at))}</div>` : '') +
     (waiting ? `<p class="status-line unknown" data-login-line>${icon('refresh-cw')} ${esc(sp.login.detail)}. This sheet updates by itself.</p>` : '') +
     (sp && sp.login.failed ? `<p class="status-line warn" data-login-line>${icon('triangle-alert')} ${esc(sp.login.detail)}</p>` : '') +
-    (sp && !sp.client_id_set ? '<p class="small muted settings-note">First create the Spotify developer app and put its client id in <code>.env</code> (see Spotify setup in the README).</p>' : '') +
+    (sp && !sp.client_id_set ? '<p class="small muted settings-note">First create the Spotify developer app and put its client id in <code>.env</code> (see Spotify setup in docs/music.md).</p>' : '') +
     '<p class="small muted settings-note">Music plays on the Spotify desktop app of this PC only, never a web player (a Premium account): open the app before the session. Connecting opens Spotify’s login in the browser; the login is saved on this PC only.</p>' +
     `<div class="row-actions settings-actions"><button type="button" class="button-tint" data-connect data-track="settings.spotify-connect"${!sp || !sp.client_id_set || waiting ? ' disabled' : ''}>${icon('link')} ${sp && sp.logged_in ? 'Reconnect Spotify' : 'Connect Spotify'}</button>` +
     `<button type="button" class="button-surface" data-check data-track="settings.spotify-check"${sp ? '' : ' disabled'}>${icon('refresh-cw')} Check now</button></div>`;

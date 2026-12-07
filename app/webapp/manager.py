@@ -14,7 +14,7 @@ The same shape as the sister trays:
   ``webapp/certificates/{cert,key}.pem`` exist — HTTPS on the tailnet name,
   plain HTTP (logged loudly) otherwise.
 - ``stop()``   — terminates only a process *this* manager spawned; an
-  externally started uvicorn is left alone (``tray.bat --restart`` reclaims
+  externally started webapp server is left alone (``tray.bat --restart`` reclaims
   those by port, scoped to this repo's ``.venv``).
 
 Health probes use ``http.client`` directly — one short-lived loopback request
@@ -114,7 +114,9 @@ class WebappManager:
     def base_url(self) -> str:
         """Loopback URL — the health probe and the owner bypass."""
         scheme = "https" if cert_paths() else "http"
-        return f"{scheme}://{_loopback_host(self.config.host)}:{self.config.port}"
+        host = _loopback_host(self.config.host)
+        authority = f"[{host}]" if ":" in host else host  # an IPv6 literal needs brackets in a URL
+        return f"{scheme}://{authority}:{self.config.port}"
 
     @property
     def public_url(self) -> str:
@@ -233,7 +235,7 @@ class WebappManager:
                 return current
 
             # Auto-renew a Tailscale leaf expiring within ~30 days BEFORE
-            # uvicorn binds (scaffold app-onboarding §2a) — never blocks.
+            # the server binds (scaffold app-onboarding §2a) — never blocks.
             ensure_cert_fresh(sys.executable)
             cmd = self._build_command()
             logger.info("🚀 Starting webapp: %s", " ".join(cmd))

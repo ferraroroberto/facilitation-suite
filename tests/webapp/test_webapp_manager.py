@@ -191,6 +191,17 @@ def test_only_a_bind_other_devices_reach_is_given_the_certificate_name(
     assert bound.public_url == ("https://pc.example.ts.net:8449" if named else bound.base_url)
 
 
+@pytest.mark.parametrize(
+    ("host", "authority"), [("127.0.0.1", "127.0.0.1"), ("::1", "[::1]"), ("0.0.0.0", "127.0.0.1")]
+)
+def test_the_loopback_url_brackets_an_ipv6_host(
+    host: str, authority: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(manager_module, "cert_paths", lambda: None)
+    bound = WebappManager(WebappManagerConfig(host=host, port=8449))
+    assert bound.base_url == f"http://{authority}:8449"
+
+
 @pytest.mark.parametrize("server", ["hypercorn", "uvicorn"])
 def test_a_child_that_exits_during_startup_is_reported_with_its_configured_server(server: str) -> None:
     dead = WebappManager(WebappManagerConfig(host="127.0.0.1", port=8449, server=server))
