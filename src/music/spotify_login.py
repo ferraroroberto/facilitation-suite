@@ -157,7 +157,7 @@ class Login:
         Raises ``LoginError`` at once when there is no client id or the port is busy."""
         client_id = self.env(CLIENT_ID_KEY)
         if not client_id:
-            raise LoginError(f"No {CLIENT_ID_KEY} in .env — create the Spotify developer app first (README → Spotify setup)")
+            raise LoginError(f"No {CLIENT_ID_KEY} in .env — create the Spotify developer app first (docs/music.md → Spotify setup)")
         with self._lock:
             if self._callback is not None:
                 self._callback.close()  # a login still waiting: this one replaces it
