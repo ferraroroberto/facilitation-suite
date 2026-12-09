@@ -29,6 +29,7 @@ def app(isolated_env: Path, monkeypatch: pytest.MonkeyPatch):
     from app.webapp.server import create_app
 
     monkeypatch.setattr(settings_router, "cert_hostname", lambda: "pc.example.ts.net")
+    monkeypatch.setenv("FS_BIND_STATE", "tailnet")
     return create_app()
 
 

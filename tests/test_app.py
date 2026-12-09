@@ -99,63 +99,89 @@ def test_a_saved_config_still_holding_the_retired_stage_display_key_loads(tmp_pa
     assert not hasattr(cfg, "stage_display")
 
 
-# ---- config.host / config.port are the one bind setting (#39) ----------------------
+# ---- the bind rule decides where the app listens --------------------------------------
 
-def _loopback_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> config_mod.AppConfig:
+def _config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **body: object) -> config_mod.AppConfig:
     path = tmp_path / "c.json"
-    path.write_text(json.dumps({"host": "127.0.0.1", "port": 8601}), encoding="utf-8")
+    path.write_text(json.dumps({"port": 8601, **body}), encoding="utf-8")
     monkeypatch.setenv("FS_CONFIG_PATH", str(path))
     return config_mod.load_config()
 
 
-def test_tray_manager_binds_what_the_config_says(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_remote_access_is_on_by_default_and_a_legacy_loopback_host_keeps_it_off(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _config(tmp_path, monkeypatch).remote_access is True
+    assert _config(tmp_path, monkeypatch, host="0.0.0.0").remote_access is True
+    assert _config(tmp_path, monkeypatch, host="127.0.0.1").remote_access is False
+    assert _config(tmp_path, monkeypatch, host="::1").remote_access is False
+    assert _config(tmp_path, monkeypatch, host="127.0.0.1", remote_access=True).remote_access is True
+    assert _config(tmp_path, monkeypatch, remote_access=False).remote_access is False
+
+
+def test_tray_manager_command_carries_the_resolved_bind(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.webapp import manager as manager_mod
+    from src.remote_bind import Bind
 
-    monkeypatch.setattr(manager_mod, "uvicorn_ssl_args", lambda: [])
-    cmd = manager_mod.WebappManager(manager_mod.WebappManagerConfig.from_app_config(
-        _loopback_config(tmp_path, monkeypatch)))._build_command()
-    assert cmd[cmd.index("--host") + 1] == "127.0.0.1"
-    assert cmd[cmd.index("--port") + 1] == "8601"
-    # The defaults are the config's defaults: every interface, :8449 (the phone remote needs it).
-    default = manager_mod.WebappManagerConfig.from_app_config(config_mod.AppConfig())
-    assert (default.host, default.port) == ("0.0.0.0", config_mod.DEFAULT_PORT)
+    manager = manager_mod.WebappManager(manager_mod.WebappManagerConfig(port=8601))
+    local = manager._build_command(Bind("127.0.0.1", 8601, "no-password"))
+    assert local[local.index("--host") + 1] == "127.0.0.1" and local[local.index("--port") + 1] == "8601"
+    assert "--ssl-certfile" not in local
+    remote = manager._build_command(Bind("0.0.0.0", 8601, "self-signed", Path("c.pem"), Path("k.pem")))
+    assert remote[remote.index("--host") + 1] == "0.0.0.0" and remote[remote.index("--ssl-keyfile") + 1] == "k.pem"
+    assert manager_mod.WebappManagerConfig.from_app_config(config_mod.AppConfig()).port == config_mod.DEFAULT_PORT
 
 
-def test_loopback_bind_opens_the_loopback_url(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_open_url_stays_on_the_local_listener_while_the_app_speaks_https(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.webapp import manager as manager_mod
+    from src.remote_bind import Bind
 
     monkeypatch.setattr(manager_mod, "cert_hostname", lambda: "pc.example.ts.net")
-    monkeypatch.setattr(manager_mod, "cert_paths", lambda: ("cert.pem", "key.pem"))
-    shared = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601))
-    local = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="127.0.0.1", port=8601))
-    assert shared.public_url == "https://pc.example.ts.net:8601"
-    assert local.public_url == "https://127.0.0.1:8601"
+    up = manager_mod.WebappManager(manager_mod.WebappManagerConfig(port=8601, local_port=8656))
+    up._bind = Bind("0.0.0.0", 8601, "tailnet", Path("c.pem"), Path("k.pem"))
+    monkeypatch.setattr(up, "is_local_listener_up", lambda: True)
+    assert up.open_url == "http://127.0.0.1:8656"
+    assert up.public_url == "https://pc.example.ts.net:8601"  # Copy URL and the pairing link stay on the tailnet
+    monkeypatch.setattr(up, "is_local_listener_up", lambda: False)  # a busy port, or an app started before it existed
+    assert up.open_url == up.public_url
+    # Loopback HTTP serves this PC already: there is nothing better to open than its own URL.
+    plain = manager_mod.WebappManager(manager_mod.WebappManagerConfig(port=8601, local_port=8656))
+    plain._bind = Bind("127.0.0.1", 8601, "no-password")
+    monkeypatch.setattr(plain, "is_local_listener_up", lambda: True)
+    assert plain.open_url == "http://127.0.0.1:8601"
 
 
-def test_launcher_webapp_binds_what_the_config_says(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_launcher_webapp_serves_the_resolved_bind(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.webapp import bind as bind_mod
     from app.webapp import serve
     from scripts import launcher
     from src import certs
+    from src.remote_bind import Bind
 
-    _loopback_config(tmp_path, monkeypatch)
+    _config(tmp_path, monkeypatch)
     seen: dict = {}
     monkeypatch.setattr(serve, "run", lambda host, port, **kwargs: seen.update(kwargs, host=host, port=port))
     monkeypatch.setattr(certs, "ensure_cert_fresh", lambda *args, **kwargs: None)
-    monkeypatch.setattr(certs, "uvicorn_ssl_kwargs", lambda: {})
+    monkeypatch.setattr(bind_mod, "app_bind", lambda cfg: Bind("0.0.0.0", cfg.port, "self-signed", Path("c.pem"), Path("k.pem")))
     monkeypatch.setattr(logger_mod, "configure_logging", lambda *args, **kwargs: None)
+    monkeypatch.delenv(bind_mod.BIND_STATE_ENV, raising=False)
     assert launcher.main(["scripts/launcher.py", "webapp"]) == 0
-    assert (seen["host"], seen["port"]) == ("127.0.0.1", 8601)
+    assert (seen["host"], seen["port"]) == ("0.0.0.0", 8601)
+    assert (seen["certfile"], seen["keyfile"]) == ("c.pem", "k.pem")
     assert seen["server"] == "hypercorn"
+    assert bind_mod.running_state() == "self-signed"
+    monkeypatch.delenv(bind_mod.BIND_STATE_ENV)  # the launcher set it in this process
 
 
 def test_manager_command_launches_the_serve_module_with_the_configured_server() -> None:
     from app.webapp import manager as manager_mod
+    from src.remote_bind import Bind
 
-    cmd = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601))._build_command()
+    bind = Bind("127.0.0.1", 8601, "no-password")
+    cmd = manager_mod.WebappManager(manager_mod.WebappManagerConfig(port=8601))._build_command(bind)
     assert cmd[cmd.index("-m") + 1] == "app.webapp.serve"
     assert cmd[cmd.index("--server") + 1] == "hypercorn"
     fallback = manager_mod.WebappManager(
-        manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601, server="uvicorn"))._build_command()
+        manager_mod.WebappManagerConfig(port=8601, server="uvicorn"))._build_command(bind)
     assert fallback[fallback.index("--server") + 1] == "uvicorn"
 
 
@@ -288,39 +314,6 @@ def test_a_helpers_stderr_is_relayed_at_its_own_level(isolated_env: Path, caplog
                    (logging.INFO, "Traceback (most recent call last):")]
 
 
-def test_open_url_is_the_local_listener_when_the_app_speaks_https(monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.webapp import manager as manager_mod
-
-    monkeypatch.setattr(manager_mod, "cert_hostname", lambda: "pc.example.ts.net")
-    monkeypatch.setattr(manager_mod, "cert_paths", lambda: ("cert.pem", "key.pem"))
-    up = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601, local_port=8656))
-    monkeypatch.setattr(up, "is_local_listener_up", lambda: True)
-    assert up.open_url == "http://127.0.0.1:8656"
-    assert up.public_url == "https://pc.example.ts.net:8601"  # Copy URL and the pairing link stay on the tailnet
-    # A loopback bind keeps the local listener as this PC's URL too (the loopback HTTPS URL would warn).
-    only_here = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="127.0.0.1", port=8601, local_port=8656))
-    monkeypatch.setattr(only_here, "is_local_listener_up", lambda: True)
-    assert only_here.open_url == "http://127.0.0.1:8656"
-
-
-def test_open_url_falls_back_when_there_is_no_local_listener(monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.webapp import manager as manager_mod
-
-    monkeypatch.setattr(manager_mod, "cert_hostname", lambda: "pc.example.ts.net")
-    monkeypatch.setattr(manager_mod, "cert_paths", lambda: ("cert.pem", "key.pem"))
-    down = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601, local_port=8656))
-    monkeypatch.setattr(down, "is_local_listener_up", lambda: False)  # a busy port, or an app started before it existed
-    assert down.open_url == down.public_url == "https://pc.example.ts.net:8601"
-    off = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601))
-    assert off.local_url is None and off.open_url == off.public_url
-    # No certificate: the app is plain HTTP on loopback already, so there is nothing better to open.
-    monkeypatch.setattr(manager_mod, "cert_hostname", lambda: None)
-    monkeypatch.setattr(manager_mod, "cert_paths", lambda: None)
-    plain = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601, local_port=8656))
-    monkeypatch.setattr(plain, "is_local_listener_up", lambda: True)
-    assert plain.open_url == "http://127.0.0.1:8601"
-
-
 def test_local_listener_probe_needs_something_answering() -> None:
     import socket
 
@@ -329,5 +322,5 @@ def test_local_listener_probe_needs_something_answering() -> None:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    nobody = manager_mod.WebappManager(manager_mod.WebappManagerConfig(host="0.0.0.0", port=8601, local_port=port))
+    nobody = manager_mod.WebappManager(manager_mod.WebappManagerConfig(port=8601, local_port=port))
     assert nobody.is_local_listener_up() is False

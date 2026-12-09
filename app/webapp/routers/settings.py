@@ -13,10 +13,11 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
-from app.webapp.errors import LOOPBACK_HOSTS, AppError, is_local, require_local
+from app.webapp.bind import lan_address, restart_needed, running_state
+from app.webapp.errors import AppError, is_local, require_local
 from app.webapp.feature_gate import remote_token, require
 from app.webapp.route_pools import OUTBOUND, PROCESSES, SETTINGS_WRITES, run_on
-from src import defaults, features, library
+from src import defaults, features, library, remote_bind
 from src import settings as settings_file
 from src.certs import cert_hostname
 from src.config import AppConfig, load_config, profiles
@@ -79,27 +80,24 @@ class SettingsPatch(BaseModel):
 
 
 def remote_payload(request: Request) -> dict[str, Any]:
-    """Whether the phone remote is on, the app's base URL (the tailnet name over
-    HTTPS once a cert is in place), and — for this PC only — the pairing link.
+    """Whether the phone remote is on, where this server really listens (the bind state it was
+    started in and what that means for the owner), the app's base URL for other devices and, for
+    this PC only, the pairing link.
 
-    A loopback bind (``config.host`` 127.0.0.1 / ::1 / localhost) never hands out
-    that link: no other device can reach a listener bound to loopback only,
-    however good the cert on disk — the same bind check ``public_url``
-    already makes for the tray's Open link. A page on the local listener
-    (plain HTTP on this PC, ``local_port``) still gets the tailnet HTTPS link: it
-    is for the phone, not for the page it is shown on."""
+    The link exists only while the server is reachable from other devices: the tailnet name when
+    its certificate carries one, else this PC's address (the self-signed leaf). A server started
+    without the bind rule (a test, a hand launch) has an ``unknown`` state and hands out no link."""
     cfg = request.app.state.config
     token = remote_token(cfg)
-    loopback = cfg.host in LOOPBACK_HOSTS
+    state = running_state()
+    reachable = state in remote_bind.REMOTE_STATES
+    host = ((cert_hostname() if state == remote_bind.STATE_TAILNET else None) or lan_address()) if reachable else None
     server_port = (request.scope.get("server") or ("", cfg.port))[1]
     on_local_listener = bool(cfg.local_port) and server_port == cfg.local_port
-    # Only a server that really speaks HTTPS gives out an https link (a dev or test instance may not).
-    cert_host = cert_hostname() if request.url.scheme == "https" or on_local_listener else None
-    host = cert_host if not loopback else None
-    port = cfg.port if on_local_listener else server_port
-    base = f"https://{host}:{port}" if host else f"{request.url.scheme}://127.0.0.1:{port}"
+    base = f"https://{host}:{cfg.port}" if host else f"{request.url.scheme}://127.0.0.1:{cfg.port if on_local_listener else server_port}"
     link = f"{base}/remote?token={token}" if token and host and is_local(request.scope) else None
-    return {"enabled": bool(token), "https": bool(cert_host), "bind_loopback": loopback, "base_url": base, "link": link}
+    return {"enabled": bool(token), "https": reachable, "bind_state": state, "hint": remote_bind.hint(state),
+            "restart_needed": restart_needed(cfg, state), "base_url": base, "link": link}
 
 
 def stage_click_state(cfg: Any) -> dict[str, Any]:

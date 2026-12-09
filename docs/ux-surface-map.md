@@ -10,7 +10,7 @@ The checklist of everything a person can see and do in facilitation-suite: every
 
 **Ids.** `<area>.<surface>`, the form the e2e `surface(page, "<id>")` hook takes. An id never changes when a title is reworded; one id names one surface even when it is drawn two ways. The three generic dialog builders in `static/js/dialogs.js` stamp one id for the kind (`dialog.form`, `dialog.confirm`, `dialog.row-menu`); each caller's dialog is its own entry with `root: none` and a link to its kind, since the kind's element is the only root the code carries. A sheet is stamped by its caller (`sheet.dlg.dataset.surface`). A surface built by a vendored component carries the component's own id (`app.update-banner`).
 
-**Five pages, three audiences.** The app (`/`, port 8449) is the facilitator's planning and review tool; the presenter (`/presenter`) is the live cockpit on the second monitor; the stage (`/stage`) is what Zoom sees, in the session's own theme; the phone remote (`/remote`) is the cockpit's buttons on a phone over Tailscale; the quiz player (`/play`, its own public port) is what a participant's phone shows. The app, presenter and remote follow the fleet design and the appearance setting; the stage and the player do not.
+**Five pages, three audiences.** The app (`/`, port 8449) is the facilitator's planning and review tool; the presenter (`/presenter`) is the live cockpit on the second monitor; the stage (`/stage`) is what Zoom sees, in the session's own theme; the phone remote (`/remote`) is the cockpit's buttons on a phone; the quiz player (`/play`, its own public port) is what a participant's phone shows. The app, presenter and remote follow the fleet design and the appearance setting; the stage and the player do not.
 
 **Layout bands** (the app and the remote share the vendored nav):
 
@@ -1508,7 +1508,7 @@ flowchart LR
 - **Root:** none — a group built by the vendored settings-group inside `settings.pane`
 - **Reach:** Settings → Live tools → Remote control
 - **Holds:**
-  - Phone remote (on, off, needs HTTPS or unavailable as the value)
+  - Phone remote (on, off, this PC only, no certificate or restart the tray as the value)
   - Stream Deck buttons (how many)
 - **Leads to:**
   - [Phone remote sheet](#settingsremote-phone-remote-sheet) (Phone remote)
@@ -2230,7 +2230,7 @@ flowchart LR
 
 ## Phone remote
 
-`/remote`, the cockpit's buttons on a phone, over Tailscale.
+`/remote`, the cockpit's buttons on a phone.
 
 ```mermaid
 flowchart LR

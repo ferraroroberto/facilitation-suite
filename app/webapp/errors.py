@@ -12,6 +12,7 @@ from starlette.responses import JSONResponse
 
 from src.certs import cert_hostname
 from src.errors import DomainError
+from src.remote_bind import requires_sign_in
 
 
 class AppError(DomainError):
@@ -24,9 +25,6 @@ def error_response(status: int, code: str, message: str, detail: Optional[Any] =
     if detail is not None:
         body["detail"] = detail
     return JSONResponse({"error": body}, status_code=status)
-
-
-LOOPBACK_HOSTS = ("127.0.0.1", "::1", "localhost")
 
 
 @functools.lru_cache(maxsize=1)
@@ -68,7 +66,7 @@ def is_local(scope: Any) -> bool:
     by this app's own pages, so it goes through the token gate like any device."""
     client = scope.get("client") or ("", 0)
     server = scope.get("server") or ("", 0)
-    if not (client[0] in LOOPBACK_HOSTS or (bool(client[0]) and client[0] == server[0])):
+    if requires_sign_in(client[0]) and not (bool(client[0]) and client[0] == server[0]):
         return False
     host = host_header(scope)
     return host is None or names_this_pc(host)

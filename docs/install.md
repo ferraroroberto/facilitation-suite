@@ -35,7 +35,7 @@ Then set `session_root` (the folder new sessions go under) in `config/config.jso
 The optional features that may read `off`:
 
 - **Sessions ledger:** `off` until you add your first session; the app creates it then.
-- **HTTPS certificate** (phone remote only): `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.\tray.bat --restart` ([HTTPS](operations.md#https)).
+- **Tailscale certificate** (optional; the phone remote works without it on a self-signed certificate that the browser asks once to proceed): `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.\tray.bat --restart` ([HTTPS](operations.md#https)).
 - **Quiz tunnel config** (public quiz only): the one-time setup in [Quiz player](quiz-player.md).
 - **Tailscale and cloudflared** (the same two optional parts): install the one you want.
 

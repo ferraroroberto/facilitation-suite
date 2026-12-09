@@ -58,6 +58,7 @@ from app.tray.overlay.process import OverlayProcess
 from app.webapp import features_wiring
 from app.webapp.assets import CachingStaticFiles
 from app.webapp.auth import RemoteAuth, redact_server_logs, require_authenticated
+from app.webapp.bind import serving_scheme
 from app.webapp.errors import error_response
 from app.webapp.feature_gate import remote_token
 from app.webapp.local_listener import LocalListener
@@ -219,7 +220,7 @@ def _install_chat(app: FastAPI) -> None:
     cfg = app.state.config
     live = app.state.live
     chat_hub = ChatHub(live)
-    scheme = "https" if cert_paths() else "http"  # the reader falls back to the other scheme itself
+    scheme = serving_scheme("https" if cert_paths() else "http")  # the reader falls back to the other scheme itself
     # Each start reads the chosen source from the live config: the presenter's switch saves it.
     proc = ReaderProcess(f"{scheme}://127.0.0.1:{cfg.port}", source=lambda: app.state.config.reader.source)
 

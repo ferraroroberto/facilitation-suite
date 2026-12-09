@@ -22,7 +22,7 @@ from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from src import features
+from src import features, remote_bind
 
 logger = logging.getLogger(__name__)
 
@@ -194,7 +194,9 @@ LEGACY_PIP_ZONE = [0.72, 0.04, 0.98, 0.3]
 
 @dataclass(frozen=True)
 class AppConfig:
-    host: str = "0.0.0.0"
+    # On: the app is reachable from a phone once a phone-remote token exists (src/remote_bind.py decides the
+    # bind); off: this PC only. There is no host setting: the bind rule is the one place that decides it.
+    remote_access: bool = True
     port: int = DEFAULT_PORT
     # Plain HTTP on 127.0.0.1 only, serving the same app: what the tray opens on this PC, so the
     # presenter and the stage need no certificate and no tailnet hop. 0 turns it off.
@@ -315,7 +317,12 @@ def load_config() -> AppConfig:
             logger.warning("⚠️ config: server %r is not one of %s — using hypercorn", server, ", ".join(SERVERS))
             server = SERVERS[0]
         resolved = features.resolve(raw if isinstance(raw, dict) else {})
+        remote_access = cfg.remote_access
+        if isinstance(raw, dict) and "remote_access" not in raw and remote_bind.is_loopback(raw.get("host")):
+            # An older config kept the app on this PC with a loopback "host"; that choice stays.
+            logger.info("ℹ️ config: the loopback \"host\" keeps remote access off; set \"remote_access\" instead")
+            remote_access = False
         return AppConfig(**{**cfg.__dict__, "appearance": appearance, "server": server, "features": resolved,
-                            "source": str(candidate)})
+                            "remote_access": remote_access, "source": str(candidate)})
     logger.warning("⚠️ config: no config file found — running on code defaults")
     return AppConfig()
