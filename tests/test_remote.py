@@ -9,7 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from app.webapp.bind import BIND_STATE_ENV
 from app.webapp.errors import is_local
+from src import remote_bind
 from tests.conftest import write_test_config
 
 PHONE = ("100.64.0.9", 5000)
@@ -21,6 +23,7 @@ def app(isolated_env: Path, monkeypatch: pytest.MonkeyPatch):
     from app.webapp.server import create_app
 
     monkeypatch.setattr(settings_router, "cert_hostname", lambda: "pc.example.ts.net")
+    monkeypatch.setenv(BIND_STATE_ENV, "tailnet")  # the server was started on the tailnet certificate
     return create_app()
 
 
@@ -140,32 +143,68 @@ def test_a_new_link_unpairs_and_off_locks_out(app) -> None:
         assert r.status_code == 401 and r.json()["error"]["code"] == "remote_off"
 
 
-def test_no_https_no_link(isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_server_that_listens_on_this_pc_only_offers_no_link_and_asks_for_a_restart(
+        isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Started with no phone link, the server is on loopback: making the link cannot reach a
+    phone until the tray restarts, so the payload says so instead of handing out a dead link."""
     from app.webapp.routers import settings as settings_router
     from app.webapp.server import create_app
 
     monkeypatch.setattr(settings_router, "cert_hostname", lambda: "pc.example.ts.net")  # a cert on disk…
-    with TestClient(create_app(), client=("127.0.0.1", 50000)) as pc:  # …but this instance serves plain HTTP
+    monkeypatch.setenv(BIND_STATE_ENV, "no-password")  # …but this server was started without a link
+    with TestClient(create_app(), client=("127.0.0.1", 50000)) as pc:
+        before = pc.get("/api/settings").json()["remote"]
+        assert before["enabled"] is False and before["restart_needed"] is False
+        assert before["hint"] == remote_bind.hint("no-password")
         body = pc.post("/api/settings/remote/token").json()["remote"]
         assert body["enabled"] and body["https"] is False and body["link"] is None
+        assert body["restart_needed"] is True and body["bind_state"] == "no-password"
         assert body["base_url"].startswith("http://127.0.0.1:")
 
 
-def test_loopback_bind_offers_no_pairing_link(isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """With ``host: 127.0.0.1`` a phone can never reach the listener, however good the cert on
-    disk — the payload must say the card is unavailable instead of handing out a dead tailnet
-    link (#101), the same bind check ``WebappManager.public_url`` already makes (#39)."""
+def test_a_server_not_started_through_the_bind_rule_says_unknown(isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.webapp.server import create_app
+
+    monkeypatch.delenv(BIND_STATE_ENV, raising=False)
+    with TestClient(create_app(), client=("127.0.0.1", 50000)) as pc:
+        body = pc.post("/api/settings/remote/token").json()["remote"]
+        assert body["bind_state"] == "unknown" and body["hint"] == "" and body["restart_needed"] is False
+        assert body["https"] is False and body["link"] is None
+
+
+def test_a_self_signed_server_gives_the_link_on_this_pcs_address(isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from app.webapp.routers import settings as settings_router
     from app.webapp.server import create_app
 
-    write_test_config(isolated_env / "config.json", session_root=str(isolated_env / "sessions"), host="127.0.0.1")
-    monkeypatch.setattr(settings_router, "cert_hostname", lambda: "pc.example.ts.net")  # a cert exists on disk…
-    with TestClient(create_app(), client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc:  # …and this instance answers over https
+    monkeypatch.setattr(settings_router, "cert_hostname", lambda: None)  # the leaf names no tailnet host
+    monkeypatch.setattr(settings_router, "lan_address", lambda: "192.168.1.20")
+    monkeypatch.setenv(BIND_STATE_ENV, "self-signed")
+    with TestClient(create_app(), client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc:
         body = pc.post("/api/settings/remote/token").json()["remote"]
-        assert body["enabled"] is True
-        assert body["bind_loopback"] is True
-        assert body["link"] is None
-        assert "ts.net" not in body["base_url"]
+        assert body["https"] is True and body["restart_needed"] is False
+        assert body["link"].startswith("https://192.168.1.20:8449/remote?token=")
+        assert body["hint"] == remote_bind.hint("self-signed")
+        assert pc.delete("/api/settings/remote/token").json()["remote"]["restart_needed"] is True  # the link is gone, the server still listens
+
+
+def test_remote_access_off_keeps_the_card_on_this_pc(isolated_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``remote_access: false`` is this PC only whatever else is set: the remote block reports why."""
+    from app.webapp.server import create_app
+
+    write_test_config(isolated_env / "config.json", session_root=str(isolated_env / "sessions"), remote_access=False)
+    monkeypatch.setenv(BIND_STATE_ENV, "off")
+    with TestClient(create_app(), client=("127.0.0.1", 50000)) as pc:
+        body = pc.get("/api/settings").json()
+        assert body["remote"]["bind_state"] == "off" and body["remote"]["link"] is None
+        remote = next(f for f in body["features"] if f["key"] == "remote")
+        assert remote["available"] is False and "remote_access" in remote["reason"]
+
+
+def test_this_pc_is_the_loopback_family_and_everyone_else_signs_in() -> None:
+    for host in ("127.0.0.1", "127.0.0.2", "::1", "::ffff:127.0.0.1", "localhost"):
+        assert is_local({"client": (host, 1), "server": ("192.168.1.20", 8449)}), host
+    for host in ("192.168.1.30", "100.64.0.9", "fe80::1", "", "not-an-address"):
+        assert not is_local({"client": (host, 1), "server": ("192.168.1.20", 8449)}), host
 
 
 def test_the_request_log_never_shows_the_token() -> None:
@@ -191,13 +230,10 @@ def test_the_local_page_still_offers_the_tailnet_pairing_link(isolated_env: Path
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     monkeypatch.setattr(settings_router, "cert_hostname", lambda: "pc.example.ts.net")
+    monkeypatch.setenv(BIND_STATE_ENV, "tailnet")
     write_test_config(isolated_env / "config.json", session_root=str(isolated_env / "sessions"), local_port=port)
     with TestClient(create_app(), client=("127.0.0.1", 50000), base_url=f"http://127.0.0.1:{port}") as pc:
         body = pc.post("/api/settings/remote/token").json()["remote"]
         assert body["https"] is True
         assert body["base_url"] == "https://pc.example.ts.net:8449"
         assert body["link"].startswith("https://pc.example.ts.net:8449/remote?token=")
-    # A plain-HTTP page on any other port is still not given an https link.
-    with TestClient(create_app(), client=("127.0.0.1", 50000), base_url="http://127.0.0.1:9999") as dev:
-        body = dev.get("/api/settings").json()["remote"]
-        assert body["https"] is False and body["link"] is None

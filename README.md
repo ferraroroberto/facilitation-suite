@@ -24,7 +24,7 @@ On a Windows PC, follow [Start here](docs/start-here.md): prerequisites, setup, 
 | `tray.bat --restart` | orphan-proof restart; verifies the served build (`/api/version`) matches `HEAD`; without the shared tray helper it ends only this app's own tray and server and starts them again |
 | `scripts/webapp.bat` | foreground server (dev / headless) |
 
-Open the app, `/presenter` on the second monitor, and `/stage` full-screen (F11) on the display OBS captures — on this PC at `http://127.0.0.1:8456/` (the tray's **Open**: plain HTTP on loopback only, so no certificate warning and no tailnet hop). Other devices (the phone remote, a Stream Deck) use `https://<this PC>.<tailnet>.ts.net:8449/` once [HTTPS](docs/operations.md#https) is set up, or `http://127.0.0.1:8449/` while it is not. This PC never needs a token either way.
+Open the app, `/presenter` on the second monitor, and `/stage` full-screen (F11) on the display OBS captures — on this PC at `http://127.0.0.1:8456/` (the tray's **Open**: plain HTTP on loopback only, so no certificate warning and no tailnet hop). Other devices (the phone remote, a Stream Deck) use `https://<this PC>:8449/`, by the tailnet name or this PC's address, once the phone link exists ([HTTPS](docs/operations.md#https): the browser warns once when the certificate is self-signed); before that the app is on this PC only. This PC never needs a token.
 
 Appearance (light, dark or system), HTTPS for the phone remote and the log files: [docs/operations.md](docs/operations.md).
 

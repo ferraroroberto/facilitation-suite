@@ -178,8 +178,9 @@ function paintValue(key, text, tone) {
 
 function remoteState() {
   const r = data.remote;
-  if (r.bind_loopback) return ['unavailable', 'attention'];
-  if (!r.https) return ['needs HTTPS', 'attention'];
+  if (r.bind_state === 'off') return ['this PC only', 'attention'];
+  if (r.bind_state === 'no-cert') return ['no certificate', 'attention'];
+  if (r.restart_needed) return ['restart the tray', 'attention'];
   return r.enabled ? ['on', undefined] : ['off', undefined];
 }
 
@@ -189,7 +190,7 @@ function remoteGroup() {
   const deck = valueRow({ glyph: 'keyboard', label: 'Stream Deck buttons', value: '', valueKey: 'deck', track: 'settings.deck-open', onOpen: openDeck });
   loadActions().then((list) => paintValue('deck', plural(deckRows(list).length, 'button'))).catch(() => { /* the sheet says why */ });
   return settingsGroup('remote', 'Remote control', [remote, deck],
-    'A phone gets next, previous, capture, timer and blackout over Tailscale; a Stream Deck button sends one URL.').frag;
+    'A phone gets next, previous, capture, timer and blackout; a Stream Deck button sends one URL.').frag;
 }
 
 function openRemote() {
@@ -205,21 +206,18 @@ function drawRemote() {
   const body = remoteSheet.body;
   body.classList.add('settings-sheet-stack');
   body.innerHTML =
-    '<p class="small muted settings-note">Next, previous, capture, timer and blackout from your phone, over Tailscale. Open the link once on the phone: it pairs that phone. ' +
+    '<p class="small muted settings-note">Next, previous, capture, timer and blackout from your phone. The phone link is the password for this app: open it once on the phone and it pairs that phone. ' +
     'Other devices never get in without it; this PC never needs it.</p>';
-  if (r.bind_loopback) {
-    body.insertAdjacentHTML('beforeend', '<p class="small settings-note">This PC only accepts connections from itself (<code>"host": "127.0.0.1"</code> in <code>config.json</code>) — a phone can\'t reach it. Set <code>host</code> to <code>"0.0.0.0"</code> and restart the tray.</p>');
-    return;
-  }
-  if (!r.https) {
-    body.insertAdjacentHTML('beforeend', '<p class="small settings-note">HTTPS is not set up on this PC yet: run <code>scripts/gen_tailscale_cert.py</code> (a Tailscale certificate), then restart the tray.</p>');
-    return;
-  }
+  if (r.hint) body.insertAdjacentHTML('beforeend', `<p class="small settings-note" data-bind-hint>${esc(r.hint)}</p>`);
+  if (r.bind_state === 'off' || r.bind_state === 'no-cert') return;
+  if (r.restart_needed) body.insertAdjacentHTML('beforeend', '<p class="small settings-note" data-restart-note>The server must restart to change who can reach it: restart the tray.</p>');
   const row = document.createElement('div');
   row.className = 'row-actions remote-actions';
-  if (r.enabled && r.link) {
-    body.insertAdjacentHTML('beforeend', `<div class="list-row deck-row"><span class="deck-label">Pairing link</span><code class="grow" data-link>${esc(r.link.replace(/token=.*/, 'token=•••'))}</code></div>`);
-    row.innerHTML = `<button type="button" class="button-surface" data-copy data-track="settings.remote-copy">${icon('copy')} Copy the link</button>` +
+  if (r.enabled) {
+    if (r.link) {
+      body.insertAdjacentHTML('beforeend', `<div class="list-row deck-row"><span class="deck-label">Pairing link</span><code class="grow" data-link>${esc(r.link.replace(/token=.*/, 'token=•••'))}</code></div>`);
+    }
+    row.innerHTML = (r.link ? `<button type="button" class="button-surface" data-copy data-track="settings.remote-copy">${icon('copy')} Copy the link</button>` : '') +
       `<button type="button" class="button-surface" data-new data-track="settings.remote-new">${icon('refresh-cw')} New link (unpairs phones)</button>` +
       `<button type="button" class="button-surface" data-off data-track="settings.remote-off">${icon('x')} Turn off</button>`;
   } else {

@@ -101,9 +101,7 @@ def _missing(key: str, cfg: Any) -> Optional[str]:
     if key == "quiz_public":
         return _quiz_public_missing(cfg)
     if key == "remote":
-        from src.certs import cert_paths
-
-        return None if cert_paths() else "no tailnet certificate in webapp/certificates (scripts/gen_tailscale_cert.py)"
+        return None if getattr(cfg, "remote_access", True) else 'remote access is off ("remote_access" in config.json)'
     raise KeyError(key)
 
 

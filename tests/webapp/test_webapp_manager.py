@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -22,6 +23,7 @@ from app.webapp.manager import (
     WebappManagerConfig,
 )
 from src.no_window import NO_WINDOW
+from src.remote_bind import REMOTE_STATES, Bind
 
 
 def _free_port() -> int:
@@ -32,7 +34,7 @@ def _free_port() -> int:
 
 @pytest.fixture
 def manager() -> WebappManager:
-    return WebappManager(WebappManagerConfig(host="127.0.0.1", port=_free_port()))
+    return WebappManager(WebappManagerConfig(port=_free_port()))
 
 
 @pytest.fixture
@@ -173,37 +175,56 @@ def test_the_port_probe_reads_each_platforms_refusal_as_free(
 
     monkeypatch.setattr(manager_module, "socket", SimpleNamespace(
         socket=fake_socket, AF_INET=socket.AF_INET, SOCK_STREAM=socket.SOCK_STREAM))
-    probe = WebappManager(WebappManagerConfig(host="0.0.0.0", port=8449))
+    probe = WebappManager(WebappManagerConfig(port=8449))
     assert probe.is_port_in_use() is True, platform
     assert probe.is_port_in_use() is False, platform
     assert asked == [("127.0.0.1", 8449)] * 2  # a wildcard bind is asked on loopback
 
 
+def _bind(state: str, *, cert: bool) -> Bind:
+    remote = state in REMOTE_STATES
+    return Bind("0.0.0.0" if remote else "127.0.0.1", 8449, state, Path("c.pem") if cert else None, Path("k.pem") if cert else None)
+
+
 @pytest.mark.parametrize(
-    ("host", "named"), [("127.0.0.1", False), ("::1", False), ("localhost", False), ("0.0.0.0", True)]
+    ("state", "cert", "named"),
+    [("off", False, False), ("no-password", False, False), ("no-cert", False, False),
+     ("tailnet", True, "pc.example.ts.net"), ("self-signed", True, "192.168.1.20")],
 )
-def test_only_a_bind_other_devices_reach_is_given_the_certificate_name(
-    host: str, named: bool, monkeypatch: pytest.MonkeyPatch
+def test_the_shareable_url_names_the_address_the_bind_is_reached_on(
+    state: str, cert: bool, named: str | bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(manager_module, "cert_hostname", lambda: "pc.example.ts.net")
-    monkeypatch.setattr(manager_module, "cert_paths", lambda: None)
-    bound = WebappManager(WebappManagerConfig(host=host, port=8449))
-    assert bound.public_url == ("https://pc.example.ts.net:8449" if named else bound.base_url)
+    monkeypatch.setattr(manager_module, "lan_address", lambda: "192.168.1.20")
+    bound = WebappManager(WebappManagerConfig(port=8449))
+    bound._bind = _bind(state, cert=cert)
+    assert bound.public_url == (f"https://{named}:8449" if named else bound.base_url)
 
 
-@pytest.mark.parametrize(
-    ("host", "authority"), [("127.0.0.1", "127.0.0.1"), ("::1", "[::1]"), ("0.0.0.0", "127.0.0.1")]
-)
-def test_the_loopback_url_brackets_an_ipv6_host(
-    host: str, authority: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(manager_module, "cert_paths", lambda: None)
-    bound = WebappManager(WebappManagerConfig(host=host, port=8449))
-    assert bound.base_url == f"http://{authority}:8449"
+def test_an_adopted_server_has_no_address_to_share(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(manager_module, "cert_hostname", lambda: "pc.example.ts.net")
+    adopted = WebappManager(WebappManagerConfig(port=8449))
+    assert adopted.public_url == adopted.base_url == "http://127.0.0.1:8449"
+
+
+def test_the_start_resolves_the_bind_and_hands_the_child_its_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: dict = {}
+    monkeypatch.setattr(manager_module, "app_bind", lambda cfg: _bind("self-signed", cert=True))
+    monkeypatch.setattr(manager_module, "load_config", lambda: object())
+    monkeypatch.setattr(manager_module, "ensure_cert_fresh", lambda *args, **kwargs: True)
+    monkeypatch.setattr(manager_module.subprocess, "Popen",
+                        lambda cmd, **kwargs: started.update(cmd=cmd, env=kwargs["env"]) or SimpleNamespace(pid=1, poll=lambda: None))
+    manager = WebappManager(WebappManagerConfig(port=8449))
+    monkeypatch.setattr(manager, "status", lambda: SimpleNamespace(wedged=False, running=False))
+    manager.start(wait=False)
+    cmd = started["cmd"]
+    assert cmd[cmd.index("--host") + 1] == "0.0.0.0" and "--ssl-certfile" in cmd
+    assert started["env"]["FS_BIND_STATE"] == "self-signed"
+    assert manager.base_url == "https://127.0.0.1:8449"
 
 
 @pytest.mark.parametrize("server", ["hypercorn", "uvicorn"])
 def test_a_child_that_exits_during_startup_is_reported_with_its_configured_server(server: str) -> None:
-    dead = WebappManager(WebappManagerConfig(host="127.0.0.1", port=8449, server=server))
+    dead = WebappManager(WebappManagerConfig(port=8449, server=server))
     with pytest.raises(RuntimeError, match=rf"exited before becoming ready \(server: {server}\)"):
         dead._wait_until_ready()

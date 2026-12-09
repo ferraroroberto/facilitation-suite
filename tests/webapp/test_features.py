@@ -60,8 +60,9 @@ def test_settings_lists_every_block_and_saves_a_switch_for_this_pc(client: TestC
     assert all({"title", "covers", "enabled", "available", "reason", "restart"} <= set(f) for f in listed)
     assert _block({"features": listed}, "quiz_public")["restart"] == "the tray"
     unavailable = [f for f in listed if not f["available"]]
-    assert all(f["reason"] for f in unavailable)  # the test PC has no tunnel config and no certificate
-    assert {"quiz_public", "remote"} <= {f["key"] for f in unavailable}
+    assert all(f["reason"] for f in unavailable)  # the test PC has no tunnel config
+    assert "quiz_public" in {f["key"] for f in unavailable}
+    assert _block({"features": listed}, "remote")["available"] is True  # the self-signed certificate needs nothing here
     body = _switch(client, music=False)
     assert _block(body, "music")["enabled"] is False
     assert json.loads((isolated_env / "config.json").read_text(encoding="utf-8"))["features"]["music"] is False

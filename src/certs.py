@@ -1,5 +1,5 @@
-"""The HTTPS certificate pair the webapp serves — where it lives, whether it
-exists, and the auto-renew hook every launcher runs before uvicorn binds.
+"""The HTTPS certificate pair the webapp serves — where it lives, the tailnet name it
+carries, and the auto-renew hook every launcher runs before the server binds.
 
 ``webapp/certificates/{cert,key}.pem`` (gitignored via ``/webapp/``) is
 written by ``scripts/gen_tailscale_cert.py`` (vendored verbatim from
@@ -8,11 +8,11 @@ MagicDNS name, trusted by every device on the tailnet with zero per-device
 steps. The leaf is ~90 days, so ``ensure_cert_fresh()`` runs the generator's
 ``--check`` leg (renew only a ``.ts.net`` cert expiring within ~30 days, never
 block startup on an error) from every spawn point — ``WebappManager`` under
-the tray, ``scripts/launcher.py webapp`` and ``scripts/webapp.bat``.
+the tray and ``scripts/launcher.py webapp``.
 
-Pair present → the launcher passes ``--ssl-keyfile/--ssl-certfile`` and the
-app serves ``https://<host>.ts.net:8449``; absent → plain HTTP with a loud
-log line (never silent) and ``/api/status`` reports ``https: false``.
+Whether the pair is served, and the self-signed leaf made when there is none, is
+``src/remote_bind.py``'s decision (``app/webapp/bind.py`` applies it); this module
+only reads the pair.
 """
 
 from __future__ import annotations
@@ -99,26 +99,3 @@ def ensure_cert_fresh(python: str | None = None) -> bool:
         logger.warning("⚠️ https: cert --check exited %d: %s", proc.returncode, (proc.stderr or "").strip()[-400:])
         return False
     return True
-
-
-def uvicorn_ssl_kwargs() -> dict[str, str]:
-    """``uvicorn.run`` keyword arguments for the pair, ``{}`` when serving
-    plain HTTP (logged loudly) — ``scripts/launcher.py webapp``'s in-process spawn."""
-    pair = cert_paths()
-    if pair is None:
-        logger.warning(
-            "⚠️ https: no %s — serving PLAIN HTTP; run scripts/gen_tailscale_cert.py for the tailnet cert",
-            CERT_DIR,
-        )
-        return {}
-    cert, key = pair
-    return {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
-
-
-def uvicorn_ssl_args() -> list[str]:
-    """The same decision as :func:`uvicorn_ssl_kwargs`, as uvicorn CLI flags —
-    ``WebappManager``'s subprocess spawn under the tray."""
-    ssl = uvicorn_ssl_kwargs()
-    if not ssl:
-        return []
-    return ["--ssl-keyfile", ssl["ssl_keyfile"], "--ssl-certfile", ssl["ssl_certfile"]]

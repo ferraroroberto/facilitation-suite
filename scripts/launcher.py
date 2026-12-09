@@ -2,7 +2,7 @@
 
 Usage:
     python scripts/launcher.py            # same as `tray`
-    python scripts/launcher.py tray       # tray icon owning the webapp (config.json host:port, :8449)
+    python scripts/launcher.py tray       # tray icon owning the webapp (config.json port, :8449)
     python scripts/launcher.py webapp     # foreground server (dev / headless box), same bind
 
 Puts the repository root (the parent of ``scripts/``) on ``sys.path`` so the
@@ -35,17 +35,21 @@ def main(argv: list[str]) -> int:
         return run_tray(config)
 
     if command == "webapp":
+        import os
+
+        from app.webapp.bind import app_bind, child_env
         from app.webapp.event_loop import selector_loop_factory
         from app.webapp.serve import run
-        from src.certs import ensure_cert_fresh, uvicorn_ssl_kwargs
+        from src.certs import ensure_cert_fresh
 
         ensure_cert_fresh()  # renew a Tailscale leaf expiring soon, before the bind
-        ssl = uvicorn_ssl_kwargs()  # {} + a loud log line when no cert pair
+        bind = app_bind(config)
+        os.environ.update(child_env(bind))
         run(
-            config.host,
-            config.port,
-            certfile=ssl.get("ssl_certfile"),
-            keyfile=ssl.get("ssl_keyfile"),
+            bind.host,
+            bind.port,
+            certfile=str(bind.cert) if bind.cert else None,
+            keyfile=str(bind.key) if bind.key else None,
             log_level="info",
             server=config.server,
             loop_factory=selector_loop_factory,

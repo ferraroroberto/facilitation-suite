@@ -114,9 +114,9 @@ Put the presenter on the second monitor and the stage full-screen (F11) on the d
 - **Check:** the presenter's chat chip says *reading*.
 - **If it fails:** *pop out the chat* means the chat window was not found; for *error* or *no answer* read `data/logs/chat-reader.log`.
 
-## 9. Optional: HTTPS and the phone remote (human)
+## 9. Optional: the Tailscale certificate for the phone remote (human)
 
-Needs Tailscale signed in on this PC and the phone, with HTTPS certificates enabled for the tailnet.
+The phone remote works without this step: with no certificate here the app makes a self-signed one and the phone's browser asks once to proceed. A Tailscale certificate removes that warning and lets the phone install the page as an app. It needs Tailscale signed in on this PC and the phone, with HTTPS certificates enabled for the tailnet.
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py
