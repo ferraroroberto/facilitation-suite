@@ -1,10 +1,10 @@
 """Score board: one score line per person per step, charted lane A against lane B.
 
 A score line is what the Two Lanes judge prints after a step (its grammar is
-owned by the two-lanes-workshop repository)::
+owned by the two-lanes-workshop repository): the word STEP and the step's
+number, then one part per lane::
 
-    STEP 4  A 9/22 · page 3✗ · 1,180 loc · 6 statuses
-            B 22/22 · page ✓ · 540 loc · 1 status
+    A <passed>/<total> · page <✓ | N✗ | unknown> · <lines> loc · <N> status(es)
 
 The two lines may arrive joined by spaces (a phone or a chat flattens them), and
 numbers may carry thousands separators. ``page ✓`` is no page error,
@@ -38,7 +38,6 @@ _PAGE = re.compile(rf"^page\s*(?:(✓)|({NUMBER})\s*✗|(unknown))$", re.IGNOREC
 _LOC = re.compile(rf"^({NUMBER})\s*loc$", re.IGNORECASE)
 _STATUSES = re.compile(rf"^({NUMBER})\s*status(?:es)?$", re.IGNORECASE)
 _NOT_STARTED = "app did not start"
-_EXAMPLE = "STEP 4  A 9/22 · page 3✗ · 1,180 loc · 6 statuses  B 22/22 · page ✓ · 540 loc · 1 status"
 
 # Every way a line can be refused: its code (the phone says it in the session's language) → English.
 REASONS = {
