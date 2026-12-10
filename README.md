@@ -4,7 +4,7 @@ One local app for running a live online workshop:
 
 - a **stage** (a full-screen browser window on the display OBS already captures, so Zoom sees it through the OBS virtual camera),
 - a **presenter** cockpit on the second monitor (on stage now, what comes next by title, notes, clocks, the live Zoom chat),
-- **activities fed by the Zoom chat**: participants just type in the chat and the stage comes alive (word cloud, map, scale, cards, feed, choice, stars, NPS, number), read locally through Windows accessibility, with **no bot joining the meeting**,
+- **activities fed by the Zoom chat**: participants just type in the chat and the stage comes alive (word cloud, map, scale, cards, feed, choice, stars, NPS, number, score board), read locally through Windows accessibility, with **no bot joining the meeting**,
 - **phones in the room** answer the same polls: a QR badge with the PIN sits on each poll slide while the public link is reachable, and a Join slide shows it large,
 - **private feedback forms** (a builder in the Plan tab, one phone screen of questions reached by QR or a link pasted in the chat), whose answers only the presenter and a CSV see ([Feedback forms](docs/feedback-forms.md)),
 - **breakout groups** (pairs, then two rounds of four with no repeats), per-item **timers**, and **results** after the session.
@@ -39,7 +39,7 @@ Each feature has its own reference in `docs/`:
 - **Planning** — the Plan tab, per-item timers, stage lettering, background and timer colours: [docs/planning.md](docs/planning.md)
 - **Presenting live** — stage and presenter, keys, restart behaviour: [docs/live.md](docs/live.md)
 - **Music** — files and Spotify per item, the Spotify setup: [docs/music.md](docs/music.md)
-- **Activities and captures** — word cloud, scale, map, cards, feed, choice, stars, NPS, number: [docs/activities.md](docs/activities.md)
+- **Activities and captures** — word cloud, scale, map, cards, feed, choice, stars, NPS, number, and a cumulative score board comparing two lanes step by step: [docs/activities.md](docs/activities.md)
 - **Quiz** — the Kahoot-style game, scoring, stage, sound cues: [docs/quiz.md](docs/quiz.md)
 - **Quiz player (public)** — the separate phone app and its Cloudflare tunnel: [docs/quiz-player.md](docs/quiz-player.md)
 - **Running a quiz** — import to podium, the reachability check, measured limits: [docs/running-a-quiz.md](docs/running-a-quiz.md)

@@ -1,4 +1,5 @@
-"""Results: per-activity answers, the session PDF, the Excel report, the Zoom check, the copilot's conversation.
+"""Results: per-activity answers, the session PDF, the Excel report, the score CSV, the Zoom check, the
+copilot's conversation.
 
 Everything reads the session folder (``src/results``), so a finished session
 works without being live. Exports land in the folder's ``exports/`` and are served from there; the reconciliation report is kept as
@@ -36,6 +37,7 @@ from src.results.conversation import load_conversation
 from src.results.excel import build_report
 from src.results.pdf import activities_html, activities_pages, session_html, share_html, share_pages
 from src.results.reconcile import reconcile_file
+from src.results.scores import score_csv
 from src.sessions.model import ITEM_ID, Session
 from src.sessions.store import SessionStore
 
@@ -46,6 +48,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PDF_FILE, SHARE_FILE, ACTIVITIES_FILE = "session-full.pdf", "session-share.pdf", "session-activities.pdf"
 LEGACY_PDF_FILE = "session.pdf"  # what the full PDF was called before the share copy existed
 XLSX_FILE, RECONCILE_FILE = "report.xlsx", "zoom-reconciliation.json"
+SCORES_FILE = "scores.csv"
 PDF_TIMEOUT_S = 300
 
 
@@ -102,7 +105,8 @@ def results(request: Request, sid: str) -> dict[str, Any]:
     data = load_results(folder, session)
     data["reconciliation"] = _reconciliation(folder)
     data["exports"] = {"pdf": _file_info(_full_pdf(folder)), "share": _file_info(folder / "exports" / SHARE_FILE),
-                       "activities": _file_info(folder / "exports" / ACTIVITIES_FILE), "xlsx": _file_info(folder / "exports" / XLSX_FILE)}
+                       "activities": _file_info(folder / "exports" / ACTIVITIES_FILE), "xlsx": _file_info(folder / "exports" / XLSX_FILE),
+                       "scores": _file_info(folder / "exports" / SCORES_FILE)}
     data["people"] = _people(folder, session, data)
     data["rebuild_backup"] = (backups(folder) or [None])[-1]
     return data
@@ -259,6 +263,21 @@ def export_xlsx(request: Request, sid: str) -> dict[str, Any]:
     return {"file": XLSX_FILE, **(_file_info(out) or {})}
 
 
+@router.post("/exports/scores")
+def export_scores(request: Request, sid: str) -> dict[str, Any]:
+    folder, session = _load(request, sid)
+    text = score_csv(folder, session)
+    if text is None:
+        raise AppError(409, "nothing_to_export", "No score board was captured in this session yet")
+    out = folder / "exports" / SCORES_FILE
+    try:
+        atomic_write_text(out, text)
+    except OSError as exc:
+        raise AppError(500, "write_failed", f"Could not write {SCORES_FILE}: {exc}") from exc
+    logger.info("✅ score CSV for %s: %d rows", sid, text.count("\n") - 1)
+    return {"file": SCORES_FILE, **(_file_info(out) or {})}
+
+
 def _open_export(request: Request, sid: str, name: str, media_type: str, hint: str) -> FileResponse:
     """Serve a built export inline: a tab (or the phone's viewer) opens it, nothing is saved to Downloads."""
     path = _store(request).folder(sid) / "exports" / name
@@ -289,6 +308,11 @@ def open_activities_pdf(request: Request, sid: str) -> FileResponse:
 def open_xlsx(request: Request, sid: str) -> FileResponse:
     return _open_export(request, sid, XLSX_FILE,
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Export the Excel report first")
+
+
+@router.get("/exports/scores.csv")
+def open_scores(request: Request, sid: str) -> FileResponse:
+    return _open_export(request, sid, SCORES_FILE, "text/csv; charset=utf-8", "Export the score CSV first")
 
 
 @router.post("/reconcile")

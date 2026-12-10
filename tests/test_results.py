@@ -174,7 +174,7 @@ def test_results_api_and_the_frozen_image(client, isolated_env: Path) -> None:
     sid, _, _ = _run(isolated_env)
     data = client.get(f"/api/sessions/{sid}/results").json()
     assert data["went_live"] and len(data["activities"]) == 6
-    assert data["reconciliation"] is None and data["exports"] == {"pdf": None, "share": None, "activities": None, "xlsx": None}
+    assert data["reconciliation"] is None and data["exports"] == {"pdf": None, "share": None, "activities": None, "xlsx": None, "scores": None}
     r = client.get(f"/api/sessions/{sid}/results/captures/act-kryptonite.png")
     assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
     assert client.get(f"/api/sessions/{sid}/results/captures/nope.png").status_code == 404

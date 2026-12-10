@@ -440,6 +440,10 @@ function exportActions() {
     `<button type="button" class="button-surface" data-xlsx data-track="results.export-xlsx" ${data.activities.length || data.quizzes.length ? '' : 'disabled'}>${icon('file-text')} Excel report</button>`;
   row.querySelector('[data-pdf]').addEventListener('click', exportPdf);
   row.querySelector('[data-xlsx]').addEventListener('click', exportXlsx);
+  if (data.activities.some((a) => a.type === 'score_board')) {
+    row.insertAdjacentHTML('beforeend', `<button type="button" class="button-surface" data-scores data-track="results.export-scores">${icon('file-text')} Score CSV</button>`);
+    row.querySelector('[data-scores]').addEventListener('click', exportScores);
+  }
   return row;
 }
 
@@ -452,6 +456,7 @@ function openLinks() {
   if (data.exports.share) links.push(`<a class="button-tint" href="${base()}/exports/session-share.pdf" ${tag} data-track="results.open-share-pdf">${icon('external-link')} Open share PDF</a>`);
   if (data.exports.activities) links.push(`<a class="button-tint" href="${base()}/exports/session-activities.pdf" ${tag} data-track="results.open-activities-pdf">${icon('external-link')} Open participants' PDF</a>`);
   if (data.exports.xlsx) links.push(`<a class="button-tint" href="${base()}/exports/report.xlsx" ${tag} data-track="results.open-xlsx">${icon('external-link')} Open Excel report</a>`);
+  if (data.exports.scores) links.push(`<a class="button-tint" href="${base()}/exports/scores.csv" ${tag} data-track="results.open-scores">${icon('external-link')} Open score CSV</a>`);
   if (!links.length) return null;
   const row = document.createElement('div');
   row.className = 'row-actions export-open';
@@ -471,6 +476,10 @@ async function exportPdf(e) {
 
 async function exportXlsx(e) {
   if (await runExport(e, 'xlsx')) toast('Excel report saved in exports/');
+}
+
+async function exportScores(e) {
+  if (await runExport(e, 'scores')) toast('Score CSV saved in exports/');
 }
 
 // Builds one export on the server and records its file info; null when it failed (the toast says why).

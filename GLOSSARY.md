@@ -8,3 +8,9 @@ This app's own words. Read it, and the fleet glossary (`docs/fleet-glossary.md`)
 _Avoid_: gizmo panel\
 _Spellings_: widget sheet
 -->
+
+**Score board**: The activity that collects one score line per person per step and charts lane A against lane B across the steps.\
+_Avoid_: scoreboard activity\
+_Spellings_: score_board
+
+**Score line**: The two lines the workshop's judge prints after a step, one per lane, which a person sends from their phone.

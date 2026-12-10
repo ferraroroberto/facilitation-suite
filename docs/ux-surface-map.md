@@ -41,7 +41,7 @@ Walked 2026-11-18 against build `0d935a0`, at widths 390, 1280, themes light, da
 | [Results](#results) | 13 |
 | [Settings](#settings) | 23 |
 | [Presenter cockpit](#presenter-cockpit) | 31 |
-| [Stage](#stage) | 20 |
+| [Stage](#stage) | 21 |
 | [Phone remote](#phone-remote) | 10 |
 | [Quiz player](#quiz-player) | 14 |
 
@@ -1209,8 +1209,8 @@ flowchart LR
 - **Root:** `data-surface`
 - **Reach:** inside the result detail
 - **Holds:**
-  - Export session PDF and Excel report
-  - Open links for each file that exists: full PDF, share PDF, participants' PDF, Excel report
+  - Export session PDF and Excel report; Score CSV when a score board was captured
+  - Open links for each file that exists: full PDF, share PDF, participants' PDF, Excel report, score CSV
 - **Does:** the files stay in the session folder's exports/; the links open them in a new tab (inline, never a download) for a device that cannot reach that folder
 - **States:**
   - Excel report is disabled with nothing captured
@@ -2021,12 +2021,13 @@ flowchart LR
   s137["Stars"]
   s138["NPS"]
   s139["Number"]
-  s140["Who are you with?"]
-  s141["Join slide"]
-  s142["Feedback form slide"]
-  s143["Quiz"]
-  s144["Blackout"]
-  s145["Frozen capture"]
+  s140["Score board"]
+  s141["Who are you with?"]
+  s142["Join slide"]
+  s143["Feedback form slide"]
+  s144["Quiz"]
+  s145["Blackout"]
+  s146["Frozen capture"]
   s18(["Session detail · Sessions"])
   s98(["Status chips · Presenter cockpit"])
   s18 -->|"Open stage window"| s126
@@ -2035,8 +2036,8 @@ flowchart LR
   s126 --> s128
   s126 --> s129
   s126 --> s130
-  s126 --> s144
-  s126 -->|"a capture's picture"| s145
+  s126 --> s145
+  s126 -->|"a capture's picture"| s146
   s130 --> s131
   s130 --> s132
   s130 --> s133
@@ -2048,7 +2049,8 @@ flowchart LR
   s130 --> s139
   s130 --> s140
   s130 --> s141
-  s130 --> s143
+  s130 --> s142
+  s130 --> s144
 ```
 
 ### `stage.live` Stage
@@ -2113,6 +2115,7 @@ flowchart LR
   - [Stars](#stagestars-stars)
   - [NPS](#stagenps-nps)
   - [Number](#stagenumber-number)
+  - [Score board](#stagescore-board-score-board)
   - [Who are you with?](#stagegroups-reveal-who-are-you-with)
   - [Join slide](#stagejoin-join-slide)
   - [Quiz](#stagequiz-quiz)
@@ -2178,6 +2181,18 @@ flowchart LR
   - the median with the unit and the range of the answers
   - a histogram, one bar per whole number or per range
 
+### `stage.score-board` Score board
+
+- **Root:** none — an activity body inside `stage.activity`
+- **Reach:** a Score board item
+- **Holds:**
+  - a bar chart over steps 1 to 7 of the room's average share of tests passed, lane A beside lane B, each bar with its percentage; the current step underlined
+  - beside it, the current step, how many have sent it out of the people joined, and each lane's median lines and status spellings
+- **States:**
+  - nothing sent yet shows the empty steps and "Waiting for the first score line"
+  - without a room to count, only how many have sent
+- **Why:** the gap between the lanes is read from the back of the room as it opens step by step
+
 ### `stage.groups-reveal` Who are you with?
 
 - **Root:** none — an activity body inside `stage.activity`
@@ -2234,24 +2249,24 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s146["Remote navigation"]
-  s147["Remote live"]
-  s148["Remote with no live session"]
-  s149["Remote not paired"]
-  s150["Remote Copilot strip"]
-  s151["Remote quiz block"]
-  s152["Remote quiz locked"]
-  s153["Remote music block"]
-  s154["Remote chat"]
-  s155["Remote groups"]
-  s146 -->|"Live"| s147
-  s146 -->|"Chat"| s154
-  s146 -->|"Groups"| s155
-  s147 --> s150
-  s147 --> s151
-  s147 --> s153
-  s147 -->|"no session"| s148
-  s151 -->|"after Lock"| s152
+  s147["Remote navigation"]
+  s148["Remote live"]
+  s149["Remote with no live session"]
+  s150["Remote not paired"]
+  s151["Remote Copilot strip"]
+  s152["Remote quiz block"]
+  s153["Remote quiz locked"]
+  s154["Remote music block"]
+  s155["Remote chat"]
+  s156["Remote groups"]
+  s147 -->|"Live"| s148
+  s147 -->|"Chat"| s155
+  s147 -->|"Groups"| s156
+  s148 --> s151
+  s148 --> s152
+  s148 --> s154
+  s148 -->|"no session"| s149
+  s152 -->|"after Lock"| s153
 ```
 
 ### `remote.nav` Remote navigation
@@ -2374,30 +2389,30 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s156["Player loading"]
-  s157["Join"]
-  s158["Waiting"]
-  s159["Room poll"]
-  s160["Question"]
-  s161["Answer sent"]
-  s162["Result"]
-  s163["Removed"]
-  s164["Feedback form is open"]
-  s165["Form loading"]
-  s166["Feedback form"]
-  s167["Form sent"]
-  s168["Form closed"]
-  s169["Player theme toggle"]
-  s157 -->|"joined"| s158
-  s158 -->|"a question opens"| s160
-  s158 -->|"an activity a phone can answer goes on stage"| s159
-  s158 -->|"an open feedback form goes on stage"| s164
-  s160 -->|"after a tap"| s161
-  s162 -->|"removed by the host"| s163
-  s164 -->|"Open the form"| s166
-  s166 -->|"sent"| s167
-  s166 -->|"the form closed meanwhile"| s168
-  s167 -->|"Send another response, a fresh copy of the form"| s166
+  s157["Player loading"]
+  s158["Join"]
+  s159["Waiting"]
+  s160["Room poll"]
+  s161["Question"]
+  s162["Answer sent"]
+  s163["Result"]
+  s164["Removed"]
+  s165["Feedback form is open"]
+  s166["Form loading"]
+  s167["Feedback form"]
+  s168["Form sent"]
+  s169["Form closed"]
+  s170["Player theme toggle"]
+  s158 -->|"joined"| s159
+  s159 -->|"a question opens"| s161
+  s159 -->|"an activity a phone can answer goes on stage"| s160
+  s159 -->|"an open feedback form goes on stage"| s165
+  s161 -->|"after a tap"| s162
+  s163 -->|"removed by the host"| s164
+  s165 -->|"Open the form"| s167
+  s167 -->|"sent"| s168
+  s167 -->|"the form closed meanwhile"| s169
+  s168 -->|"Send another response, a fresh copy of the form"| s167
 ```
 
 ### `player.loading` Player loading
@@ -2432,12 +2447,13 @@ flowchart LR
 ### `player.poll` Room poll
 
 - **Root:** `data-surface`
-- **Reach:** a word cloud, cards, feed, scale, choice, stars, NPS or number on stage, for every phone in the session room
+- **Reach:** a word cloud, cards, feed, scale, choice, stars, NPS, number or score board on stage, for every phone in the session room
 - **Holds:**
   - the activity's question
-  - one control while its capture runs: a text answer with Send (word cloud, cards, feed); one button per number (scale, with its keyword under it when the scale has one per number; NPS, 0 to 10); five star buttons (stars); a lettered button per choice, toggled then sent with Send when more than one is allowed (choice); or a number box with its unit and Send (number)
+  - one control while its capture runs: a text answer with Send (word cloud, cards, feed); one button per number (scale, with its keyword under it when the scale has one per number; NPS, 0 to 10); five star buttons (stars); a lettered button per choice, toggled then sent with Send when more than one is allowed (choice); a number box with its unit and Send (number); or a multi-line box for the score line with Send (score board)
   - Sent with the answer counted and "You can change it until the poll closes", Sending… or Retrying, or Not sent; once the capture stops, "The poll is closed"
-- **Does:** Send or a number sends the answer, retried with one key until the server acks it; a new answer replaces this phone's earlier one
+  - score board: Not sent with the reason the line was refused, the typed text kept; or "Step N is on the board", the box emptied for the next step
+- **Does:** Send or a number sends the answer, retried with one key until the server acks it; a new answer replaces this phone's earlier one (score board: its earlier one for the same step)
 - **Why:** people in the room answer on their phones while people online type in the chat, and one capture counts both
 
 ### `player.question` Question
@@ -2704,6 +2720,7 @@ flowchart LR
 | [Activity](#stageactivity-activity) |  | [Stars](#stagestars-stars) |
 | [Activity](#stageactivity-activity) |  | [NPS](#stagenps-nps) |
 | [Activity](#stageactivity-activity) |  | [Number](#stagenumber-number) |
+| [Activity](#stageactivity-activity) |  | [Score board](#stagescore-board-score-board) |
 | [Activity](#stageactivity-activity) |  | [Who are you with?](#stagegroups-reveal-who-are-you-with) |
 | [Activity](#stageactivity-activity) |  | [Join slide](#stagejoin-join-slide) |
 | [Activity](#stageactivity-activity) |  | [Quiz](#stagequiz-quiz) |

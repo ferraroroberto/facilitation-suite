@@ -8,8 +8,9 @@ the result on the stage). ``parse.py`` may also say how its result
 reads after the session: ``report(result)`` (the Results tab's summary line,
 top list and PDF tile) and ``value(parsed)`` (one answer's parsed value in the
 Excel report); both fall back to something generic. ``counted(text, parsed, result)``
-says which result entries an answer counts towards (the offline replay). Adding a type = adding a
-folder; nothing else enumerates types.
+says which result entries an answer counts towards (the offline replay). A phone's later answer
+replaces its earlier one; a type that collects several per phone names them with ``slot(message)``
+(only the same slot is replaced). Adding a type = adding a folder; nothing else enumerates types.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import logging
+from collections.abc import Callable
 from functools import cache, lru_cache
 from pathlib import Path
 from types import ModuleType
@@ -75,6 +77,11 @@ def parser(activity_type: str) -> Optional[ModuleType]:
         logger.exception("❌ activity %s: parse.py failed to load", activity_type)
         return None
     return module
+
+
+def slot_for(activity_type: str) -> Optional[Callable[[dict[str, Any]], str]]:
+    """The type's ``slot(message)``, ``None`` for a type with one answer per phone."""
+    return getattr(parser(activity_type), "slot", None)
 
 
 def result_for(activity_type: str, options: dict[str, Any], messages: list[dict[str, Any]]) -> Optional[dict[str, Any]]:

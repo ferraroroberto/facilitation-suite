@@ -8,11 +8,15 @@ are counted the same way:
 |---|---|---|---|
 | ``word_cloud`` | ``text`` | a text box (80 characters) | the text |
 | ``cards``, ``feed`` | ``text`` | a text box (280 characters) | the text |
+| ``score_board`` | ``text`` | a multi-line box for the score line | the line, joined |
 | ``scale`` | ``scale`` | a button per number, its keyword under it | ``"4"`` |
 | ``nps`` | ``scale`` | a button per number, 0 to 10 | ``"9"`` |
 | ``stars`` | ``stars`` | five star buttons | ``"4"`` |
 | ``choice`` | ``choice`` | a lettered button per choice (several and Send when the item allows more than one) | ``"A"``, ``"B,D"`` |
 | ``number`` | ``number`` | a number box with the unit, in the item's range | ``"42"``, ``"3.5"`` |
+
+A type whose ``parse.py`` has ``parse_line`` refuses a typed answer itself, with its own reason, so a
+phone learns at once why it would not be counted.
 
 Any other item shows the phone a "watch the screen" view.
 """
@@ -29,6 +33,7 @@ from src.errors import DomainError
 PHONE_CONTROLS = {
     "word_cloud": "text", "cards": "text", "feed": "text",
     "scale": "scale", "nps": "scale", "stars": "stars", "choice": "choice", "number": "number",
+    "score_board": "text",
 }
 MAX_TEXT = {"word_cloud": 80}  # a word cloud entry is a word or a phrase, never a sentence
 MAX_SENTENCE = 280  # a card or a feed bubble: one sentence or two
@@ -88,7 +93,11 @@ def fields(item: dict[str, Any]) -> dict[str, Any]:
     if control == "number":
         lo, hi = _bounds(item)
         return {"min": lo, "max": hi, "unit": str(_options(item).get("unit") or "")}
-    return {"max_length": MAX_TEXT.get(str(item.get("type") or ""), MAX_SENTENCE)}
+    kind = str(item.get("type") or "")
+    mod = parser(kind)
+    if hasattr(mod, "parse_line"):
+        return {"max_length": mod.MAX_LINE, "multiline": True}
+    return {"max_length": MAX_TEXT.get(kind, MAX_SENTENCE)}
 
 
 def _whole(item: dict[str, Any], value: Any) -> str:
@@ -121,6 +130,16 @@ def _number(item: dict[str, Any], value: Any) -> str:
     return mod.shown(n) if mod else str(n)
 
 
+def _checked_line(mod: Any, value: Any) -> str:
+    """A line its own parser accepts, joined to one; else ``PollError`` with that parser's reason, whose
+    code the phone says in the session's language."""
+    try:
+        mod.parse_line(str(value or ""))
+    except mod.ScoreLineError as exc:
+        raise PollError(422, "bad_value", str(exc), {"reason": exc.code, "lane": exc.lane}) from exc
+    return " ".join(str(value).split())
+
+
 def clean_value(item: dict[str, Any], value: Any) -> str:
     """The answer as the message text the item's parser reads; ``PollError`` when it is not one."""
     control = control_of(item)
@@ -130,6 +149,9 @@ def clean_value(item: dict[str, Any], value: Any) -> str:
         return _picked(item, value)
     if control == "number":
         return _number(item, value)
+    mod = parser(str(item.get("type") or ""))
+    if hasattr(mod, "parse_line"):
+        return _checked_line(mod, value)
     limit = MAX_TEXT.get(str(item.get("type") or ""), MAX_SENTENCE)
     text = " ".join(str(value or "").split())[:limit].strip()
     if not text:

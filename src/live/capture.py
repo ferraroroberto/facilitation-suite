@@ -3,7 +3,8 @@
 **Start** opens a window on the activity; every non-hidden
 participant message received while a window is open belongs to it until
 **Stop**. Phones in the session room answer into the same stream
-(``source: room``, ``src/room/polls.py``); only a phone's newest answer counts. A stopped capture can be reopened (a new window; what arrived while
+(``source: room``, ``src/room/polls.py``); only a phone's newest answer counts (a type with a
+``slot`` keeps its newest per slot). A stopped capture can be reopened (a new window; what arrived while
 it was stopped stays out). The facilitator's own messages ("You") never
 count, unless the presenter's rehearsal switch (``count_own``) is on — it is
 never saved, so it starts off after a restart, on every session activation,
@@ -40,11 +41,12 @@ import logging
 import subprocess
 import sys
 import threading
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.activities.registry import options_with_defaults, parser, result_for
+from src.activities.registry import options_with_defaults, parser, result_for, slot_for
 from src.atomic_write import atomic_write_text
 from src.chat.hub import ChatHub
 from src.live.actions import Action, register
@@ -119,9 +121,10 @@ class CaptureService:
         return self._excluded[1]
 
     def messages_for(self, item_id: str, *, include_hidden: bool = False) -> list[dict[str, Any]]:
+        item = self.live.item_by_id(item_id) or {}
         return select_messages(self.chat.messages, self.windows.get(item_id) or [], hidden=self.hidden,
                                places=self.places, count_own=self.count_own, include_hidden=include_hidden,
-                               excluded=self.excluded())
+                               excluded=self.excluded(), slot=slot_for(item.get("type") or ""))
 
     def result(self, item: dict[str, Any]) -> Optional[dict[str, Any]]:
         if item.get("kind") != "activity" or not item.get("type"):
@@ -401,9 +404,11 @@ class CaptureService:
 
 def select_messages(messages: list[dict[str, Any]], windows: list[list[Optional[int]]], *, hidden: set[int],
                     places: dict[int, str], count_own: bool = False, include_hidden: bool = False,
-                    excluded: Optional[Excluded] = None) -> list[dict[str, Any]]:
+                    excluded: Optional[Excluded] = None,
+                    slot: Optional[Callable[[dict[str, Any]], str]] = None) -> list[dict[str, Any]]:
     """The messages a capture counts: received inside one of its ``[start, stop)`` windows, not the
-    facilitator's own (unless ``count_own``), only a phone's newest room answer, not hidden and not
+    facilitator's own (unless ``count_own``), only a phone's newest room answer (per ``slot``, when the
+    activity type has one), not hidden and not
     from an excluded sender (unless ``include_hidden``, which a freeze uses to keep both for the
     report), with any place fixed by hand. Pure, so the offline replay (``src.activities.replay``)
     selects exactly as live did."""
@@ -416,11 +421,12 @@ def select_messages(messages: list[dict[str, Any]], windows: list[list[Optional[
         t = m["received_at"]
         if any(s is not None and t >= s and (e is None or t < e) for s, e in windows):
             inside.append(m)
-    # One answer per phone: a room answer replaces that phone's earlier ones (chat lines carry no player_id).
-    latest = {m["player_id"]: m["id"] for m in inside if m.get("player_id")}
+    # One answer per phone and slot: a room answer replaces that phone's earlier ones (chat lines carry no player_id).
+    keys = {m["id"]: (m["player_id"], slot(m) if slot else "") for m in inside if m.get("player_id")}
+    latest = {key: mid for mid, key in keys.items()}
     out = []
     for m in inside:
-        if m.get("player_id") and latest[m["player_id"]] != m["id"]:
+        if m.get("player_id") and latest[keys[m["id"]]] != m["id"]:
             continue
         if include_hidden or (m["id"] not in hidden and not (excluded and m["sender"] in excluded)):
             out.append(dict(m, place_id=places[m["id"]]) if m["id"] in places else m)

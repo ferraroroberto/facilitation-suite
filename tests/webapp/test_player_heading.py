@@ -1,6 +1,6 @@
 """The phone's header (``player/static/heading.js``): it names the activity on stage, not always "Quiz".
 
-The module has no imports, so Node runs it as it is. The words themselves are in ``play.js``'s TEXT
+The module has no imports, so Node runs it as it is. The words themselves are in ``play-words.js``'s TEXT
 table; ``tests/quiz/test_quiz_language.py`` checks both languages carry every key."""
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def test_the_header_names_the_activity_on_stage(probed: dict) -> None:
 
 
 def test_every_heading_has_its_words_in_both_languages(probed: dict) -> None:
-    text = (STATIC / "play.js").read_text(encoding="utf-8")
+    text = (STATIC / "play-words.js").read_text(encoding="utf-8")
     for lang in ("en", "es"):
         table = re.search(rf"\n  {lang}: \{{\n(.*?)\n  \}},?\n", text, re.S).group(1)
         for kind in probed["kinds"]:

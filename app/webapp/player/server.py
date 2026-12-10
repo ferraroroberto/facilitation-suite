@@ -145,7 +145,7 @@ class PlayerBody(BaseModel):
 
 class PollBody(PlayerBody):
     item_id: str = Field(min_length=1, max_length=80)
-    value: str = Field(max_length=200)
+    value: str = Field(max_length=600)  # the longest control's text, with room to be refused by name
     key: Optional[str] = Field(default=None, max_length=64)  # the phone's retry key
 
 

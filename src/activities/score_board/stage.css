@@ -1,0 +1,36 @@
+/* Score board: grouped bars per step (lane A, lane B) beside the current step's
+   counts and medians. Large type: it is read from the back of a room. */
+.stage-canvas .sb { position: absolute; inset: 0; display: flex; gap: 56px; --sb-a: var(--st-c4); --sb-b: var(--st-c3); }
+.stage-canvas .sb-key { display: inline-block; width: 28px; height: 28px; border-radius: 6px; margin-right: 12px; vertical-align: -3px; }
+.stage-canvas .sb-key[data-lane="a"] { background: var(--sb-a); }
+.stage-canvas .sb-key[data-lane="b"] { background: var(--sb-b); }
+
+.stage-canvas .sb-chart { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.stage-canvas .sb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 44px; font-size: 32px; color: var(--st-muted); }
+.stage-canvas .sb-name { color: var(--st-ink); font-weight: 700; }
+.stage-canvas .sb-plot { flex: 1; min-height: 0; display: flex; gap: 18px; }
+.stage-canvas .sb-step { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.stage-canvas .sb-bars { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 6px; padding-top: 44px; border-bottom: 3px solid var(--st-chip-line); }
+.stage-canvas .sb-col { --share: 0; position: relative; flex: 1; max-width: 76px; }
+.stage-canvas .sb-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--share) * 100%); min-height: 5px;
+  border-radius: 8px 8px 0 0; transition: height 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stage-canvas .sb-col[data-lane="a"] .sb-fill { background: var(--sb-a); }
+.stage-canvas .sb-col[data-lane="b"] .sb-fill { background: var(--sb-b); }
+.stage-canvas .sb-col[data-empty] .sb-fill { display: none; }
+.stage-canvas .sb-value {
+  position: absolute; left: -12px; right: -12px; bottom: calc(var(--share) * 100% + 8px);
+  text-align: center; font-size: 27px; font-weight: 700; transition: bottom 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stage-canvas .sb-label { text-align: center; font-size: 32px; color: var(--st-muted); white-space: nowrap; }
+.stage-canvas .sb-step[data-current] .sb-label { color: var(--st-ink); font-weight: 700; text-decoration: underline 5px; text-underline-offset: 8px; }
+
+.stage-canvas .sb-side { flex: 0 0 460px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.stage-canvas .sb-now { margin: 0; font-size: 40px; font-weight: 700; }
+.stage-canvas .sb-count { margin: 0; font-size: 36px; color: var(--st-muted); }
+.stage-canvas .sb-count b { font-size: 110px; line-height: 1; color: var(--st-ink); }
+.stage-canvas .sb-medians { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 32px; font-variant-numeric: tabular-nums; }
+.stage-canvas .sb-medians th, .stage-canvas .sb-medians td { padding: 14px 0; border-bottom: 2px solid var(--st-chip-line); text-align: right; }
+.stage-canvas .sb-medians th:first-child { text-align: left; font-weight: 400; color: var(--st-muted); }
+.stage-canvas .sb-medians td { font-size: 44px; font-weight: 700; padding-left: 36px; }

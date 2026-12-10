@@ -40,14 +40,14 @@ The shape is `webapp-tray` (`.fleet.toml`): a FastAPI web app with a pystray tra
 | `chat/` | the chat reader (Zoom through MSAA, Teams and Meet through UI Automation) and answer parsing |
 | `copilot/` | the live copilot: audio capture, chunking, the hub client, the hint and drift pipeline, the rolling summary pipeline and call caps, and the service that composes them |
 | `activities/` | the activity registry and the answer handling the plug-ins share |
-| `activities/<type>/` | one folder per activity plug-in (word cloud, scale, map, cards, feed, choice, stars, NPS, number, the Join slide, quiz screens): editor definition, parser, stage renderer, served to the stage at `/activities/<type>/` |
+| `activities/<type>/` | one folder per activity plug-in (word cloud, scale, map, cards, feed, choice, stars, NPS, number, the score board, the Join slide, quiz screens): editor definition, parser, stage renderer, served to the stage at `/activities/<type>/` |
 | `groups/` | roster and shuffle |
 | `obs/` | obs-websocket scene switching |
 | `music/` | files and Spotify per item |
 | `forms/` | private feedback forms: the questions, the answer checks, the aggregates and the CSV (`model.py`), the live open/close and submissions in `live/forms.jsonl` (`service.py`) |
 | `room/` | the session room: one PIN per live session and the phones that joined it, which the quiz and the room polls share; `controls.py` holds each poll type's phone control |
 | `quiz/` | the quiz engine, importer, scoring, cues, reachability |
-| `results/` | collection, reconciliation, PDF and Excel exports, the copilot's conversation read back |
+| `results/` | collection, reconciliation, PDF and Excel exports, the score CSV, the copilot's conversation read back |
 | `geo/` | the offline gazetteer behind the map |
 | `no_window.py`, `build_info.py`, `usage_log.py`, `schema_routes.py`, `installer.py`, `installer_migrate.py`, `installer_declaration.py`, `installer_inplace.py`, `ports_scan.py` | vendored from project-scaffolding, never edited here; the `installer*.py` modules are what `setup.bat` runs for an install, `-MigrateFrom`, `-Replace` and `-InPlace` ([install.md](install.md)); `ports_scan.py` says which TCP ports have a listener, with a refused, timed-out or partial scan reported as unknown rather than free (the `-MigrateFrom` and `-Replace` paths read it through `installer_migrate.py`) |
 | the other top-level modules | small shared helpers: errors, atomic writes (`atomic_write.py`, the one `os.replace`), stopping a child process (`process_stop.py`), the write guard (`write_target.py`), files, JSONL, text folding, logging, env file, certificates, the tunnel, starting a PowerShell script under any execution policy (`ps_script.py`) |

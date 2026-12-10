@@ -11,6 +11,7 @@
 import { ConnState, connState } from '/play/static/conn-state.js';
 import { headingKind } from '/play/static/heading.js';
 import { startPoll, singleFlight } from '/play/static/fleet/poll.js';
+import { TEXT } from '/play/static/play-words.js';
 import { esc, sleep } from '/play/static/shared.js';
 
 const STORE = 'facilitation-suite.play';
@@ -29,162 +30,6 @@ const ANSWER_MAX_MS = 3000; // short, so a retry after a long outage can still l
 const WS_RETRY_BASE_MS = 1000; // polling covers the gap, so the socket need not hurry
 const WS_RETRY_MAX_MS = 15000; // many phones reconnect after a server restart: spread them out
 const WS_OPEN_TIMEOUT_MS = 5000; // a socket not open by now is stuck behind a proxy or a dead link
-// Every word the phone says, in the game's language: the view's `lang` once joined, the
-// live session's (/play/api/ping) before. play.html's own words carry data-t="<key>" (and
-// data-t-placeholder / data-t-label). tests/quiz/test_quiz_language.py checks both languages have
-// every key used here and there. The texts the facilitator wrote (questions, answers) are as typed.
-const TEXT = {
-  en: {
-    head_quiz: 'Quiz',
-    head_poll: 'Poll',
-    head_form: 'Feedback',
-    head_room: 'Room',
-    head_idle: 'Join',
-    loading: 'Loading…',
-    theme: 'Switch light or dark',
-    conn_offline: 'Offline',
-    conn_reconnecting: 'Reconnecting…',
-    conn_connected: 'Connected',
-    conn_live: 'Live',
-    conn_online: 'Online',
-    conn_checking: 'Connecting…',
-    pin_label: 'Game PIN',
-    nickname_label: 'Nickname',
-    nickname_placeholder: 'Your name',
-    join: 'Join',
-    joining: 'Joining…',
-    pin_digits: 'The game PIN has 6 digits.',
-    pick_nickname: 'Pick a nickname.',
-    wrong_pin: 'No game has that PIN — check the number on the screen.',
-    no_game: "That game isn't open right now — wait for the host.",
-    closed: 'That game has ended.',
-    unreachable: "Can't reach the quiz — check your connection and try again.",
-    too_many: 'Too many tries — wait a moment and try again.',
-    failed: 'That did not work — try again.',
-    no_quiz: 'No quiz is running right now — keep this page open.',
-    gone: 'You are no longer in this game — join again.',
-    in_lobby: "You're in! Watch the screen — the quiz starts soon.",
-    watch: 'Watch the screen.',
-    question: (i, n) => `Question ${i} of ${n}`,
-    question_plain: 'Question',
-    shape: { 1: 'triangle', 2: 'diamond', 3: 'circle', 4: 'square' },
-    tile: (n, shapeName, text) => `Answer ${n} (${shapeName})${text ? `: ${text}` : ''}`,
-    seconds: (s) => `${s} s`,
-    times_up: "Time's up",
-    locked: 'Locked in',
-    watch_answer: 'Watch the screen for the answer.',
-    too_late: 'Too late',
-    too_late_detail: 'Time was up before your answer arrived.',
-    not_sent: 'Not sent',
-    refused: 'That answer was refused.',
-    sending: 'Sending…',
-    retrying: 'Sending… (retrying)',
-    keep_open: 'Keep this page open.',
-    correct: 'Correct',
-    not_this_time: 'Not this time',
-    no_answer: 'No answer',
-    right_one: 'The answer',
-    right_many: 'The answers',
-    gained: (n) => `+${n} points`,
-    points: (n) => `${n} points`,
-    streak: (n) => `streak ${n}`,
-    score: 'Score',
-    final_score: 'Final score',
-    leaderboard: 'Leaderboard',
-    game_over: 'Game over',
-    wait_podium: 'Wait for the podium…',
-    removed: 'Removed',
-    removed_detail: 'The host removed you from this game.',
-    name_optional: 'Your name (optional)',
-    room_wait: "You're in! Watch the screen.",
-    form_ready: 'A feedback form is open. Your answers go only to the host.',
-    open_form: 'Open the form',
-    your_answer: 'Your answer',
-    send: 'Send',
-    sent: 'Sent',
-    answer_is: (a) => `Your answer: ${a}`,
-    can_change: 'You can change it until the poll closes.',
-    poll_closed: 'The poll is closed.',
-    poll_not_open: 'This poll is not open — watch the screen.',
-    your_number: 'Your number',
-    stars: (n) => `${n} star${n === 1 ? '' : 's'}`,
-  },
-  es: {
-    head_quiz: 'Quiz',
-    head_poll: 'Encuesta',
-    head_form: 'Opinión',
-    head_room: 'Sala',
-    head_idle: 'Entrar',
-    loading: 'Cargando…',
-    theme: 'Cambiar a modo claro u oscuro',
-    conn_offline: 'Sin conexión',
-    conn_reconnecting: 'Reconectando…',
-    conn_connected: 'Conectado',
-    conn_live: 'En directo',
-    conn_online: 'En línea',
-    conn_checking: 'Conectando…',
-    pin_label: 'PIN del juego',
-    nickname_label: 'Apodo',
-    nickname_placeholder: 'Tu nombre',
-    join: 'Entrar',
-    joining: 'Entrando…',
-    pin_digits: 'El PIN del juego tiene 6 cifras.',
-    pick_nickname: 'Elige un apodo.',
-    wrong_pin: 'Ningún juego tiene ese PIN: revisa el número de la pantalla.',
-    no_game: 'Ese juego aún no está abierto: espera a que empiece.',
-    closed: 'Ese juego ya ha terminado.',
-    unreachable: 'No hay conexión con el quiz: revisa tu conexión y vuelve a intentarlo.',
-    too_many: 'Demasiados intentos: espera un momento y vuelve a intentarlo.',
-    failed: 'No ha funcionado: vuelve a intentarlo.',
-    no_quiz: 'Ahora mismo no hay ningún quiz en marcha: deja esta página abierta.',
-    gone: 'Ya no estás en este juego: vuelve a entrar.',
-    in_lobby: '¡Ya estás dentro! Mira la pantalla: el quiz empieza enseguida.',
-    watch: 'Mira la pantalla.',
-    question: (i, n) => `Pregunta ${i} de ${n}`,
-    question_plain: 'Pregunta',
-    shape: { 1: 'triángulo', 2: 'rombo', 3: 'círculo', 4: 'cuadrado' },
-    tile: (n, shapeName, text) => `Respuesta ${n} (${shapeName})${text ? `: ${text}` : ''}`,
-    seconds: (s) => `${s} s`,
-    times_up: '¡Se acabó el tiempo!',
-    locked: '¡Respuesta registrada!',
-    watch_answer: 'Mira la pantalla para ver la respuesta.',
-    too_late: 'Demasiado tarde',
-    too_late_detail: 'Se acabó el tiempo antes de que llegara tu respuesta.',
-    not_sent: 'No enviada',
-    refused: 'No se ha aceptado esa respuesta.',
-    sending: 'Enviando…',
-    retrying: 'Enviando… (reintentando)',
-    keep_open: 'Deja esta página abierta.',
-    correct: '¡Correcto!',
-    not_this_time: 'Esta vez no',
-    no_answer: 'Sin respuesta',
-    right_one: 'La respuesta correcta',
-    right_many: 'Las respuestas correctas',
-    gained: (n) => `+${n} puntos`,
-    points: (n) => `${n} puntos`,
-    streak: (n) => `racha de ${n}`,
-    score: 'Puntuación',
-    final_score: 'Puntuación final',
-    leaderboard: 'Clasificación',
-    game_over: 'Fin del juego',
-    wait_podium: 'Espera al podio…',
-    removed: 'Fuera del juego',
-    removed_detail: 'Te han sacado de este juego.',
-    name_optional: 'Tu nombre (opcional)',
-    room_wait: '¡Ya estás dentro! Mira la pantalla.',
-    form_ready: 'Hay un formulario de opinión abierto. Tus respuestas solo las ve quien presenta.',
-    open_form: 'Abrir el formulario',
-    your_answer: 'Tu respuesta',
-    send: 'Enviar',
-    sent: 'Enviada',
-    answer_is: (a) => `Tu respuesta: ${a}`,
-    can_change: 'Puedes cambiarla hasta que se cierre la votación.',
-    poll_closed: 'La votación está cerrada.',
-    poll_not_open: 'Esta votación no está abierta: mira la pantalla.',
-    your_number: 'Tu número',
-    stars: (n) => `${n} estrella${n === 1 ? '' : 's'}`,
-  },
-};
 let lang = 'en';
 let T = TEXT.en;
 // Kahoot allows 120-character questions and 75-character answers: the longer the text, the
@@ -666,7 +511,8 @@ function drawPoll(v) {
   const q = $('[data-poll-question]');
   q.textContent = v.question || '';
   q.hidden = !v.question;
-  drawTyped($('[data-poll-text]'), $('#pollText'), v.control === 'text', v, busy);
+  drawTyped($('[data-poll-text]'), $('#pollText'), v.control === 'text' && !v.multiline, v, busy);
+  drawLines($('[data-poll-lines]'), $('#pollLines'), v, busy);
   $('#pollText').maxLength = v.max_length || 80;
   drawTyped($('[data-poll-number]'), $('#pollNumber'), v.control === 'number', v, busy);
   $('[data-poll-unit]').textContent = v.unit || '';
@@ -688,11 +534,13 @@ function drawPoll(v) {
   } else if (p && p.state === 'error') {
     st.dataset.kind = 'bad';
     st.textContent = T.not_sent;
-    note.textContent = T.refused;
+    note.textContent = (p.reason && T.score_error(p.reason.reason, p.reason.lane)) || T.refused;
   } else if (v.answer) {
     st.dataset.kind = 'ok';
     st.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> ${esc(T.sent)}`;
-    note.textContent = `${T.answer_is(answerShown(v))} · ${v.open ? T.can_change : T.poll_closed}`;
+    const step = v.multiline && /^STEP\s*(\d+)/i.exec(v.answer);
+    note.textContent = step ? `${T.score_sent(step[1])}${v.open ? '' : ` ${T.poll_closed}`}`
+      : `${T.answer_is(answerShown(v))} · ${v.open ? T.can_change : T.poll_closed}`;
   } else {
     st.dataset.kind = '';
     st.textContent = '';
@@ -709,6 +557,20 @@ function drawTyped(form, input, shown, v, busy) {
     input.dataset.item = v.item_id;
     input.value = v.answer || '';
   }
+  input.disabled = busy;
+  form.querySelector('button').disabled = busy;
+}
+
+// The multi-line box of a score line: it keeps what was typed (a refused line is fixed in place) and
+// starts empty for the next one, so a later step is pasted over nothing.
+function drawLines(form, input, v, busy) {
+  form.hidden = !v.multiline || !v.open;
+  if (!v.multiline) return;
+  if (input.dataset.item !== v.item_id) {
+    input.dataset.item = v.item_id;
+    input.value = '';
+  }
+  input.maxLength = v.max_length;
   input.disabled = busy;
   form.querySelector('button').disabled = busy;
 }
@@ -777,9 +639,11 @@ async function sendPoll(itemId, value) {
   const r = await postUntilAcked('/play/api/poll', body, () => { mine.retrying = true; draw(); });
   if (r.status === 422) {
     mine.state = 'error';
+    mine.reason = r.data?.error?.detail; // a score line's reason: the phone says it in its own language
     return draw();
   }
   if (pollPending === mine) pollPending = null;
+  if (r.data.state === 'accepted') $('#pollLines').value = '';
   const st = r.data.state;
   if (st === 'unknown_player' || st === 'closed') { save(null); return showJoin(T.gone); }
   const v = msg && msg.view;
@@ -790,10 +654,10 @@ async function sendPoll(itemId, value) {
   return draw();
 }
 
-['[data-poll-text]', '[data-poll-number]'].forEach((sel) => $(sel).addEventListener('submit', (ev) => {
+['[data-poll-text]', '[data-poll-number]', '[data-poll-lines]'].forEach((sel) => $(sel).addEventListener('submit', (ev) => {
   ev.preventDefault();
   const v = msg && msg.view;
-  const text = ev.target.querySelector('input').value.trim();
+  const text = ev.target.querySelector('input, textarea').value.trim();
   if (v && v.kind === 'poll' && text) sendPoll(v.item_id, text);
 }));
 $('[data-poll-choice-send]').addEventListener('click', () => {
