@@ -17,24 +17,24 @@ One local app for running a live online workshop: a **stage** (full-screen on th
 - **UX surface map:** `docs/ux-surfaces.yaml` lists every surface; a change to one updates its entry in the same change. The generic builders in `static/js/dialogs.js` stamp one id per kind (`dialog.form`, `dialog.confirm`, `dialog.row-menu`), a caller's own dialog is an entry with `root: none`, and a sheet is stamped by its caller.
 - **Visual identity:** the app and the presenter follow the fleet design (`~/.claude/design.md` + `design.dark.md`): tokens in `app/webapp/static/css/tokens.css`, components vendored byte-for-byte from `project-scaffolding` into `app/webapp/static/_vendored/` and recorded in `.fleet.toml [vendored]` — never edit a vendored file. The Lucide sprite is `static/sprite.html`, built by `scripts/build_sprite.py` and inlined into every page at `<!--SPRITE-->`. **The stage does not** follow the fleet design: it follows the session theme (`assets/themes/*.css`), background `#F2F2F2` to match the slides.
 - **Env overrides** (tests and the e2e instance use them): `FS_CONFIG_PATH`, `FS_LEDGER_PATH`, `FS_DATA_DIR`, `FS_ENV_PATH` (the `.env` holding the Spotify login).
-- **Verification — the pre-ship gate is `& .\scripts\verify-before-ship.ps1`** (the stages in order: [`docs/verification.md`](docs/verification.md)). Each ratchet is a vendored script with a `.fleet.toml [<name>_ratchet]` table and a `.ratchets/<name>.json`; the docs, static and comment gates are called through `python -m scripts.<name>_ratchet_gate`, the others directly. The rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
-  - `[static_ratchet]`: `docs/static-ratchet.md`. Node is a prerequisite.
-  - `[comment_ratchet]`: `docs/comment-ratchet.md`.
-  - `[docs_ratchet]`: `docs/docs-ratchet.md`.
-  - `[structure_ratchet]`: `docs/structure-ratchet.md`. Where new code goes: `docs/layout.md`.
-  - `[instruction_ratchet]`: `docs/instruction-ratchet.md`.
-  - `[doc_refs_ratchet]`: `docs/doc-refs-ratchet.md`. Ports of other services are listed in `allow_refs`.
-  - `[dead_code_ratchet]`: `docs/dead-code-ratchet.md`. Declare a new vendored Python file in `[vendored]` first.
-  - `[conventions_ratchet]`: `docs/conventions-ratchet.md`. Local: `secret-compare` and `git-wrapper` stay off because the repo has no helper for either.
-  - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`. An unresolvable target goes through `outside_code`, else the exempt comment names the reason.
-  - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
-  - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`. It scans the app, presenter, remote, stage and quiz player HTML and JS.
-  - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. The baseline is debt recorded at adoption and only shrinks.
-  - `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`.
-  - `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`.
-  - `[install_standard_ratchet]`: `docs/install-standard-ratchet.md`.
-  - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`. The baseline holds today's findings; see `docs/verification.md`.
-  - `[glossary_ratchet]`: `docs/glossary-ratchet.md`. The baseline holds today's uses; naming rules are under Naming below.
+- **Verification — the pre-ship gate is `& .\scripts\verify-before-ship.ps1`** (the stages in order: [`docs/verification.md`](docs/verification.md)). Each ratchet is a vendored script with a `.fleet.toml [<name>_ratchet]` table and a `.ratchets/<name>.json`; the docs, static and comment gates are called through `python -m scripts.<name>_ratchet_gate`, the others directly. Shrink any of the seventeen baselines in the PR that removes debt (`--update-baseline`). The rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
+  - **static** `[static_ratchet]`: `docs/static-ratchet.md`. Node is a prerequisite.
+  - **comment** `[comment_ratchet]`: `docs/comment-ratchet.md`.
+  - **docs** `[docs_ratchet]`: `docs/docs-ratchet.md`.
+  - **structure** `[structure_ratchet]`: `docs/structure-ratchet.md`. Where new code goes: `docs/layout.md`.
+  - **instruction** `[instruction_ratchet]`: `docs/instruction-ratchet.md`.
+  - **doc-refs** `[doc_refs_ratchet]`: `docs/doc-refs-ratchet.md`. Ports of other services are listed in `allow_refs`.
+  - **dead-code** `[dead_code_ratchet]`: `docs/dead-code-ratchet.md`. Declare a new vendored Python file in `[vendored]` first.
+  - **conventions** `[conventions_ratchet]`: `docs/conventions-ratchet.md`. Local: `secret-compare` and `git-wrapper` stay off because the repo has no helper for either.
+  - **runtime-write** `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`. An unresolvable target goes through `outside_code`, else the exempt comment names the reason.
+  - **usage-track** `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
+  - **ux-surface** `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`. It scans the app, presenter, remote, stage and quiz player HTML and JS.
+  - **request-budget** `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. The baseline is debt recorded at adoption and only shrinks.
+  - **windows-only** `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`.
+  - **probe-fake** `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`.
+  - **install-standard** `[install_standard_ratchet]`: `docs/install-standard-ratchet.md`.
+  - **personal-data** `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`. The baseline holds today's findings; see `docs/verification.md`.
+  - **glossary** `[glossary_ratchet]`: `docs/glossary-ratchet.md`. The baseline holds today's uses; naming rules are under Naming below.
   The e2e phase boots its own disposable webapp on a free port with temp config/ledger/data; it never touches the live `:8449`. The e2e stories write (Settings, sessions, simulated chat), so there is no live mode: setting `FS_E2E_LIVE` makes the suite exit instead of running. Keep the e2e suite under 15 collected tests. **Runtime contract (measured 2026-10-03, #165):** 14 nodes, one chromium projection; the e2e phase takes about 47–50 s (the first node boots the disposable app in about 3 s; a cold first run after a reboot has cost 15 s more), unit pytest about 2 m 20 s, the whole gate about 3½ min on a `full` tier and about 2½ min when e2e is routed `skip`. **Routing:** `.fleet.toml [e2e]` sends any `src/` change to `full` (the app imports `src/`, #171), so only `tests/` unit files, `scripts/`, `docs/` and other prose skip the browser leg. The e2e phase writes `data/e2e-junit.xml` (`[e2e] junit_xml`), the record `/e2e-audit` reads its timing from; a number here that is more than 25 % off a quiet run is stale.
 - **Restart recipe (long-lived process, no hot-reload):** after the gate passes, run the one command `.\.venv\Scripts\python.exe -m src.restart_check restart --port 8449` (`./.venv/Scripts/python.exe` in Git Bash; same in every shell). It runs this checkout's `tray.bat --restart` by absolute path and exits non-zero unless a different process serves `HEAD`. Never type the bare `tray.bat --restart`: it is not found from any shell here (by hand only `.\tray.bat` in PowerShell, `./tray.bat` in Git Bash), and Git Bash `cmd.exe /c "tray.bat --restart"` exits 0 having restarted nothing. The bat runs the shared `%USERPROFILE%\.claude\tray\tray_lifecycle.ps1` (kills the tray subtree, reclaims `:8449` by PID scoped to this repo's `.venv`, starts fresh; without that helper `tray.bat --restart` takes its standalone path, `scripts/standalone_restart.py`, which ends only the processes whose command line is under this repo's `.venv` and that are the tray or own a configured port, never a name match, then starts and verifies `/api/version` the same way, so `--restart` works with or without the helper). Backgrounded, `Start-Process`, or `cmd /c` launches have silently done nothing several times — always run it foreground and read its own result. **Build-identity check: `GET https://127.0.0.1:8449/api/version` → `git_sha == git rev-parse --short HEAD`** (`:8449` serves HTTPS via a tailnet cert; use `-k`/no-verify), polled bounded (≤30 s). The chat reader runs as its own process under the tray (step 6) and restarts with it.
 
