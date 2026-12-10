@@ -660,6 +660,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .pdf-note { margin: 0; }
 .export-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .export-actions .button-tint, .export-actions .button-surface { gap: 8px; min-height: 52px; padding: 0 20px; }
+.export-actions [data-scores] { grid-column: 1 / -1; }
 .export-open .button-tint { gap: 8px; text-decoration: none; padding: 0 16px; }
 
 /* The Analyze session card: the inputs the analysis will find, the command in a field the browser can always select. */

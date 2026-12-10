@@ -197,7 +197,7 @@ def report(result: dict[str, Any]) -> dict[str, Any]:
         "top_label": "Score lines per step",
         "top": [{"label": f"Step {s['step']}: A {_percent(s['a'])} · B {_percent(s['b'])}", "count": s["submissions"]}
                 for s in done],
-        "tile": f"{_percent(last['a'])} / {_percent(last['b'])}" if last else "–",
+        "tile": str(result.get("answers", 0)),  # the PDF strip's tile is narrow: a count, as the text types show
     }
 
 
