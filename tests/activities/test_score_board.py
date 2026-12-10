@@ -10,7 +10,7 @@ import pytest
 from src.activities.registry import parser, preview, slot_for
 from src.live.capture import select_messages
 from src.results.scores import _text
-from tests.quiz.test_quiz_language import PHONE
+from tests.quiz.test_quiz_language import PHONE_WORDS
 
 board = parser("score_board")
 
@@ -67,7 +67,7 @@ def test_a_refused_line_says_which_part(text: str, code: str) -> None:
 
 
 def test_the_phone_has_words_for_every_reason_in_both_languages() -> None:
-    code = PHONE.read_text(encoding="utf-8")
+    code = PHONE_WORDS.read_text(encoding="utf-8")
     for key in board.REASONS:
         assert code.count(f"      {key}: ") == 2, key
     assert len(set(board.REASONS.values())) == len(board.REASONS)  # no two reasons read alike

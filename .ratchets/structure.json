@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "band": {"files": 1, "functions": 6},
+  "band": {"files": 1, "functions": 6, "dirs": 1},
   "root_extras": [],
   "shape_contract": {
     "root_files": [],
@@ -19,6 +19,7 @@
       "src/activities/quiz_podium": 2,
       "src/activities/room_join": 2,
       "src/activities/scale": 2,
+      "src/activities/score_board": 2,
       "src/activities/stars": 2,
       "src/activities/word_cloud": 4
     }

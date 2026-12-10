@@ -1,5 +1,6 @@
 """The quiz's audience-facing words (#91): the stage (``src/activities/quiz/stage.js`` →
-``WORDS``) and the phone (``app/webapp/player/static/play.js`` → ``TEXT``, plus the ``data-t*``
+``WORDS``) and the phone (``app/webapp/player/static/play-words.js`` → ``TEXT``, read by
+``play.js``, plus the ``data-t*``
 keys of ``app/webapp/player/play.html``) each keep one table per session language. Both languages
 must have the same keys (a function the same parameters), and every key the code or the page
 asks for must be in the table — a missing one would show ``undefined`` to the audience."""
@@ -15,6 +16,7 @@ from tests.conftest import REPO_ROOT
 
 STAGE = REPO_ROOT / "src" / "activities" / "quiz" / "stage.js"
 PHONE = REPO_ROOT / "app" / "webapp" / "player" / "static" / "play.js"
+PHONE_WORDS = PHONE.with_name("play-words.js")
 PAGE = REPO_ROOT / "app" / "webapp" / "player" / "play.html"
 FORM_PHONE = REPO_ROOT / "app" / "webapp" / "player" / "static" / "form.js"
 FORM_PAGE = REPO_ROOT / "app" / "webapp" / "player" / "form.html"
@@ -38,9 +40,10 @@ def table(path: Path, name: str) -> dict[str, dict[str, tuple[str, ...] | None]]
     return out
 
 
-@pytest.mark.parametrize(("path", "name", "prefix"), [(STAGE, "WORDS", "w"), (PHONE, "TEXT", "T"), (FORM_PHONE, "TEXT", "T")])
-def test_both_languages_have_every_key_the_code_uses(path: Path, name: str, prefix: str) -> None:
-    words = table(path, name)
+@pytest.mark.parametrize(("path", "source", "name", "prefix"), [
+    (STAGE, STAGE, "WORDS", "w"), (PHONE, PHONE_WORDS, "TEXT", "T"), (FORM_PHONE, FORM_PHONE, "TEXT", "T")])
+def test_both_languages_have_every_key_the_code_uses(path: Path, source: Path, name: str, prefix: str) -> None:
+    words = table(source, name)
     assert words["en"], f"no English {name} in {path.name}"
     assert set(words["en"]) == set(words["es"]), (
         f"{path.name}: only in en {sorted(set(words['en']) - set(words['es']))}, "
@@ -53,7 +56,7 @@ def test_both_languages_have_every_key_the_code_uses(path: Path, name: str, pref
 
 
 @pytest.mark.parametrize(("page", "code", "expected"), [
-    (PAGE, PHONE, {"join", "nickname_placeholder", "theme", "removed"}),
+    (PAGE, PHONE_WORDS, {"join", "nickname_placeholder", "theme", "removed"}),
     (FORM_PAGE, FORM_PHONE, {"title", "send", "name_placeholder", "theme", "closed", "again"}),
 ])
 def test_the_player_page_words_are_in_the_phone_table(page: Path, code: Path, expected: set[str]) -> None:
