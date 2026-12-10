@@ -1,0 +1,32 @@
+{
+  "type": "score_board",
+  "label": "Score board",
+  "icon": "chart-column",
+  "order": 16,
+  "description": "Each person pastes a score line per step; lane A against lane B, step by step, with counts and medians.",
+  "chat_prompt_hint": "Your score line",
+  "options": [],
+  "samples": [
+    "STEP 1  A 8/8 · page ✓ · 240 loc · 1 status  B 8/8 · page ✓ · 220 loc · 1 status",
+    "STEP 1  A 7/8 · page ✓ · 270 loc · 1 status  B 8/8 · page ✓ · 230 loc · 1 status",
+    "STEP 1  A 6/8 · page ✓ · 300 loc · 1 status  B 7/8 · page ✓ · 240 loc · 1 status",
+    "STEP 2  A 11/14 · page ✓ · 430 loc · 2 statuses  B 14/14 · page ✓ · 275 loc · 1 status",
+    "STEP 2  A 10/14 · page ✓ · 460 loc · 2 statuses  B 14/14 · page ✓ · 285 loc · 1 status",
+    "STEP 2  A 9/14 · page ✓ · 490 loc · 2 statuses  B 13/14 · page ✓ · 295 loc · 1 status",
+    "STEP 3  A 14/22 · page 1✗ · 620 loc · 3 statuses  B 21/22 · page ✓ · 330 loc · 1 status",
+    "STEP 3  A 13/22 · page 2✗ · 650 loc · 3 statuses  B 21/22 · page ✓ · 340 loc · 1 status",
+    "STEP 3  A 12/22 · page 3✗ · 680 loc · 3 statuses  B 20/22 · page ✓ · 350 loc · 1 status",
+    "STEP 4  A 14/28 · page 2✗ · 810 loc · 4 statuses  B 28/28 · page ✓ · 385 loc · 1 status",
+    "STEP 4  A 13/28 · page 3✗ · 840 loc · 4 statuses  B 28/28 · page ✓ · 395 loc · 1 status",
+    "STEP 4  A 12/28 · page 4✗ · 870 loc · 4 statuses  B 27/28 · page ✓ · 405 loc · 1 status",
+    "STEP 5  A 14/32 · page 3✗ · 1,000 loc · 5 statuses  B 30/32 · page ✓ · 440 loc · 1 status",
+    "STEP 5  A 13/32 · page 4✗ · 1,030 loc · 5 statuses  B 30/32 · page ✓ · 450 loc · 1 status",
+    "STEP 5  A 12/32 · page 5✗ · 1,060 loc · 5 statuses  B 29/32 · page ✓ · 460 loc · 1 status",
+    "STEP 6  A 13/38 · page 4✗ · 1,190 loc · 6 statuses  B 36/38 · page ✓ · 495 loc · 1 status",
+    "STEP 6  A 12/38 · page 5✗ · 1,220 loc · 6 statuses  B 36/38 · page ✓ · 505 loc · 1 status",
+    "STEP 6  A 11/38 · page 6✗ · 1,250 loc · 6 statuses  B 35/38 · page ✓ · 515 loc · 1 status",
+    "STEP 7  A 13/42 · page 5✗ · 1,380 loc · 7 statuses  B 39/42 · page ✓ · 550 loc · 1 status",
+    "STEP 7  A 12/42 · page 6✗ · 1,410 loc · 7 statuses  B 39/42 · page ✓ · 560 loc · 1 status",
+    "STEP 7  A 11/42 · page 7✗ · 1,440 loc · 7 statuses  B 38/42 · page ✓ · 570 loc · 1 status"
+  ]
+}

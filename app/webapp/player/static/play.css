@@ -199,6 +199,7 @@ body {
 .play-choice-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .play-choice-btn[aria-pressed="true"] b { background: var(--card); }
 .play-choice-btn:disabled { cursor: default; opacity: 0.6; }
+.play-lines { height: auto; padding-block: var(--space-sm); resize: vertical; line-height: 1.4; }
 .play-number { display: flex; align-items: center; gap: var(--space-sm); }
 .play-number .play-input { flex: 1; min-width: 0; }
 .play-unit { color: var(--muted); font-weight: 600; }

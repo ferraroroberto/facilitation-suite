@@ -108,6 +108,23 @@ const TEXT = {
     poll_not_open: 'This poll is not open — watch the screen.',
     your_number: 'Your number',
     stars: (n) => `${n} star${n === 1 ? '' : 's'}`,
+    score_label: 'Your score line',
+    score_sent: (step) => `Step ${step} is on the board. Send that step again to correct it.`,
+    score_error: (reason, lane) => ({
+      empty: 'Paste your score line.',
+      too_long: 'That is more than the score line: paste only the two lines that start with STEP.',
+      no_step: 'The line must start with STEP and its number, as the judge prints it.',
+      bad_step: 'The step must be a number from 1 to 7.',
+      no_lane_a: 'Lane A is missing after the step.',
+      no_lane_b: 'Lane B is missing: paste both lines.',
+      bad_tests: `Lane ${lane}: the tests must read passed/total, like 9/22.`,
+      passed_over_total: `Lane ${lane}: more tests passed than there are.`,
+      bad_page: `Lane ${lane}: the page part must read page ✓, page 3✗ or page unknown.`,
+      bad_loc: `Lane ${lane}: the lines part must read like 540 loc.`,
+      bad_statuses: `Lane ${lane}: the statuses part must read like 1 status or 6 statuses.`,
+      missing_part: `Lane ${lane}: a part is missing (tests · page · loc · statuses).`,
+      extra_text: `Lane ${lane}: there is text after the statuses: paste only the score line.`,
+    })[reason],
   },
   es: {
     head_quiz: 'Quiz',
@@ -183,6 +200,23 @@ const TEXT = {
     poll_not_open: 'Esta votación no está abierta: mira la pantalla.',
     your_number: 'Tu número',
     stars: (n) => `${n} estrella${n === 1 ? '' : 's'}`,
+    score_label: 'Tu línea de resultados',
+    score_sent: (step) => `El paso ${step} ya está en el marcador. Vuelve a enviarlo para corregirlo.`,
+    score_error: (reason, lane) => ({
+      empty: 'Pega tu línea de resultados.',
+      too_long: 'Eso es más que la línea de resultados: pega solo las dos líneas que empiezan por STEP.',
+      no_step: 'La línea debe empezar por STEP y su número, tal como la imprime el juez.',
+      bad_step: 'El paso tiene que ser un número del 1 al 7.',
+      no_lane_a: 'Falta el carril A después del paso.',
+      no_lane_b: 'Falta el carril B: pega las dos líneas.',
+      bad_tests: `Carril ${lane}: los tests deben ir como superados/total, por ejemplo 9/22.`,
+      passed_over_total: `Carril ${lane}: hay más tests superados que tests.`,
+      bad_page: `Carril ${lane}: la parte de la página debe ser page ✓, page 3✗ o page unknown.`,
+      bad_loc: `Carril ${lane}: la parte de las líneas debe ir como 540 loc.`,
+      bad_statuses: `Carril ${lane}: la parte de los estados debe ir como 1 status o 6 statuses.`,
+      missing_part: `Carril ${lane}: falta una parte (tests · page · loc · statuses).`,
+      extra_text: `Carril ${lane}: sobra texto después de los estados: pega solo la línea de resultados.`,
+    })[reason],
   },
 };
 let lang = 'en';
@@ -666,7 +700,8 @@ function drawPoll(v) {
   const q = $('[data-poll-question]');
   q.textContent = v.question || '';
   q.hidden = !v.question;
-  drawTyped($('[data-poll-text]'), $('#pollText'), v.control === 'text', v, busy);
+  drawTyped($('[data-poll-text]'), $('#pollText'), v.control === 'text' && !v.multiline, v, busy);
+  drawLines($('[data-poll-lines]'), $('#pollLines'), v, busy);
   $('#pollText').maxLength = v.max_length || 80;
   drawTyped($('[data-poll-number]'), $('#pollNumber'), v.control === 'number', v, busy);
   $('[data-poll-unit]').textContent = v.unit || '';
@@ -688,11 +723,13 @@ function drawPoll(v) {
   } else if (p && p.state === 'error') {
     st.dataset.kind = 'bad';
     st.textContent = T.not_sent;
-    note.textContent = T.refused;
+    note.textContent = (p.reason && T.score_error(p.reason.reason, p.reason.lane)) || T.refused;
   } else if (v.answer) {
     st.dataset.kind = 'ok';
     st.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> ${esc(T.sent)}`;
-    note.textContent = `${T.answer_is(answerShown(v))} · ${v.open ? T.can_change : T.poll_closed}`;
+    const step = v.multiline && /^STEP\s*(\d+)/i.exec(v.answer);
+    note.textContent = step ? `${T.score_sent(step[1])}${v.open ? '' : ` ${T.poll_closed}`}`
+      : `${T.answer_is(answerShown(v))} · ${v.open ? T.can_change : T.poll_closed}`;
   } else {
     st.dataset.kind = '';
     st.textContent = '';
@@ -709,6 +746,20 @@ function drawTyped(form, input, shown, v, busy) {
     input.dataset.item = v.item_id;
     input.value = v.answer || '';
   }
+  input.disabled = busy;
+  form.querySelector('button').disabled = busy;
+}
+
+// The multi-line box of a score line: it keeps what was typed (a refused line is fixed in place) and
+// starts empty for the next one, so a later step is pasted over nothing.
+function drawLines(form, input, v, busy) {
+  form.hidden = !v.multiline || !v.open;
+  if (!v.multiline) return;
+  if (input.dataset.item !== v.item_id) {
+    input.dataset.item = v.item_id;
+    input.value = '';
+  }
+  input.maxLength = v.max_length;
   input.disabled = busy;
   form.querySelector('button').disabled = busy;
 }
@@ -777,9 +828,11 @@ async function sendPoll(itemId, value) {
   const r = await postUntilAcked('/play/api/poll', body, () => { mine.retrying = true; draw(); });
   if (r.status === 422) {
     mine.state = 'error';
+    mine.reason = r.data?.error?.detail; // a score line's reason: the phone says it in its own language
     return draw();
   }
   if (pollPending === mine) pollPending = null;
+  if (r.data.state === 'accepted') $('#pollLines').value = '';
   const st = r.data.state;
   if (st === 'unknown_player' || st === 'closed') { save(null); return showJoin(T.gone); }
   const v = msg && msg.view;
@@ -790,10 +843,10 @@ async function sendPoll(itemId, value) {
   return draw();
 }
 
-['[data-poll-text]', '[data-poll-number]'].forEach((sel) => $(sel).addEventListener('submit', (ev) => {
+['[data-poll-text]', '[data-poll-number]', '[data-poll-lines]'].forEach((sel) => $(sel).addEventListener('submit', (ev) => {
   ev.preventDefault();
   const v = msg && msg.view;
-  const text = ev.target.querySelector('input').value.trim();
+  const text = ev.target.querySelector('input, textarea').value.trim();
   if (v && v.kind === 'poll' && text) sendPoll(v.item_id, text);
 }));
 $('[data-poll-choice-send]').addEventListener('click', () => {

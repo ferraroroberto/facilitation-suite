@@ -15,7 +15,8 @@ Any other item shows the phone a "watch the screen" view.
 - An answer counts only while the capture of that item is live: before it
   starts and after it stops the phone gets ``not_open`` (the poll is closed).
 - One answer per phone per poll: a new answer replaces the phone's earlier one
-  until the poll closes (``select_messages`` keeps a phone's newest only).
+  until the poll closes (``select_messages`` keeps a phone's newest only). A type
+  with a ``slot`` (the score board: the step) replaces only within the same slot.
 - A retry carries the same ``key``: it gets the same ack and is never counted
   twice; an answer equal to the phone's current one adds nothing.
 - The sender is the member's name, or ``Guest <4 characters of its id>`` for a

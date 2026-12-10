@@ -31,7 +31,7 @@ from typing import Any, Optional
 
 import yaml
 
-from src.activities.registry import counted_for, defaults, result_for
+from src.activities.registry import counted_for, defaults, result_for, slot_for
 from src.atomic_write import atomic_write_text
 from src.chat.hub import minute_of_day
 from src.config import data_dir
@@ -147,7 +147,8 @@ def replay_item(rec: dict[str, Any], item_id: str, sets: dict[str, Any]) -> Opti
     item["options"] = {**(item.get("options") or {}), **{k: v for k, v in sets.items() if k in known}}
     recorded = rec["windows"].get(item_id) or []
     windows = cut_windows(item_id, recorded, rec["events"]) if rec["stop_on_leave"] else recorded
-    in_windows = select_messages(rec["chat"], windows, hidden=rec["hidden"], places=rec["places"], include_hidden=True)
+    in_windows = select_messages(rec["chat"], windows, hidden=rec["hidden"], places=rec["places"], include_hidden=True,
+                                 slot=slot_for(item["type"]))
     selected = [m for m in in_windows if m["id"] not in rec["reposts"]]
     counted = [m for m in selected if m["id"] not in rec["hidden"] and m["sender"] not in rec["excluded"]]
     return {

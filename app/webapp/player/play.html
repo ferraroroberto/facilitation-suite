@@ -102,6 +102,11 @@
       <input class="play-input" id="pollText" name="answer" autocomplete="off" maxlength="80">
       <button type="submit" class="button-primary play-wide" data-poll-send data-t="send">Send</button>
     </form>
+    <form class="play-form" data-poll-lines novalidate>
+      <label class="play-label" for="pollLines" data-t="score_label">Your score line</label>
+      <textarea class="play-input play-lines" id="pollLines" name="line" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button type="submit" class="button-primary play-wide" data-t="send">Send</button>
+    </form>
     <div class="play-scale" data-poll-scale role="group"></div>
     <div class="play-choices" data-poll-choices role="group"></div>
     <button type="button" class="button-primary play-wide" data-poll-choice-send data-t="send">Send</button>

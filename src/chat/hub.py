@@ -161,7 +161,8 @@ class ChatHub:
     def add_room(self, sender: str, text: str, *, player_id: str, item_id: str, key: Optional[str]) -> dict[str, Any]:
         """A phone's answer from the session room, stored as one more message (``source: room``), so
         every capture parser counts it next to the chat. ``player_id`` lets a later answer of the same
-        phone replace this one (``select_messages``); ``key`` is the phone's retry key."""
+        phone (in the same slot, for a type that has one) replace this one
+        (``select_messages``); ``key`` is the phone's retry key."""
         self.sync_session()
         self._last_id += 1
         received = now_ms()
