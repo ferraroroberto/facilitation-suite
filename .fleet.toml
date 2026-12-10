@@ -752,6 +752,13 @@ target = "src/activities/choice/stage.css"
 detail = "2 rule(s) whose background is not statically resolvable, so not measured against the dark card (1 measured): src/activities/choice/stage.css:12 .stage-canvas .ch-track; src/activities/stars/stage.css:11 .stage-canvas .stv-track"
 reason = "checked by hand: both tracks are on the projector stage, which follows the session theme (light, --st-bg #f2f2f2) and has no dark palette or card, so there is no dark card for them to read as a hole in"
 
+# The detail names the sites, so this accepts the one line that holds the marks and nothing else: a
+# new emoji anywhere in the app, or a move of that line, raises the finding again.
+[[design.accepted]]
+check  = "icon-set"
+detail = "icon-set: emoji-glyphs (2 site(s)) alongside an adopted lucide-sprite — mixed icon set: app/webapp/player/static/play-words.js:8, app/webapp/player/static/play-words.js:8"
+reason = "the check and cross marks are the score line a person pastes, quoted in the error that says how it must read; the parser accepts only those marks, so they are input syntax, not drawn icons"
+
 [design.review]
 # /design-review's e2e capture (tests/e2e/_surface.py) flips light/dark in place on an open surface; every
 # page stamps html[data-theme] at load from facilitation-suite.theme, so the hook sets that key too or its

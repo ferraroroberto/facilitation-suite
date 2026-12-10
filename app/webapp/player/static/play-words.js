@@ -3,6 +3,10 @@
 // data-t-placeholder / data-t-label); play.js reads the rest. tests/quiz/test_quiz_language.py
 // checks both languages have every key used here and there. The texts the facilitator wrote
 // (questions, answers) are as typed.
+// The page part of a score line exactly as the judge prints it and the board reads it
+// (src/activities/score_board/parse.py): text to paste, so the same in every language.
+const PAGE_PART = ['page ✓', 'page 3✗'];
+
 export const TEXT = {
   en: {
     head_quiz: 'Quiz',
@@ -89,7 +93,7 @@ export const TEXT = {
       no_lane_b: 'Lane B is missing: paste both lines.',
       bad_tests: `Lane ${lane}: the tests must read passed/total, like 9/22.`,
       passed_over_total: `Lane ${lane}: more tests passed than there are.`,
-      bad_page: `Lane ${lane}: the page part must read page ✓, page 3✗ or page unknown.`,
+      bad_page: `Lane ${lane}: the page part must read ${PAGE_PART[0]}, ${PAGE_PART[1]} or page unknown.`,
       bad_loc: `Lane ${lane}: the lines part must read like 540 loc.`,
       bad_statuses: `Lane ${lane}: the statuses part must read like 1 status or 6 statuses.`,
       missing_part: `Lane ${lane}: a part is missing (tests · page · loc · statuses).`,
@@ -181,7 +185,7 @@ export const TEXT = {
       no_lane_b: 'Falta el carril B: pega las dos líneas.',
       bad_tests: `Carril ${lane}: los tests deben ir como superados/total, por ejemplo 9/22.`,
       passed_over_total: `Carril ${lane}: hay más tests superados que tests.`,
-      bad_page: `Carril ${lane}: la parte de la página debe ser page ✓, page 3✗ o page unknown.`,
+      bad_page: `Carril ${lane}: la parte de la página debe ser ${PAGE_PART[0]}, ${PAGE_PART[1]} o page unknown.`,
       bad_loc: `Carril ${lane}: la parte de las líneas debe ir como 540 loc.`,
       bad_statuses: `Carril ${lane}: la parte de los estados debe ir como 1 status o 6 statuses.`,
       missing_part: `Carril ${lane}: falta una parte (tests · page · loc · statuses).`,
