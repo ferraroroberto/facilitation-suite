@@ -17,7 +17,7 @@ One local app for running a live online workshop: a **stage** (full-screen on th
 - **UX surface map:** `docs/ux-surfaces.yaml` lists every surface; a change to one updates its entry in the same change. The generic builders in `static/js/dialogs.js` stamp one id per kind (`dialog.form`, `dialog.confirm`, `dialog.row-menu`), a caller's own dialog is an entry with `root: none`, and a sheet is stamped by its caller.
 - **Visual identity:** the app and the presenter follow the fleet design (`~/.claude/design.md` + `design.dark.md`): tokens in `app/webapp/static/css/tokens.css`, components vendored byte-for-byte from `project-scaffolding` into `app/webapp/static/_vendored/` and recorded in `.fleet.toml [vendored]` — never edit a vendored file. The Lucide sprite is `static/sprite.html`, built by `scripts/build_sprite.py` and inlined into every page at `<!--SPRITE-->`. **The stage does not** follow the fleet design: it follows the session theme (`assets/themes/*.css`), background `#F2F2F2` to match the slides.
 - **Env overrides** (tests and the e2e instance use them): `FS_CONFIG_PATH`, `FS_LEDGER_PATH`, `FS_DATA_DIR`, `FS_ENV_PATH` (the `.env` holding the Spotify login).
-- **Verification — the pre-ship gate is `& .\scripts\verify-before-ship.ps1`** (the stages in order: [`docs/verification.md`](docs/verification.md)). Each ratchet is a vendored script with a `.fleet.toml [<name>_ratchet]` table and a `.ratchets/<name>.json`; the docs, static and comment gates are called through `python -m scripts.<name>_ratchet_gate`, the others directly. Shrink any of the seventeen baselines in the PR that removes debt (`--update-baseline`). The rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
+- **Verification — the pre-ship gate is `& .\scripts\verify-before-ship.ps1`** (the stages in order: [`docs/verification.md`](docs/verification.md)). Each ratchet is a vendored script with a `.fleet.toml [<name>_ratchet]` table and a `.ratchets/<name>.json`; the docs, static and comment gates are called through `python -m scripts.<name>_ratchet_gate`, the others directly. Shrink any of the eighteen baselines in the PR that removes debt (`--update-baseline`). The rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`.
   - **static** `[static_ratchet]`: `docs/static-ratchet.md`. Node is a prerequisite.
   - **comment** `[comment_ratchet]`: `docs/comment-ratchet.md`.
   - **docs** `[docs_ratchet]`: `docs/docs-ratchet.md`.
@@ -29,6 +29,7 @@ One local app for running a live online workshop: a **stage** (full-screen on th
   - **runtime-write** `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`. An unresolvable target goes through `outside_code`, else the exempt comment names the reason.
   - **usage-track** `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
   - **ux-surface** `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`. It scans the app, presenter, remote, stage and quiz player HTML and JS.
+  - **design-lint** `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
   - **request-budget** `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. The baseline is debt recorded at adoption and only shrinks.
   - **windows-only** `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`.
   - **probe-fake** `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`.
