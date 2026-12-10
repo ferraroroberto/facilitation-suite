@@ -20,7 +20,7 @@ import time
 import uuid
 from typing import Any, Optional
 
-from scripts.room_polls_demo import _call
+from scripts.room_polls_demo import _call, ensure_session
 from tests.fixtures import score_board_room as room
 
 FOLDER = "score-board-demo"
@@ -33,18 +33,9 @@ def _expect(status_body: tuple[int, Any], what: str, ok: int = 200) -> Any:
     return body
 
 
-def ensure_session(base: str) -> str:
-    """The demo session with the score board as its one item: created, or found by its title and reset."""
-    status, body = _call(base, "POST", "/api/sessions", {"title": room.TITLE, "workshop": "demo", "folder": FOLDER})
-    if status == 201:
-        sid = str(body["id"])
-    elif status == 409:
-        rows = _expect(_call(base, "GET", "/api/sessions"), "listing the sessions").get("sessions") or []
-        sid = next((str(r["id"]) for r in rows if r.get("title") == room.TITLE), "")
-        if not sid:
-            raise RuntimeError("the demo folder exists but is not in the session list: add it from the Sessions tab")
-    else:
-        raise RuntimeError(f"creating the demo session failed: HTTP {status} {body}")
+def load_demo(base: str) -> str:
+    """The demo session with the score board as its one item: created or found, then given its plan."""
+    sid = ensure_session(base, room.TITLE, FOLDER)
     current = _expect(_call(base, "GET", f"/api/sessions/{sid}"), "reading the demo session")["session"]
     _expect(_call(base, "PUT", f"/api/sessions/{sid}", {"session": {**current, **room.plan()}}), "saving the demo plan")
     return sid
@@ -89,7 +80,7 @@ def mismatches(result: dict[str, Any], step: int, phones: int) -> list[str]:
 
 
 def run(base: str, player: str, phones: int, pause: float) -> list[str]:
-    sid = ensure_session(base)
+    sid = load_demo(base)
     pin = open_board(base, sid)
     print(f"STAGE={base.rstrip('/')}/stage")
     print(f"PIN={pin}")

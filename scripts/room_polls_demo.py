@@ -49,16 +49,16 @@ def merged_plan(current: dict[str, Any], demo: dict[str, Any]) -> dict[str, Any]
             "language": demo.get("language", current.get("language", "en")), "sections": demo["sections"]}
 
 
-def ensure_session(base: str) -> str:
-    """The demo session's id: created when missing, found by its title when it already exists."""
-    status, body = _call(base, "POST", "/api/sessions", {"title": TITLE, "workshop": "demo", "folder": "room-polls-demo"})
+def ensure_session(base: str, title: str = TITLE, folder: str = "room-polls-demo") -> str:
+    """A demo session's id: created when missing, found by its title when it already exists."""
+    status, body = _call(base, "POST", "/api/sessions", {"title": title, "workshop": "demo", "folder": folder})
     if status == 201:
         return str(body["id"])
     if status != 409:
         raise RuntimeError(f"creating the demo session failed: HTTP {status} {body}")
     _, listing = _call(base, "GET", "/api/sessions")
     for row in listing.get("sessions") or []:
-        if row.get("title") == TITLE:
+        if row.get("title") == title:
             return str(row["id"])
     raise RuntimeError("the demo folder exists but is not in the session list: add it from the Sessions tab")
 
