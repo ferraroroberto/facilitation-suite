@@ -41,9 +41,10 @@ import logging
 import subprocess
 import sys
 import threading
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from src.activities.registry import options_with_defaults, parser, result_for, slot_for
 from src.atomic_write import atomic_write_text
