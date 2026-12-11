@@ -1511,7 +1511,7 @@ surfaces:
     holds:
       - >-
           one switch per feature block: Chat reader · OBS scene switching · Live copilot · Music ·
-          Public quiz link · Phone remote, each with what it covers under its name
+          Public quiz link · Phone remote, each with what it covers under its name, on one line
     does:
       - >-
           a switch saves the block's choice for this PC (`config.json` `features`); a block switched
@@ -1519,8 +1519,8 @@ surfaces:
           once (the public quiz link's tunnel waits for a tray restart, and the toast says so)
     states:
       - >-
-          a block that cannot run on this PC keeps its switch and says why under its name ("Can't
-          run on this PC: …")
+          a block that cannot run on this PC keeps its switch, says "Can't run on this PC — see below"
+          under its name, and gives the reason in a note under the group
     why: >-
       one checkout serves several PCs; each switches off what it cannot or will not run, without
       editing code or a tracked file
