@@ -32,25 +32,19 @@ class Block:
 
     key: str
     title: str
+    # Settings shows it as one ellipsized line under the title, so it must fit a 390px phone.
     covers: str
     # None when a change applies at once; else the part that must restart for it to apply.
     restart: Optional[str] = None
 
 
 BLOCKS: tuple[Block, ...] = (
-    Block("chat_reader", "Chat reader",
-          "Reading the Zoom, Teams or Meet chat window while a session is live, its source switch and its readiness test."),
-    Block("obs", "OBS scene switching",
-          "Switching OBS to each item's scene, the OBS chip and the OBS settings."),
-    Block("copilot", "Live copilot",
-          "Recording and transcribing the call through the local LLM hub, the hints, the overlay window and the recordings."),
-    Block("music", "Music",
-          "Item music, the presenter's Music card, the quiz sounds and the Spotify account."),
-    Block("quiz_public", "Public quiz link",
-          "The quiz player's public listener, the public-link check and the tray's Cloudflare tunnel. The quiz itself still runs.",
-          restart="the tray"),
-    Block("remote", "Phone remote",
-          "The phone remote page, its pairing link and every request from another device."),
+    Block("chat_reader", "Chat reader", "Reads Zoom, Teams or Meet chat"),
+    Block("obs", "OBS scene switching", "Switches the scene for each item"),
+    Block("copilot", "Live copilot", "Call transcript, hints and overlay"),
+    Block("music", "Music", "Item music, quiz sounds, Spotify"),
+    Block("quiz_public", "Public quiz link", "Phones join the quiz online", restart="the tray"),
+    Block("remote", "Phone remote", "Run the session from your phone"),
 )
 
 KEYS: tuple[str, ...] = tuple(b.key for b in BLOCKS)

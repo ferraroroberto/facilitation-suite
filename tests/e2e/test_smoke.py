@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 
 import yaml
-from playwright.sync_api import Browser, Page, expect
+from playwright.sync_api import Browser, Page, Route, expect
 
 from tests.e2e._data_structure import seed_usage_log, walk_data_structure
 from tests.e2e._geometry import (
@@ -27,6 +27,9 @@ from tests.fixtures.demo import build_demo_session
 PHONE = {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobile": True}
 # top = safe area (0 in emulation) + 4px · sides = --gap · bottom = 21 + 61 + 21 + --gap
 PHONE_PADDING = ["0px", "12px", "118px", "12px"]
+WIDTHS = "els => els.map(e => [e.textContent, e.clientWidth, e.scrollWidth])"
+# the longest reason src/features.py gives, with a path that has to wrap
+LONG_REASON = "no webapp/cloudflared.yml (copy webapp/cloudflared.sample.yml)"
 UNPAINTED = "el => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderTopWidth]; }"
 APP_PADDING = """() => {
   const s = getComputedStyle(document.querySelector('.app'));
@@ -34,15 +37,34 @@ APP_PADDING = """() => {
 }"""
 
 
-def assert_auto_update_hint_fits(phone_page: Page, base_url: str) -> None:
-    """A settings hint is one ellipsized line, so the auto-update one has to fit it on a phone."""
-    phone_page.goto(base_url + "/#settings/about")
-    hint = phone_page.locator("#autoUpdateRow [data-auto-update-hint]")
-    expect(hint).to_be_visible()
-    for theme in ("light", "dark"):
-        apply_matrix_leg(phone_page, 390, theme)
-        shown, needed = hint.evaluate("el => [el.clientWidth, el.scrollWidth]")
-        assert needed <= shown, f"auto-update hint cut off at 390px, {theme} ({needed} > {shown})"
+def assert_settings_hints_fit(phone_page: Page, base_url: str) -> None:
+    """A settings hint is one ellipsized line, so every one has to fit it on a phone, with each feature
+    block shown both ways: what it covers, and that it cannot run here (the reason wraps under the group)."""
+    state = {"available": True}
+
+    def features_as(route: Route) -> None:
+        response = route.fetch()
+        body = response.json()
+        for block in body["features"]:
+            block.update(available=state["available"], reason=None if state["available"] else LONG_REASON)
+        route.fulfill(response=response, json=body)
+
+    phone_page.route(base_url + "/api/settings", features_as)
+    for available in (True, False):
+        state["available"] = available
+        phone_page.goto("about:blank")  # the app drops the hash once Settings is open, so each pass loads anew
+        phone_page.goto(base_url + "/#settings/features")
+        expect(phone_page.locator("#autoUpdateRow [data-auto-update-hint]")).to_be_visible()
+        hints = phone_page.locator("#paneSettings .settings-row-hint:visible")
+        footnotes = phone_page.locator("#paneSettings .settings-footnote:visible")
+        expect(footnotes.filter(has_text=LONG_REASON)).to_have_count(0 if available else 6)
+        for theme in ("light", "dark"):
+            apply_matrix_leg(phone_page, 390, theme)
+            assert hints.count() >= 7  # six blocks and the auto-update row
+            cut = [row for row in hints.evaluate_all(WIDTHS) if row[2] > row[1]]
+            assert not cut, f"settings hints cut off at 390px, {theme}: {cut}"
+            assert not [row for row in footnotes.evaluate_all(WIDTHS) if row[2] > row[1]], theme
+    phone_page.unroute(base_url + "/api/settings")
 
 
 def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None:
@@ -140,6 +162,6 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
             assert_min_target(tabs)
             assert_no_overlap(tabs)
             surface(p, "sessions.phone-empty" if path == "/" else "remote.idle")
-        assert_auto_update_hint_fits(p, webapp.base_url)
+        assert_settings_hints_fit(p, webapp.base_url)
     finally:
         phone.close()

@@ -1368,9 +1368,9 @@ flowchart LR
 
 - **Root:** none — a group built by the vendored settings-group inside `settings.pane`
 - **Reach:** Settings → Available features
-- **Holds:** one switch per feature block: Chat reader · OBS scene switching · Live copilot · Music · Public quiz link · Phone remote, each with what it covers under its name
+- **Holds:** one switch per feature block: Chat reader · OBS scene switching · Live copilot · Music · Public quiz link · Phone remote, each with what it covers under its name, on one line
 - **Does:** a switch saves the block's choice for this PC (`config.json` `features`); a block switched off hides its parts on the app, the presenter and the phone remote and stops its work at once (the public quiz link's tunnel waits for a tray restart, and the toast says so)
-- **States:** a block that cannot run on this PC keeps its switch and says why under its name ("Can't run on this PC: …")
+- **States:** a block that cannot run on this PC keeps its switch, says "Can't run on this PC — see below" under its name, and gives the reason in a note under the group
 - **Why:** one checkout serves several PCs; each switches off what it cannot or will not run, without editing code or a tracked file
 
 ### `settings.stage-defaults` Stage defaults group
