@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "ruff:S104:app/webapp/player/listener.py:286146c7b849", "file": "app/webapp/player/listener.py"},
+    {"key": "semgrep:python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args:scripts/standalone_restart.py:10b4f5033727", "file": "scripts/standalone_restart.py"},
+    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:src/importer/analyze.py:511dfbb88358", "file": "src/importer/analyze.py"},
+    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:src/sessions/store.py:01e96b0d13ca", "file": "src/sessions/store.py"},
+    {"key": "semgrep:python.lang.security.unverified-ssl-context.unverified-ssl-context:app/tray/overlay/__main__.py:a7b997c83776", "file": "app/tray/overlay/__main__.py"},
+    {"key": "semgrep:python.lang.security.unverified-ssl-context.unverified-ssl-context:src/chat/reader.py:d3f81f43df16", "file": "src/chat/reader.py"}
+  ]
+}
