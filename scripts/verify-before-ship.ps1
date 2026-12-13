@@ -243,6 +243,7 @@ Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratche
 Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
 Invoke-Stage "personal data ratchet"   { & $py "scripts/personal_data_ratchet.py" }
+Invoke-Stage "security ratchet"   { & $py "scripts/security_ratchet.py" }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
