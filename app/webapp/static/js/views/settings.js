@@ -71,9 +71,9 @@ let obsPoll = null; // follows the OBS connection while the page shows it as con
 let spotifySheet = null; // the open Spotify sheet, redrawn as the login moves
 let remoteSheet = null; // the open phone remote sheet, redrawn when its link changes
 
-export async function mount(el) {
+// show() does the loading, as in every view: a load here too would draw the page twice on first open.
+export function mount(el) {
   root = el;
-  await load();
 }
 
 export function show() {
