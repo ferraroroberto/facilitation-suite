@@ -40,9 +40,10 @@ APP_PADDING = """() => {
 def assert_settings_hints_fit(phone_page: Page, base_url: str) -> None:
     """A settings hint is one ellipsized line, so every one has to fit it on a phone, with each feature
     block shown both ways: what it covers, and that it cannot run here (the reason wraps under the group)."""
-    state = {"available": True}
+    state = {"available": True, "reads": 0}
 
     def features_as(route: Route) -> None:
+        state["reads"] += 1
         response = route.fetch()
         body = response.json()
         for block in body["features"]:
@@ -51,10 +52,11 @@ def assert_settings_hints_fit(phone_page: Page, base_url: str) -> None:
 
     phone_page.route(base_url + "/api/settings", features_as)
     for available in (True, False):
-        state["available"] = available
+        state.update(available=available, reads=0)
         phone_page.goto("about:blank")  # the app drops the hash once Settings is open, so each pass loads anew
         phone_page.goto(base_url + "/#settings/features")
         expect(phone_page.locator("#autoUpdateRow [data-auto-update-hint]")).to_be_visible()
+        assert state["reads"] == 1  # a second load redraws the pane and hides the auto-update row again
         hints = phone_page.locator("#paneSettings .settings-row-hint:visible")
         footnotes = phone_page.locator("#paneSettings .settings-footnote:visible")
         expect(footnotes.filter(has_text=LONG_REASON)).to_have_count(0 if available else 6)
