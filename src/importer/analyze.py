@@ -58,6 +58,7 @@ def hamming(a: str, b: str) -> int:
 
 
 def text_hash(text: str) -> str:
+    # security-exempt: a change fingerprint for slide text, not a security control; stored values depend on it
     return hashlib.sha1(" ".join(text.split()).encode("utf-8")).hexdigest()[:12]
 
 

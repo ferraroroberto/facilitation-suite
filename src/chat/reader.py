@@ -64,12 +64,14 @@ from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import urlsplit
 
 import yaml
 
 from src.chat.parse import Row, new_rows, rows_from_names
 from src.config import load_config
 from src.logger import configure_logging, log_path
+from src.remote_bind import is_loopback
 
 logger = logging.getLogger("chat_reader")
 
@@ -128,7 +130,9 @@ class Poster:
         self.pending: deque[dict[str, Any]] = deque()
         self.run_id = uuid.uuid4().hex[:8]
         self.counter = 0
-        self._ctx = ssl._create_unverified_context()  # noqa: S323 — loopback to our own server only
+        loopback = is_loopback(urlsplit(self.server).hostname)
+        # security-exempt: loopback only; this app's own certificate never names a loopback address
+        self._ctx = ssl._create_unverified_context() if loopback else ssl.create_default_context()  # noqa: S323
         self.down_since: Optional[float] = None
 
     def _other_scheme(self, failed: str) -> None:

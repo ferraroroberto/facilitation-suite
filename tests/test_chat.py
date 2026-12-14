@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import ssl
 import sys
 import threading
 import time
@@ -15,7 +16,7 @@ import pytest
 
 from src.chat.hub import ChatHub
 from src.chat.parse import Row, new_rows, parse_row
-from src.chat.reader import Reader, message_names
+from src.chat.reader import Poster, Reader, message_names
 from src.config import load_config
 from src.live.actions import run_action
 from src.live.capture import CaptureService
@@ -217,6 +218,11 @@ def test_chat_api_is_loopback_only_for_the_reader(isolated_env: Path) -> None:
         assert local.post("/api/chat/messages", json=body).json() == {"stored": 1}
         got = local.get("/api/chat/messages").json()
         assert got["count"] == 1 and got["reader"]["state"] == "off"
+
+
+def test_the_reader_skips_the_certificate_check_on_loopback_only() -> None:
+    assert Poster("https://127.0.0.1:8449")._ctx.verify_mode == ssl.CERT_NONE
+    assert Poster("https://server.example:8449")._ctx.verify_mode == ssl.CERT_REQUIRED
 
 
 # ------------------------------------------------------ MSAA burst (Windows)
