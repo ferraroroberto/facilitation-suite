@@ -54,7 +54,7 @@ Each feature has its own reference in `docs/`:
 - **Settings** and **Configuration** (including the read-only data structure viewer for the app's SQLite file) — [docs/settings.md](docs/settings.md), [docs/configuration.md](docs/configuration.md)
 - **Sessions** — the session folder: [docs/sessions.md](docs/sessions.md)
 - **Running and operating** — appearance, HTTPS, logs: [docs/operations.md](docs/operations.md)
-- **UX surface map** — every tab, card, sheet, dialog, menu, Settings group, cockpit card, stage rendering, remote and player screen, one entry each with the `data-surface` id its root carries: [docs/ux-surface-map.md](docs/ux-surface-map.md)
+- **UX surface map** — every tab, card, sheet, dialog, menu, Settings group, cockpit card, stage rendering, remote and player screen, one entry each with the `data-surface` id its root carries: [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml); `& .\.venv\Scripts\python.exe scripts\ux_surface_map.py` writes the readable page with its diagrams to `docs/ux-surface-map.md`, which is not committed
 - **Verification** — the gate in detail, the design inventory, the verify skill: [docs/verification.md](docs/verification.md)
 - **Privacy** — what the repository holds and the local usage log: [docs/privacy.md](docs/privacy.md)
 

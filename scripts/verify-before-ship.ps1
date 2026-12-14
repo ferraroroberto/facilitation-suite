@@ -71,10 +71,11 @@
      11d. ux surface ratchet - no surface root without a constant `data-surface`, no id
                                without an entry in docs/ux-surfaces.yaml, no entry
                                no element carries, no id on two roots, no link to a
-                               missing entry, and docs/ux-surface-map.md is what the
-                               map generates, beyond .ratchets/ux-surface.json.
-                               Whole tree, never routed; exit 3 (a file that cannot be
-                               read or closed) is NOT CONFIRMED and fails.
+                               missing entry, beyond .ratchets/ux-surface.json; the
+                               map renders, and no change commits the generated
+                               docs/ux-surface-map.md. Whole tree, never routed; exit 3
+                               (a file that cannot be read or closed) is NOT CONFIRMED
+                               and fails.
      11e. request budget ratchet - no file's count of fixed-rate browser polls that
                                reach the server, polls under the 2 s floor, undeclared
                                fast server loops, directory scans in a request handler,
