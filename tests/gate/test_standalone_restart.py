@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -206,6 +207,21 @@ def test_tray_bat_routes_a_missing_helper_restart_to_the_standalone_restart() ->
 
 
 # ---- the process and listener scans per platform (recorded output, nothing is run) ----
+
+def test_the_windows_scan_hands_powershell_an_argument_list_without_a_shell(monkeypatch) -> None:
+    calls: list[tuple[list[str], dict]] = []
+
+    def run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess:
+        calls.append((args, kwargs))
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    monkeypatch.setenv("SystemRoot", "windows-root")
+    monkeypatch.setattr(sr.subprocess, "run", run)
+    sr._powershell("Get-Date")
+    args, kwargs = calls[0]
+    assert isinstance(args, list) and args[-1].endswith("Get-Date")
+    assert Path(args[0]).parts[0] == "windows-root" and not kwargs.get("shell")
+
 
 def test_the_windows_process_scan_parses_recorded_powershell_json(monkeypatch) -> None:
     replies = [
