@@ -101,6 +101,8 @@ def _powershell(script: str) -> str:
     exe = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     prefix = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
     result = subprocess.run(
+        # security-exempt: argument list, no shell; the OS's own SystemRoot locates powershell and the
+        # script is built here from constants and integer ports
         [str(exe), "-NoProfile", "-NonInteractive", "-Command", prefix + script],
         capture_output=True,
         stdin=subprocess.DEVNULL,

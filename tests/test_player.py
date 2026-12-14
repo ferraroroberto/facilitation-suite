@@ -148,6 +148,7 @@ class _BindSocket:
         self.options: list[tuple[int, int, int]] = []
         self.bound: Optional[tuple[str, int]] = None
         self.closed = False
+        self.listening = False
 
     def setsockopt(self, level: int, name: int, value: int) -> None:
         self.options.append((level, name, value))
@@ -158,7 +159,7 @@ class _BindSocket:
         self.bound = address
 
     def listen(self, _backlog: int) -> None:
-        pass
+        self.listening = True
 
     def setblocking(self, _flag: bool) -> None:
         pass
@@ -196,6 +197,7 @@ def test_a_free_player_port_is_probed_on_the_wildcard_then_held_on_loopback(
     probe, held = made
     assert probe.bound == ("0.0.0.0", 8451) and probe.closed
     assert sock is held and held.bound == ("127.0.0.1", 8451) and not held.closed
+    assert held.listening and not probe.listening  # the wildcard socket never accepts anything
     wanted = [] if exclusive is None else [(socket.SOL_SOCKET, exclusive, 1)]
     assert probe.options == held.options == wanted, platform
 

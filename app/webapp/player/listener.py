@@ -116,6 +116,7 @@ def _exclusive_socket(family: socket.AddressFamily = socket.AF_INET) -> socket.s
 def bind_player_socket(port: int) -> socket.socket:
     """The listening socket on ``127.0.0.1:port``; ``OSError`` when anyone else holds the port."""
     with _exclusive_socket() as probe:  # someone on 0.0.0.0:port (or 127.0.0.1:port) → busy
+        # security-exempt: a port-busy check that never listens and closes at once; the listener binds loopback
         probe.bind(("0.0.0.0", port))
     sock = _exclusive_socket()
     try:

@@ -58,6 +58,7 @@ class LedgerEntry:
 
 def session_id(path: Path) -> str:
     norm = os.path.normcase(os.path.abspath(str(path)))
+    # security-exempt: a short stable id from the folder path, not a security control; links depend on it
     return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:10]
 
 

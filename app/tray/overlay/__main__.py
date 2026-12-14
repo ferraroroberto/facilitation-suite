@@ -19,12 +19,14 @@ import sys
 import threading
 import time
 from typing import Any, Optional
+from urllib.parse import urlsplit
 
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
 from src.config import load_config
 from src.logger import configure_logging, log_path
+from src.remote_bind import is_loopback
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +44,10 @@ def socket_url(server: str) -> str:
 
 def listen(url: str, inbox: queue.Queue, stop: threading.Event) -> None:
     """Keep the socket up; hand every snapshot to the window loop."""
-    context = ssl._create_unverified_context() if url.startswith("wss") else None  # noqa: S323 — loopback, our own server
+    # None keeps websockets' default, verified context: only a loopback address skips the check.
+    skip_verify = url.startswith("wss") and is_loopback(urlsplit(url).hostname)
+    # security-exempt: loopback only; this app's own certificate never names a loopback address
+    context = ssl._create_unverified_context() if skip_verify else None  # noqa: S323
     warned = False
     while not stop.is_set():
         try:
