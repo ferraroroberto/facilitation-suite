@@ -87,7 +87,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
-from starlette.types import Scope
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.webapp.errors import error_response
 from app.webapp.player import ratelimit
@@ -116,10 +116,37 @@ HELLO_TIMEOUT_S = 10.0  # a socket that does not say who it is by then is closed
 # which keeps the player side within what the main app's shared loop can watch.
 MAX_SOCKETS = 300
 LOG_REFUSALS_EVERY_S = 60.0
+# Sent on every answer: the pages reach the public internet, are never framed, and link nowhere that
+# should learn a form's ``?t=``. No script CSP yet: play.html and form.html bootstrap with an inline script.
+SECURITY_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"content-security-policy", b"frame-ancestors 'none'"),
+    (b"referrer-policy", b"no-referrer"),
+)
 
 
 class PlayerError(DomainError):
     """A refusal of the public player API (rate limit, too many sockets)."""
+
+
+class SecurityHeaders:
+    """Adds :data:`SECURITY_HEADERS` to every HTTP answer, error envelopes and static files included."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", []), *SECURITY_HEADERS]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
 
 
 class NoCacheStaticFiles(StaticFiles):
@@ -170,6 +197,7 @@ def create_player_app(quiz: QuizService, polls: Optional[RoomPolls] = None,
     app = FastAPI(title="facilitation-suite player", docs_url=None, redoc_url=None, openapi_url=None)
     # A room of phones on one game: each answer carries Server-Timing and a slow one is logged.
     app.add_middleware(RequestTimingMiddleware, timed_prefix=f"{PREFIX}/api/")
+    app.add_middleware(SecurityHeaders)
     limiter = ratelimit.RateLimiter()
     limit = _limit_with(limiter)
     view_message = _view_messages(quiz, polls, forms)
