@@ -136,15 +136,25 @@ def test_music_off_silences_it_and_refuses_its_actions_cues_and_spotify(client: 
     assert music.cue("question") is False
 
 
-def test_quiz_public_off_stops_the_listener_and_the_link_check(client: TestClient, monkeypatch) -> None:
+@pytest.fixture
+def fake_player(client: TestClient):
+    """Swaps ``app.state.player`` by plain assignment and puts the real one back after the test: pytest's
+    ``monkeypatch.setattr`` undo reads ``__dict__``, which Starlette's ``State`` does not use, so it would delete the attribute."""
+    state = client.app.state
+    original = state.player
     calls: list[str] = []
 
     async def stop() -> None:
         calls.append("stop")
-        player.running = False
+        state.player.running = False
 
-    player = SimpleNamespace(running=True, stop=stop)
-    monkeypatch.setattr(client.app.state, "player", player)
+    state.player = SimpleNamespace(running=True, stop=stop)
+    yield calls
+    state.player = original
+
+
+def test_quiz_public_off_stops_the_listener_and_the_link_check(client: TestClient, fake_player: list[str]) -> None:
+    calls = fake_player
     assert client.app.state.quiz.public_url() == ""  # the test config has no public URL at all
     _switch(client, quiz_public=False)
     assert calls == ["stop"] and client.app.state.quiz_reach.wanted() is False
