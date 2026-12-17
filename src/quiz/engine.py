@@ -67,6 +67,7 @@ distribution: while a question is open nothing derived from its answers
 
 from __future__ import annotations
 
+import hmac
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -257,7 +258,8 @@ class Game:
     def check_player(self, player_id: str, secret: Optional[str], *, trusted: bool = False) -> Optional[str]:
         """``None`` when the player may act, else ``UNKNOWN_PLAYER`` or ``KICKED``."""
         p = self.players.get(player_id)
-        if p is None or (not trusted and secret != p.secret):
+        # Constant time: the secret arrives from the public internet.
+        if p is None or (not trusted and (secret is None or not hmac.compare_digest(secret.encode(), p.secret.encode()))):
             return UNKNOWN_PLAYER
         return KICKED if p.kicked else None
 

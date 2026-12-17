@@ -194,6 +194,8 @@ def test_resume_kick_and_a_wrong_secret(game) -> None:
     wrong = {"player_id": ana["player_id"], "secret": "not-it"}
     assert phone.call("POST", "/play/api/resume", wrong)[1]["state"] == "unknown_player"
     assert phone.state(wrong)["state"] == "unknown_player" and phone.state(wrong)["view"] is None
+    for other in (ana["secret"][:-1], ana["secret"] + "x", "ñ" * len(ana["secret"])):  # compared in constant time
+        assert phone.call("POST", "/play/api/resume", {**ids, "secret": other})[1]["state"] == "unknown_player", other
     goto(main, "pq-1")
     assert phone.answer(wrong, "pq-1", 2)["state"] == "unknown_player"  # the secret is required: no trusted path
 
