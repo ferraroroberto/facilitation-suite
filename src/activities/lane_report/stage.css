@@ -5,9 +5,9 @@
 .stage-canvas .lr-name { display: grid; place-items: center start; font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 52px; }
 .stage-canvas .lr-cell {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px 12px; border-radius: 20px;
-  background: color-mix(in srgb, var(--st-c3) calc(var(--share, 0) * 70% + 8%), transparent);
+  background: color-mix(in srgb, var(--st-c3) calc(var(--share, 0) * 50% + 8%), transparent);
   transition: background 600ms;
 }
 .stage-canvas .lr-cell b { font-size: 84px; line-height: 1; }
-.stage-canvas .lr-cell small { font-size: 28px; color: var(--st-muted); }
+.stage-canvas .lr-cell small { font-size: 28px; opacity: 0.8; }
 .stage-canvas .lr-people { margin: 0; font-size: 30px; color: var(--st-muted); min-height: 1.2em; }
