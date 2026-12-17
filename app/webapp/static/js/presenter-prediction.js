@@ -4,7 +4,11 @@
 
 export const isPrediction = (it) => !!(it && it.kind === 'activity' && it.type === 'prediction');
 
-const VERDICTS = [['a', 'Lane A broke fewer'], ['b', 'Lane B broke fewer'], ['tie', 'A tie']];
+const VERDICTS = [
+  ['a', 'Lane A broke fewer', 'live.prediction-reveal-a'],
+  ['b', 'Lane B broke fewer', 'live.prediction-reveal-b'],
+  ['tie', 'A tie', 'live.prediction-reveal-tie'],
+];
 const NOTE = {
   open: 'Stop the capture to close the question, then reveal what the judge said.',
   ready: "Pick what the judge's summary says: which lane broke fewer old behaviours.",
@@ -17,7 +21,7 @@ export function buildPrediction(body, cur, live) {
   body.insertAdjacentHTML('beforeend',
     '<div class="p-reveal" data-surface="presenter.prediction"><p class="small muted p-cap-counts" data-revealnote></p>' +
     '<div class="p-timer-actions">' +
-    VERDICTS.map(([v, label]) => `<button type="button" class="button-surface" data-verdict="${v}" data-track="live.prediction-reveal-${v}">${label}</button>`).join('') +
+    VERDICTS.map(([v, label, track]) => `<button type="button" class="button-surface" data-verdict="${v}" data-track="${track}">${label}</button>`).join('') +
     '<button type="button" class="button-surface" data-verdict="clear" data-track="live.prediction-hide">Hide verdict</button></div></div>');
   body.querySelectorAll('[data-verdict]').forEach((b) => b.addEventListener('click', () => live.send('prediction_reveal', b.dataset.verdict)));
 }
