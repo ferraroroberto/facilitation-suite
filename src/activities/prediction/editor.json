@@ -1,0 +1,35 @@
+{
+  "type": "prediction",
+  "label": "Prediction",
+  "icon": "gauge",
+  "order": 17,
+  "description": "The room guesses which lane will do better before a step; once the capture is stopped, the facilitator reveals the judge's verdict beside the room's split.",
+  "chat_prompt_hint": "A letter: A, B, C…",
+  "options": [
+    {
+      "key": "step",
+      "label": "Step this prediction is for",
+      "kind": "number",
+      "default": 4
+    },
+    {
+      "key": "choices",
+      "label": "The three answers, in order: lane A, lane B, a tie",
+      "kind": "text",
+      "default": "Lane A, Lane B, A tie",
+      "placeholder": "Lane A, Lane B, A tie"
+    }
+  ],
+  "samples": [
+    "A",
+    "B",
+    "B",
+    "b",
+    "A tie",
+    "B",
+    "a",
+    "B",
+    "3",
+    "B"
+  ]
+}

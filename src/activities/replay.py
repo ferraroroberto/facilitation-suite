@@ -144,7 +144,9 @@ def replay_item(rec: dict[str, Any], item_id: str, sets: dict[str, Any]) -> Opti
     if item.get("kind") != "activity" or not item.get("type"):
         return None
     known = defaults(item["type"])
-    item["options"] = {**(item.get("options") or {}), **{k: v for k, v in sets.items() if k in known}}
+    revealed = ((frozen or {}).get("item") or {}).get("options", {}).get("revealed")  # a prediction's verdict was set by hand
+    item["options"] = {**(item.get("options") or {}), **{k: v for k, v in sets.items() if k in known},
+                       **({"revealed": revealed} if revealed else {})}
     recorded = rec["windows"].get(item_id) or []
     windows = cut_windows(item_id, recorded, rec["events"]) if rec["stop_on_leave"] else recorded
     in_windows = select_messages(rec["chat"], windows, hidden=rec["hidden"], places=rec["places"], include_hidden=True,

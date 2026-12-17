@@ -8,6 +8,8 @@ from typing import Any, Optional
 
 NUMBER = re.compile(r"(?<![\d.,])-?\d+(?:[.,]\d+)?")
 NPS_GROUPS = (("promoters", 9, 10), ("passives", 7, 8), ("detractors", 0, 6))
+LANES = ("a", "b")  # the Two Lanes workshop's two lanes, as the score board and the asked-or-warned question key them
+VERDICTS = ("a", "b", "tie")  # a prediction's verdicts, in the order of its three answers
 
 
 def parse_text(message: dict[str, Any], options: dict[str, Any]) -> Optional[dict[str, Any]]:
