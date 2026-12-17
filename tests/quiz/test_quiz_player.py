@@ -536,3 +536,13 @@ def test_player_requests_stay_out_of_the_access_log(game) -> None:
 
     assert not lg.filter(line("/play/api/state?player_id=p1&secret=s3cret"))
     assert lg.filter(line("/api/live"))
+
+
+def test_every_public_answer_carries_the_hardening_headers(client) -> None:
+    player = TestClient(create_player_app(client.app.state.quiz), client=("203.0.113.7", 5000))
+    for answer in (player.get("/play"), player.get("/play/static/play.js"), player.get("/play/api/ping"),
+                   player.get("/nowhere"), player.post("/play/api/join", json={})):
+        assert answer.headers["x-content-type-options"] == "nosniff", answer.url
+        assert answer.headers["x-frame-options"] == "DENY", answer.url
+        assert answer.headers["content-security-policy"] == "frame-ancestors 'none'", answer.url
+        assert answer.headers["referrer-policy"] == "no-referrer", answer.url
