@@ -219,36 +219,7 @@ def create_player_app(quiz: QuizService, polls: Optional[RoomPolls] = None,
         return {"ok": True, "time": time.time(), "lang": quiz.language(),
                 "name_required": polls is None or quiz.game_on_stage() is not None}
 
-    @app.post(f"{PREFIX}/api/join")
-    async def join(request: Request, body: JoinBody) -> dict[str, Any]:
-        ip = client_ip(request)
-        limit("wrong_pin", ip, ratelimit.WRONG_PIN, take=False)
-        limit("join", ip, ratelimit.JOIN)
-        if polls is not None and quiz.game_on_stage() is None and quiz.pin_matches(body.pin):
-            return _join_room(quiz, body, view_message)  # no quiz on stage: the room only, a name optional
-        res = quiz.join_pin(body.pin, body.nickname, body.key)
-        if res.state == WRONG_PIN:
-            limiter.allow("wrong_pin", ip, ratelimit.WRONG_PIN)
-        out = res.as_dict()
-        if res.state == JOINED:
-            out["view"] = view_message(res.player_id, res.secret)
-        return {**out, "now_ms": now_ms()}
-
-    @app.post(f"{PREFIX}/api/resume")
-    async def resume(request: Request, body: PlayerBody) -> dict[str, Any]:
-        limit("join", client_ip(request), ratelimit.JOIN)
-        if quiz.live.session_id is None:
-            return {"state": "no_game", "now_ms": now_ms()}
-        res = quiz.resume(body.player_id, body.secret)
-        if res.state == UNKNOWN_PLAYER and polls is not None:  # a room member who plays no quiz
-            member = quiz.room.resume(body.player_id, body.secret)
-            if member.state == ROOM_RESUMED:
-                return {**_member_dict(member, RESUMED), "view": view_message(body.player_id, body.secret),
-                        "now_ms": now_ms()}
-        out = res.as_dict()
-        if res.state == RESUMED:
-            out["view"] = view_message(body.player_id, body.secret)
-        return {**out, "now_ms": now_ms()}
+    _join_routes(app, quiz, polls, limiter, limit, view_message)
 
     @app.post(f"{PREFIX}/api/answer")
     async def answer(request: Request, body: AnswerBody) -> dict[str, Any]:
@@ -349,6 +320,42 @@ def _attach_push(app: FastAPI, quiz: QuizService, polls: Optional[RoomPolls], vi
 
 
 Limiter = Callable[..., None]
+
+
+def _join_routes(app: FastAPI, quiz: QuizService, polls: Optional[RoomPolls], limiter: ratelimit.RateLimiter,
+                 limit: Limiter, view_message: ViewMessage) -> None:
+    """Join (the room, a game, or both) and resume (see the module docstring)."""
+
+    @app.post(f"{PREFIX}/api/join")
+    async def join(request: Request, body: JoinBody) -> dict[str, Any]:
+        ip = client_ip(request)
+        limit("wrong_pin", ip, ratelimit.WRONG_PIN, take=False)
+        limit("join", ip, ratelimit.JOIN)
+        if polls is not None and quiz.game_on_stage() is None and quiz.pin_matches(body.pin):
+            return _join_room(quiz, body, view_message)  # no quiz on stage: the room only, a name optional
+        res = quiz.join_pin(body.pin, body.nickname, body.key)
+        if res.state == WRONG_PIN:
+            limiter.allow("wrong_pin", ip, ratelimit.WRONG_PIN)
+        out = res.as_dict()
+        if res.state == JOINED:
+            out["view"] = view_message(res.player_id, res.secret)
+        return {**out, "now_ms": now_ms()}
+
+    @app.post(f"{PREFIX}/api/resume")
+    async def resume(request: Request, body: PlayerBody) -> dict[str, Any]:
+        limit("join", client_ip(request), ratelimit.JOIN)
+        if quiz.live.session_id is None:
+            return {"state": "no_game", "now_ms": now_ms()}
+        res = quiz.resume(body.player_id, body.secret)
+        if res.state == UNKNOWN_PLAYER and polls is not None:  # a room member who plays no quiz
+            member = quiz.room.resume(body.player_id, body.secret)
+            if member.state == ROOM_RESUMED:
+                return {**_member_dict(member, RESUMED), "view": view_message(body.player_id, body.secret),
+                        "now_ms": now_ms()}
+        out = res.as_dict()
+        if res.state == RESUMED:
+            out["view"] = view_message(body.player_id, body.secret)
+        return {**out, "now_ms": now_ms()}
 
 
 def _form_routes(app: FastAPI, quiz: QuizService, forms: FormsService, client_ip: Callable[[Request], str],
