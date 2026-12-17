@@ -98,7 +98,7 @@ def fields(item: dict[str, Any]) -> dict[str, Any]:
     kind = str(item.get("type") or "")
     mod = parser(kind)
     if control == "lanes":
-        return {"lanes": list(mod.LANE_IDS), "answers": list(mod.ANSWERS)}
+        return {"lanes": list(mod.LANES), "answers": list(mod.ANSWERS)}
     if hasattr(mod, "parse_line"):
         return {"max_length": mod.MAX_LINE, "multiline": True}
     return {"max_length": MAX_TEXT.get(kind, MAX_SENTENCE)}

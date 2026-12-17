@@ -12,10 +12,9 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
-from src.activities.answers import one_vote_each
+from src.activities.answers import LANES, one_vote_each
 from src.text import fold
 
-LANE_IDS = ("a", "b")
 ANSWERS = ("yes", "no", "unseen")
 MAX_LINE = 80  # "A did not see B did not see" is 27 characters
 
@@ -50,10 +49,10 @@ def parse_line(text: str) -> dict[str, str]:
     if len(line) > MAX_LINE:
         raise LaneLineError("too_much")
     found = {lane: _WORDS[word] for lane, word in _PART.findall(fold(line))}
-    for lane in LANE_IDS:
+    for lane in LANES:
         if lane not in found:
             raise LaneLineError(f"no_answer_{lane}", lane)
-    return {lane: found[lane] for lane in LANE_IDS}
+    return {lane: found[lane] for lane in LANES}
 
 
 def parse(message: dict[str, Any], options: dict[str, Any]) -> Optional[dict[str, Any]]:
@@ -67,7 +66,7 @@ def parse(message: dict[str, Any], options: dict[str, Any]) -> Optional[dict[str
 def aggregate(contributions: list[dict[str, Any]], options: dict[str, Any]) -> dict[str, Any]:
     latest, anonymous = one_vote_each(contributions)
     votes = list(latest.values()) + anonymous
-    lanes = {lane: {a: sum(1 for v in votes if v[lane] == a) for a in ANSWERS} for lane in LANE_IDS}
+    lanes = {lane: {a: sum(1 for v in votes if v[lane] == a) for a in ANSWERS} for lane in LANES}
     try:
         step: Optional[int] = int(options.get("step"))
     except (TypeError, ValueError):

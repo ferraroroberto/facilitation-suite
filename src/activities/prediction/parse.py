@@ -13,9 +13,8 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from src.activities.answers import VERDICTS as OUTCOMES
 from src.activities.registry import parser
-
-OUTCOMES = ("a", "b", "tie")  # the verdicts, in the order of the three answers
 
 
 def _choice() -> Any:

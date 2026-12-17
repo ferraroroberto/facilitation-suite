@@ -46,6 +46,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
+from src.activities.answers import VERDICTS
 from src.activities.registry import options_with_defaults, parser, result_for, slot_for
 from src.atomic_write import atomic_write_text
 from src.chat.hub import ChatHub
@@ -62,7 +63,6 @@ logger = logging.getLogger(__name__)
 
 CAPTURES_FILE = "captures.json"
 PREDICTION = "prediction"  # the type whose stopped capture the facilitator reveals a verdict on
-VERDICTS = ("a", "b", "tie")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 

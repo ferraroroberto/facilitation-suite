@@ -24,8 +24,9 @@ import re
 from statistics import mean, median
 from typing import Any, Optional
 
+from src.activities.answers import LANES
+
 STEPS = 7  # the workshop's steps; step 0 only checks the setup and is not charted
-LANES = ("a", "b")
 MAX_LINE = 500  # a score line is about 110 characters: anything near this is more than the line
 
 # One number, thousands separated by ",", "." or a space of any width, or not separated at all.
