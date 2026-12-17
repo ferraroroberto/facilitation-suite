@@ -2146,6 +2146,26 @@ surfaces:
         via: map answers
       - to: presenter.map
         via: a map activity
+      - to: presenter.prediction
+        via: a prediction activity
+  - id: presenter.prediction
+    area: presenter
+    title: Prediction reveal
+    root: data-surface
+    reach:
+      - a Prediction item on stage (under the capture button)
+    holds:
+      - >-
+          a note that says what to do next ("Stop the capture to close the question, then reveal what the
+          judge said", "Pick what the judge's summary says", or that the verdict is on the stage)
+      - Lane A broke fewer, Lane B broke fewer, A tie; Hide verdict
+    does:
+      - >-
+          a verdict button shows it on the stage beside the room's split and marks the one on stage; Hide
+          verdict takes it off again
+    states:
+      - the buttons are disabled until the capture is stopped, so nobody answers after seeing a result
+    why: the question closes before the judge's verdict shows, so the room's guess stays a guess
   - id: presenter.unplaced
     area: presenter
     title: Not on the map
@@ -2550,6 +2570,33 @@ surfaces:
       - nothing sent yet shows the empty steps and "Waiting for the first score line"
       - without a room to count, only how many have sent
     why: the gap between the lanes is read from the back of the room as it opens step by step
+  - id: stage.prediction
+    area: stage
+    title: Prediction
+    root:
+      none: an activity body inside `stage.activity`
+    reach:
+      - a Prediction item
+    holds:
+      - the step, and a bar per answer (lane A, lane B, a tie) with its count and share
+      - >-
+          once the verdict is revealed: which lane broke fewer old behaviours (or a tie) above the bars,
+          how many guessed it, the right bar in full colour and the others dimmed
+    states:
+      - before the reveal, no verdict is shown
+    why: the room's guess and the result read together once the question is closed
+  - id: stage.lane-report
+    area: stage
+    title: Asked or warned
+    root:
+      none: an activity body inside `stage.activity`
+    reach:
+      - an Asked or warned item
+    holds:
+      - the words "Self-reported by the room" and the step
+      - per lane, how many said the agent asked or warned before changing a rule, how many said it did not, and how many did not see, each cell shaded by its share
+      - how many answered
+    why: the judge cannot read this from the editor, so the board says the figures are the room's own word
   - id: stage.groups-reveal
     area: stage
     title: Who are you with?
@@ -2856,8 +2903,8 @@ surfaces:
     root: data-surface
     reach:
       - >-
-          a word cloud, cards, feed, scale, choice, stars, NPS, number or score board on stage, for
-          every phone in the session room
+          a word cloud, cards, feed, scale, choice, stars, NPS, number, score board, prediction or
+          asked-or-warned question on stage, for every phone in the session room
     holds:
       - the activity's question
       - >-
@@ -2865,7 +2912,9 @@ surfaces:
           button per number (scale, with its keyword under it when the scale has one per number;
           NPS, 0 to 10); five star buttons (stars); a lettered button per choice, toggled then sent
           with Send when more than one is allowed (choice); a number box with its unit and Send
-          (number); or a multi-line box for the score line with Send (score board)
+          (number); a multi-line box for the score line with Send (score board); the three answers of a
+          prediction as lettered buttons (lane A, lane B, a tie); or, for asked or warned, a row per
+          lane with Asked or warned, Did not and Did not see, and Send once both lanes have one
       - >-
           Sent with the answer counted and "You can change it until the poll closes", Sending… or
           Retrying, or Not sent; once the capture stops, "The poll is closed"

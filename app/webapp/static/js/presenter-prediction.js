@@ -1,0 +1,33 @@
+// /presenter — a prediction's reveal on its capture card: once the capture is stopped (the question
+// is closed), the facilitator picks what the judge's summary says, and the stage shows the room's split
+// beside it. Taking it off again is one click; nothing here opens or closes the question (Space does).
+
+export const isPrediction = (it) => !!(it && it.kind === 'activity' && it.type === 'prediction');
+
+const VERDICTS = [['a', 'Lane A broke fewer'], ['b', 'Lane B broke fewer'], ['tie', 'A tie']];
+const NOTE = {
+  open: 'Stop the capture to close the question, then reveal what the judge said.',
+  ready: "Pick what the judge's summary says: which lane broke fewer old behaviours.",
+  shown: 'On the stage now. Pick another to correct it, or hide it.',
+};
+
+/** Build the reveal row under the capture button of the prediction item on `body`. */
+export function buildPrediction(body, live) {
+  body.insertAdjacentHTML('beforeend',
+    '<div class="p-reveal" data-surface="presenter.prediction"><p class="small muted p-cap-counts" data-revealnote></p>' +
+    '<div class="p-timer-actions">' +
+    VERDICTS.map(([v, label]) => `<button type="button" class="button-surface" data-verdict="${v}" data-track="live.prediction-reveal-${v}">${label}</button>`).join('') +
+    '<button type="button" class="button-surface" data-verdict="clear" data-track="live.prediction-hide">Hide verdict</button></div></div>');
+  body.querySelectorAll('[data-verdict]').forEach((b) => b.addEventListener('click', () => live.send('prediction_reveal', b.dataset.verdict)));
+}
+
+/** Enable the buttons only while the question is closed, and mark the verdict on the stage. */
+export function drawPrediction(body, c) {
+  const stopped = !!(c && c.stopped);
+  const shown = c ? c.reveal : null;
+  body.querySelector('[data-revealnote]').textContent = !stopped ? NOTE.open : shown ? NOTE.shown : NOTE.ready;
+  body.querySelectorAll('[data-verdict]').forEach((b) => {
+    b.disabled = !stopped || (b.dataset.verdict === 'clear' && !shown);
+    if (b.dataset.verdict !== 'clear') b.setAttribute('aria-pressed', String(b.dataset.verdict === shown));
+  });
+}

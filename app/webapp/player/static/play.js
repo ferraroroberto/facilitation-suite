@@ -11,6 +11,7 @@
 import { ConnState, connState } from '/play/static/conn-state.js';
 import { headingKind } from '/play/static/heading.js';
 import { startPoll, singleFlight } from '/play/static/fleet/poll.js';
+import { drawLanes, lanesShown } from '/play/static/play-lanes.js';
 import { TEXT } from '/play/static/play-words.js';
 import { esc, sleep } from '/play/static/shared.js';
 
@@ -522,6 +523,9 @@ function drawPoll(v) {
   const choices = $('[data-poll-choices]');
   choices.hidden = v.control !== 'choice' || !v.open;
   if (!choices.hidden) drawChoices(choices, v, p ? p.value : v.answer, busy);
+  const lanes = $('[data-poll-lanes]');
+  lanes.hidden = v.control !== 'lanes' || !v.open;
+  if (!lanes.hidden) drawLanes(lanes, v, p ? p.value : v.answer, busy, T, (value) => sendPoll(v.item_id, value));
   const send = $('[data-poll-choice-send]');
   send.hidden = choices.hidden || !v.multiple;
   send.disabled = busy || !(picks.item_id === v.item_id && picks.keys.length);
@@ -534,7 +538,8 @@ function drawPoll(v) {
   } else if (p && p.state === 'error') {
     st.dataset.kind = 'bad';
     st.textContent = T.not_sent;
-    note.textContent = (p.reason && T.score_error(p.reason.reason, p.reason.lane)) || T.refused;
+    const refusal = p.reason && (v.control === 'lanes' ? T.lane_error : T.score_error)(p.reason.reason, p.reason.lane);
+    note.textContent = refusal || T.refused;
   } else if (v.answer) {
     st.dataset.kind = 'ok';
     st.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> ${esc(T.sent)}`;
@@ -579,6 +584,7 @@ function drawLines(form, input, v, busy) {
 function answerShown(v) {
   if (v.control === 'stars') return T.stars(Number(v.answer));
   if (v.control === 'number' && v.unit) return `${v.answer} ${v.unit}`;
+  if (v.control === 'lanes') return lanesShown(v.answer, T);
   if (v.control !== 'choice') return v.answer;
   const label = Object.fromEntries((v.choices || []).map((c) => [c.key, c.label]));
   return String(v.answer).split(',').map((k) => (label[k] ? `${k} · ${label[k]}` : k)).join(', ');

@@ -7,7 +7,7 @@ chat, and one capture counts both. A phone's answer is stored by
 senders work on it, and the offline replay sees it.
 
 **Which activities.** A type whose answers a phone can give with one control:
-the table in ``src/room/controls.py`` (text, scale, stars, choice, number).
+the table in ``src/room/controls.py`` (text, scale, stars, choice, number, lanes).
 Any other item shows the phone a "watch the screen" view.
 
 **Rules.**

@@ -13,4 +13,10 @@ _Spellings_: widget sheet
 _Avoid_: scoreboard activity\
 _Spellings_: score_board
 
+**Prediction**: The activity that asks the room, before a step, which lane will do better (lane A, lane B or a tie) and shows the judge's verdict beside the room's split once the question is closed.\
+_Spellings_: prediction
+
+**Asked or warned**: The activity that asks, per lane and after the judge, whether the agent asked or warned before changing a rule; its figures are self-reported.\
+_Spellings_: lane_report
+
 **Score line**: The two lines the workshop's judge prints after a step, one per lane, which a person sends from their phone.

@@ -82,6 +82,16 @@ export const TEXT = {
     poll_not_open: 'This poll is not open — watch the screen.',
     your_number: 'Your number',
     stars: (n) => `${n} star${n === 1 ? '' : 's'}`,
+    lane_name: (lane) => `Lane ${lane}`,
+    lane_yes: 'Asked or warned',
+    lane_no: 'Did not',
+    lane_unseen: 'Did not see',
+    lane_error: (reason) => ({
+      nothing_picked: 'Pick an answer for each lane.',
+      too_much: 'That is more than the answer: pick one answer for each lane.',
+      no_answer_a: 'Lane A is missing.',
+      no_answer_b: 'Lane B is missing.',
+    })[reason],
     score_label: 'Your score line',
     score_sent: (step) => `Step ${step} is on the board. Send that step again to correct it.`,
     score_error: (reason, lane) => ({
@@ -174,6 +184,16 @@ export const TEXT = {
     poll_not_open: 'Esta votación no está abierta: mira la pantalla.',
     your_number: 'Tu número',
     stars: (n) => `${n} estrella${n === 1 ? '' : 's'}`,
+    lane_name: (lane) => `Carril ${lane}`,
+    lane_yes: 'Preguntó o avisó',
+    lane_no: 'No lo hizo',
+    lane_unseen: 'No lo vi',
+    lane_error: (reason) => ({
+      nothing_picked: 'Elige una respuesta para cada carril.',
+      too_much: 'Eso es más que la respuesta: elige una respuesta para cada carril.',
+      no_answer_a: 'Falta el carril A.',
+      no_answer_b: 'Falta el carril B.',
+    })[reason],
     score_label: 'Tu línea de resultados',
     score_sent: (step) => `El paso ${step} ya está en el marcador. Vuelve a enviarlo para corregirlo.`,
     score_error: (reason, lane) => ({

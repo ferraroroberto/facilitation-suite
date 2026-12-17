@@ -65,6 +65,9 @@ class ScoreLineError(ValueError):
         self.code, self.lane = code, lane.upper()
 
 
+LineError = ScoreLineError  # the name the phone control (src/room/controls.py) catches for a type with parse_line
+
+
 def _number(text: str) -> int:
     return int(re.sub(r"\D", "", text))
 

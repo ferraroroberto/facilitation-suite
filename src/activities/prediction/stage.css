@@ -1,0 +1,20 @@
+/* Prediction: a bar per answer; once the verdict is revealed the right one is in full colour and the others step back. */
+.stage-canvas .pr { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.stage-canvas .pr-head { display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
+.stage-canvas .pr-step { font-size: 30px; font-weight: 700; color: var(--st-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.stage-canvas .pr-verdict { margin: 0; font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 56px; line-height: 1.1; }
+.stage-canvas .pr-right { margin: 0; font-size: 34px; color: var(--st-muted); }
+.stage-canvas .pr-bars { display: flex; flex-direction: column; gap: 22px; }
+.stage-canvas .pr-row { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 24px; }
+.stage-canvas .pr-key {
+  width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 44px; font-weight: 700; color: #ffffff; background: var(--st-c3);
+}
+.stage-canvas .pr-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stage-canvas .pr-label { font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 40px; line-height: 1.1; overflow-wrap: anywhere; }
+.stage-canvas .pr-track { display: block; height: 30px; border-radius: 15px; background: color-mix(in srgb, var(--st-muted) 15%, transparent); overflow: hidden; }
+.stage-canvas .pr-fill { display: block; height: 100%; width: 0; border-radius: 15px; background: var(--st-c3); transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1), background 300ms; }
+.stage-canvas .pr-names { font-size: 20px; color: var(--st-muted); min-height: 1.2em; }
+.stage-canvas .pr-count { min-width: 180px; text-align: right; font-size: 44px; font-weight: 700; }
+.stage-canvas .pr[data-revealed] .pr-row:not(.right) { opacity: 0.45; }
+.stage-canvas .pr[data-revealed] .pr-row.right .pr-label { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }

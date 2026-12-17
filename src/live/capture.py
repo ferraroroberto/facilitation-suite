@@ -61,6 +61,8 @@ from src.room.model import ROOM_SOURCE
 logger = logging.getLogger(__name__)
 
 CAPTURES_FILE = "captures.json"
+PREDICTION = "prediction"  # the type whose stopped capture the facilitator reveals a verdict on
+VERDICTS = ("a", "b", "tie")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -71,6 +73,8 @@ class CaptureService:
         self.hidden: set[int] = set()
         # Places fixed by hand on the presenter (map): message id → GeoNames id.
         self.places: dict[int, str] = {}
+        # A prediction's revealed verdict (``a``, ``b`` or ``tie``) by item id: what the judge said, set by hand.
+        self.reveals: dict[str, str] = {}
         # Rehearsal: the facilitator's own messages count. Deliberately not persisted.
         self.count_own = False
         self._push = PushLatch()
@@ -93,6 +97,8 @@ class CaptureService:
                         lambda h, a: self.set_excluded(_name(a), True), arg="name", stream_deck=False))
         register(Action("include_sender", "Count an excluded chat sender again",
                         lambda h, a: self.set_excluded(_name(a), False), arg="name", stream_deck=False))
+        register(Action("prediction_reveal", "Reveal a prediction's verdict (a, b, tie) or hide it (clear)",
+                        lambda h, a: self.reveal(a), arg="verdict", stream_deck=False))
         register(Action("capture_count_own", "Count my own chat messages (rehearsal) on/off",
                         lambda h, a: self.toggle_count_own(), stream_deck=False))
 
@@ -129,7 +135,13 @@ class CaptureService:
     def result(self, item: dict[str, Any]) -> Optional[dict[str, Any]]:
         if item.get("kind") != "activity" or not item.get("type"):
             return None
-        return result_for(item["type"], item.get("options") or {}, self.messages_for(item["id"]))
+        return result_for(item["type"], self._options_of(item), self.messages_for(item["id"]))
+
+    def _options_of(self, item: dict[str, Any]) -> dict[str, Any]:
+        """The item's options, with a prediction's revealed verdict, so every re-aggregation of its
+        frozen record (Results, the offline replay) still has it."""
+        verdict = self.reveals.get(item["id"])
+        return {**(item.get("options") or {}), "revealed": verdict} if verdict else dict(item.get("options") or {})
 
     def state_fields(self) -> dict[str, Any]:
         self._load()
@@ -149,6 +161,7 @@ class CaptureService:
                 "room": sum(1 for m in counted if m.get("source") == ROOM_SOURCE), "hidden": len(hidden_in),
                 "excluded": len(left_out),
                 "result": self.result(cur) if parser(cur["type"] or "") else None,
+                "reveal": self.reveals.get(cur["id"]),
             }
         return out
 
@@ -248,6 +261,27 @@ class CaptureService:
                 self._freeze(item)
         self.live.commit()
 
+    def reveal(self, verdict: Optional[str]) -> None:
+        """Show the judge's verdict beside a prediction's split (``a``, ``b``, ``tie``), or take it
+        off the stage again (``clear``). Only once the question is closed, so nobody answers after
+        seeing a result; the frozen record is made again so the files match the stage."""
+        cur = self.live.current()
+        if not cur or cur.get("type") != PREDICTION or not cur.get("capture"):
+            raise LiveError(409, "not_a_prediction", "A verdict is revealed on a prediction — this item is not one")
+        if not is_stopped(self.status(cur["id"])):
+            raise LiveError(409, "prediction_open", "Stop the capture first: the question closes before the verdict shows")
+        if verdict == "clear":
+            self.reveals.pop(cur["id"], None)
+        elif verdict in VERDICTS:
+            self.reveals[cur["id"]] = str(verdict)
+        else:
+            raise LiveError(422, "bad_argument", "the verdict is a, b, tie or clear")
+        logger.info("ℹ️ prediction %s: verdict %s", cur["id"], self.reveals.get(cur["id"], "hidden"))
+        self.live.event("prediction_reveal", item_id=cur["id"], verdict=self.reveals.get(cur["id"]))
+        self._save()
+        self._freeze(cur)
+        self.live.commit()
+
     def toggle_count_own(self) -> None:
         """The presenter's rehearsal switch: the facilitator's own messages count while on."""
         self.count_own = not self.count_own
@@ -319,7 +353,7 @@ class CaptureService:
         if self.live.session_id == self._session:
             return
         self._session = self.live.session_id
-        self.windows, self.hidden, self.places = {}, set(), {}
+        self.windows, self.hidden, self.places, self.reveals = {}, set(), {}, {}
         d = self._dir()
         if d is None or not (d / CAPTURES_FILE).is_file():
             return
@@ -328,6 +362,7 @@ class CaptureService:
             self.windows = {k: [list(w) for w in v] for k, v in (data.get("windows") or {}).items()}
             self.hidden = {int(x) for x in data.get("hidden") or []}
             self.places = {int(k): str(v) for k, v in (data.get("places") or {}).items()}
+            self.reveals = {str(k): str(v) for k, v in (data.get("reveals") or {}).items() if v in VERDICTS}
         except (OSError, ValueError, TypeError) as exc:
             logger.warning("⚠️ %s unreadable (%s) — captures start empty", CAPTURES_FILE, exc)
 
@@ -344,7 +379,8 @@ class CaptureService:
             return
         try:
             atomic_write_text(d / CAPTURES_FILE, json.dumps({"windows": self.windows, "hidden": sorted(self.hidden),
-                                                          "places": {str(k): v for k, v in self.places.items()}}, indent=1))
+                                                          "places": {str(k): v for k, v in self.places.items()},
+                                                          "reveals": self.reveals}, indent=1))
         except OSError as exc:
             self.live.write_failed(CAPTURES_FILE, exc)
             return
@@ -359,7 +395,7 @@ class CaptureService:
         if path is None:
             return
         frozen = {
-            "item": item, "frozen_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "item": {**item, "options": self._options_of(item)}, "frozen_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "windows": self.windows.get(item["id"], []),
             "answers": frozen_answers(item, self.messages_for(item["id"], include_hidden=True), self.hidden, self.excluded()),
             "result": self.result(item), "names": self.live.names,

@@ -12,6 +12,8 @@ are counted the same way:
 | ``scale`` | ``scale`` | a button per number, its keyword under it | ``"4"`` |
 | ``nps`` | ``scale`` | a button per number, 0 to 10 | ``"9"`` |
 | ``stars`` | ``stars`` | five star buttons | ``"4"`` |
+| ``prediction`` | ``choice`` | the item's three answers (lane A, lane B, a tie) as lettered buttons | ``"A"``, ``"B"``, ``"C"`` |
+| ``lane_report`` | ``lanes`` | per lane, a button for yes, no and did not see, and Send | ``"A yes B no"`` |
 | ``choice`` | ``choice`` | a lettered button per choice (several and Send when the item allows more than one) | ``"A"``, ``"B,D"`` |
 | ``number`` | ``number`` | a number box with the unit, in the item's range | ``"42"``, ``"3.5"`` |
 
@@ -33,7 +35,7 @@ from src.errors import DomainError
 PHONE_CONTROLS = {
     "word_cloud": "text", "cards": "text", "feed": "text",
     "scale": "scale", "nps": "scale", "stars": "stars", "choice": "choice", "number": "number",
-    "score_board": "text",
+    "score_board": "text", "prediction": "choice", "lane_report": "lanes",
 }
 MAX_TEXT = {"word_cloud": 80}  # a word cloud entry is a word or a phrase, never a sentence
 MAX_SENTENCE = 280  # a card or a feed bubble: one sentence or two
@@ -95,6 +97,8 @@ def fields(item: dict[str, Any]) -> dict[str, Any]:
         return {"min": lo, "max": hi, "unit": str(_options(item).get("unit") or "")}
     kind = str(item.get("type") or "")
     mod = parser(kind)
+    if control == "lanes":
+        return {"lanes": list(mod.LANE_IDS), "answers": list(mod.ANSWERS)}
     if hasattr(mod, "parse_line"):
         return {"max_length": mod.MAX_LINE, "multiline": True}
     return {"max_length": MAX_TEXT.get(kind, MAX_SENTENCE)}
@@ -135,7 +139,7 @@ def _checked_line(mod: Any, value: Any) -> str:
     code the phone says in the session's language."""
     try:
         mod.parse_line(str(value or ""))
-    except mod.ScoreLineError as exc:
+    except mod.LineError as exc:
         raise PollError(422, "bad_value", str(exc), {"reason": exc.code, "lane": exc.lane}) from exc
     return " ".join(str(value).split())
 

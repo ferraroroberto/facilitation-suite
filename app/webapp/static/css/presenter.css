@@ -355,3 +355,5 @@
 .p-cop-actions .button-surface, .p-cop-actions .button-tint { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: var(--control-h); text-decoration: none; }
 .p-cop-help summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--font-body-sm); font-weight: 600; color: var(--accent-text); }
 .p-cop-help-body p { margin: 0 0 var(--space-xs); }
+.p-reveal { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); }
+.p-reveal [data-verdict][aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
