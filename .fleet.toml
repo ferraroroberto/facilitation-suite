@@ -753,8 +753,8 @@ reason = "every size outside 16/18/20/24 is on the projector stage or in the pre
 [[design.accepted]]
 check  = "dark-track-fill"
 target = "src/activities/choice/stage.css"
-detail = "2 rule(s) whose background is not statically resolvable, so not measured against the dark card (1 measured): src/activities/choice/stage.css:12 .stage-canvas .ch-track; src/activities/stars/stage.css:11 .stage-canvas .stv-track"
-reason = "checked by hand: both tracks are on the projector stage, which follows the session theme (light, --st-bg #f2f2f2) and has no dark palette or card, so there is no dark card for them to read as a hole in"
+detail = "3 rule(s) whose background is not statically resolvable, so not measured against the dark card (1 measured): src/activities/choice/stage.css:12 .stage-canvas .ch-track; src/activities/prediction/stage.css:15 .stage-canvas .pr-track; src/activities/stars/stage.css:11 .stage-canvas .stv-track"
+reason = "checked by hand: all three tracks are on the projector stage, which follows the session theme (light, --st-bg #f2f2f2) and has no dark palette or card, so there is no dark card for them to read as a hole in"
 
 # The detail names the sites, so this accepts the one line that holds the marks and nothing else: a
 # new emoji anywhere in the app, or a move of that line, raises the finding again.

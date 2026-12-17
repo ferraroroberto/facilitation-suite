@@ -1,7 +1,7 @@
 /* Prediction: a bar per answer; once the verdict is revealed the right one is in full colour and the others step back. */
 .stage-canvas .pr { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
 .stage-canvas .pr-head { display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
-.stage-canvas .pr-step { font-size: 30px; font-weight: 700; color: var(--st-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.stage-canvas .pr-step { font-size: 30px; font-weight: 700; color: var(--st-muted); }
 .stage-canvas .pr-verdict { margin: 0; font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 56px; line-height: 1.1; }
 .stage-canvas .pr-right { margin: 0; font-size: 34px; color: var(--st-muted); }
 .stage-canvas .pr-bars { display: flex; flex-direction: column; gap: 22px; }
