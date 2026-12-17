@@ -12,7 +12,7 @@ import { createStage, applyTheme, clock } from '/static/js/stage-render.js';
 import { initUsageLog } from '/static/_vendored/usage-log/usage-log.js';
 import { isQuiz, buildQuiz, drawQuiz, tickQuiz } from '/static/js/presenter-quiz.js';
 import { isForm, buildForm } from '/static/js/presenter-form.js';
-import { isPrediction, buildPrediction, drawPrediction } from '/static/js/presenter-prediction.js';
+import { buildPrediction, drawPrediction } from '/static/js/presenter-prediction.js';
 import { senderKey, drawExcluded } from '/static/js/presenter-excluded.js';
 import { drawCopilot, copilotChip } from '/static/js/presenter-copilot.js';
 import { SOURCE_NAMES, sourceOf, sourceName } from '/static/js/chat-source.js';
@@ -335,7 +335,7 @@ function drawItemCard(cur, s) {
         `<p class="small p-cap-counts p-cap-left" data-capleft hidden></p>` +
         `<button type="button" class="button-primary p-cap-btn" data-captoggle data-track="live.capture-toggle"></button>`);
       body.querySelector('[data-captoggle]').addEventListener('click', () => live.send('capture_toggle'));
-      if (isPrediction(cur)) buildPrediction(body, live);
+      buildPrediction(body, cur, live);
     }
     if (quiz) buildQuiz(body, quizHost);
     if (form) buildForm(body, cur, { copyText });
@@ -365,12 +365,8 @@ function drawItemCard(cur, s) {
       body.appendChild(countOwnSwitch(!!s.count_own, 'Count my own messages (rehearsal)'));
     }
   }
-  const sw = body.querySelector('[data-names]');
-  if (sw) setSwitch(sw, !!s.names);
-  const own = body.querySelector('[data-count-own]');
-  if (own) setSwitch(own, !!s.count_own);
-  if (cap) drawCapture(body, s.capture);
-  if (cap && isPrediction(cur)) drawPrediction(body, s.capture);
+  [['[data-names]', s.names], ['[data-count-own]', s.count_own]].forEach(([sel, on]) => { const el = body.querySelector(sel); if (el) setSwitch(el, !!on); });
+  if (cap) { drawCapture(body, s.capture); drawPrediction(body, s.capture); }
   if (quiz) drawQuiz(body, s.quiz, live);
   if (t) tickItemTimer(cur, s);
 }

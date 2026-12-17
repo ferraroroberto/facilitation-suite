@@ -11,8 +11,9 @@ const NOTE = {
   shown: 'On the stage now. Pick another to correct it, or hide it.',
 };
 
-/** Build the reveal row under the capture button of the prediction item on `body`. */
-export function buildPrediction(body, live) {
+/** Build the reveal row under the capture button when `cur` is a prediction item. */
+export function buildPrediction(body, cur, live) {
+  if (!isPrediction(cur)) return;
   body.insertAdjacentHTML('beforeend',
     '<div class="p-reveal" data-surface="presenter.prediction"><p class="small muted p-cap-counts" data-revealnote></p>' +
     '<div class="p-timer-actions">' +
@@ -21,8 +22,9 @@ export function buildPrediction(body, live) {
   body.querySelectorAll('[data-verdict]').forEach((b) => b.addEventListener('click', () => live.send('prediction_reveal', b.dataset.verdict)));
 }
 
-/** Enable the buttons only while the question is closed, and mark the verdict on the stage. */
+/** Enable the buttons only while the question is closed, and mark the verdict on the stage (nothing on other items). */
 export function drawPrediction(body, c) {
+  if (!body.querySelector('.p-reveal')) return;
   const stopped = !!(c && c.stopped);
   const shown = c ? c.reveal : null;
   body.querySelector('[data-revealnote]').textContent = !stopped ? NOTE.open : shown ? NOTE.shown : NOTE.ready;
