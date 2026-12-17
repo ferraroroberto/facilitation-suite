@@ -13,7 +13,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app.webapp.errors import AppError
+from app.webapp.errors import AppError, require_local
 from app.webapp.route_pools import SESSION_WORK, run_on
 from src.atomic_write import atomic_write_text
 from src.groups import roster as rs
@@ -60,6 +60,7 @@ def get_groups(request: Request, sid: str) -> dict[str, Any]:
 
 @router.post("/roster")
 def import_roster(request: Request, sid: str, body: RosterBody) -> dict[str, Any]:
+    require_local(request, "The roster import reads a file on this PC")
     folder = _folder(request, sid)
     rs.import_roster(folder, Path(body.path.strip().strip('"')))
     return rs.payload(folder)

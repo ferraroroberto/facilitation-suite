@@ -67,6 +67,8 @@ def list_sessions(request: Request) -> dict[str, Any]:
 
 @router.post("", status_code=201)
 def create_session(request: Request, body: NewSession) -> dict[str, Any]:
+    if body.root:
+        require_local(request, "A session folder outside the session root can only be named on this PC")
     st = store(request)
     try:
         look = defaults.load(request.app.state.config)  # a new session starts from the global defaults
@@ -80,6 +82,7 @@ def create_session(request: Request, body: NewSession) -> dict[str, Any]:
 
 @router.post("/add", status_code=201)
 def add_existing(request: Request, body: AddExisting) -> dict[str, Any]:
+    require_local(request, "A session folder on this PC can only be added from this PC")
     st = store(request)
     return st.summary(st.add_existing(body.path))
 
@@ -217,7 +220,10 @@ class AudioBody(BaseModel):
 
 @router.post("/{sid}/audio")
 def import_audio(request: Request, sid: str, body: AudioBody) -> dict[str, Any]:
-    """Copy a music file into the session's ``audio/`` (the Plan tab's Music picker)."""
+    """Copy a music file into the session's ``audio/`` (the Plan tab's Music picker).
+
+    It reads a file on this PC, so only this PC may ask (like the file picker)."""
+    require_local(request, "The music import reads a file on this PC")
     return library.import_audio(store(request).folder(sid), Path(body.path.strip().strip('"')))
 
 
@@ -256,6 +262,7 @@ def pin(request: Request, sid: str) -> dict[str, Any]:
 @router.post("/{sid}/open")
 def open_in_explorer(request: Request, sid: str, body: OpenTarget) -> dict[str, str]:
     """Open the folder (Explorer), session.yaml or playbook.md (default editor) on this PC."""
+    require_local(request, "Files open on this PC only")
     folder = store(request).folder(sid)
     target = {"folder": folder, "yaml": folder / "session.yaml", "playbook": folder / PLAYBOOK_FILE}[body.what]
     if body.what == "playbook" and not target.is_file():

@@ -20,7 +20,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app.webapp.errors import AppError
+from app.webapp.errors import AppError, require_local
 from app.webapp.route_pools import SESSION_WORK, run_on
 from src.activities.rebuild import backups
 from src.atomic_write import atomic_write_text
@@ -317,6 +317,7 @@ def open_scores(request: Request, sid: str) -> FileResponse:
 
 @router.post("/reconcile")
 def reconcile(request: Request, sid: str, body: ReconcileBody) -> dict[str, Any]:
+    require_local(request, "The chat reconciliation reads a file on this PC")
     folder, _ = _load(request, sid)
     path = Path(body.path.strip().strip('"'))
     if not path.is_file():

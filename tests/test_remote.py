@@ -85,6 +85,28 @@ def test_the_phone_cannot_manage_the_remote_or_the_pc(app) -> None:
         assert phone.post("/api/chat/messages", json={"messages": []}, headers=auth).json()["error"]["code"] == "local_only"
 
 
+def test_the_phone_cannot_name_a_file_or_folder_on_the_pc(app, tmp_path) -> None:
+    token = _token(app)
+    auth = {"Authorization": f"Bearer {token}"}
+    with TestClient(app, client=("127.0.0.1", 50000)) as pc:
+        sid = pc.post("/api/sessions", json={"title": "Probe", "workshop": "w"}).json()["id"]
+    elsewhere = str(tmp_path / "elsewhere")
+    refused = {
+        "add": ("/api/sessions/add", {"path": elsewhere}),
+        "create elsewhere": ("/api/sessions", {"title": "P2", "workshop": "w", "root": elsewhere}),
+        "music": (f"/api/sessions/{sid}/audio", {"path": elsewhere}),
+        "roster": (f"/api/sessions/{sid}/roster", {"path": elsewhere}),
+        "reconcile": (f"/api/sessions/{sid}/reconcile", {"path": elsewhere}),
+        "open": (f"/api/sessions/{sid}/open", {"what": "folder"}),
+    }
+    with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as phone:
+        for name, (path, body) in refused.items():
+            assert phone.post(path, json=body, headers=auth).json()["error"]["code"] == "local_only", name
+        # a session under the session root is still the phone's to create
+        assert phone.post("/api/sessions", json={"title": "P3", "workshop": "w"}, headers=auth).status_code == 201
+    assert not (tmp_path / "elsewhere").exists()
+
+
 def test_a_page_of_another_site_cannot_act_on_this_pc(app) -> None:
     own = {"origin": "https://127.0.0.1:8449"}
     other = {"origin": "https://elsewhere.example"}
