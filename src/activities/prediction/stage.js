@@ -1,5 +1,5 @@
 // Prediction on the stage: one bar per answer (lane A, lane B, a tie) with its count and share.
-// Once the facilitator reveals the judge's verdict, it shows above the bars, the bar that was
+// Once the facilitator reveals the judge's verdict, it shows beside the bars, the bar that was
 // right is in full colour and the others step back, so the room's split and the result read together.
 
 import { esc } from '/static/js/ui.js';
@@ -17,8 +17,8 @@ export function render(body, result, ctx) {
   const sig = JSON.stringify(bars.map((b) => [b.key, b.label]));
   let host = body.querySelector('.pr');
   if (!host || host.dataset.sig !== sig) {
-    body.innerHTML = '<div class="pr"><div class="pr-head"><span class="pr-step" data-step></span>' +
-      '<p class="pr-verdict" data-verdict hidden></p><p class="pr-right" data-right hidden></p></div><div class="pr-bars"></div></div>';
+    body.innerHTML = '<div class="pr"><div class="pr-bars"></div><div class="pr-head"><span class="pr-step" data-step></span>' +
+      '<p class="pr-verdict" data-verdict hidden></p><p class="pr-right" data-right hidden></p></div></div>';
     host = body.querySelector('.pr');
     host.dataset.sig = sig;
     host.querySelector('.pr-bars').innerHTML = bars.map((b) => '<div class="pr-row">' +

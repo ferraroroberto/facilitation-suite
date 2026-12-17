@@ -2580,7 +2580,7 @@ surfaces:
     holds:
       - the step, and a bar per answer (lane A, lane B, a tie) with its count and share
       - >-
-          once the verdict is revealed: which lane broke fewer old behaviours (or a tie) above the bars,
+          once the verdict is revealed: which lane broke fewer old behaviours (or a tie) in a panel beside the bars,
           how many guessed it, the right bar in full colour and the others dimmed
     states:
       - before the reveal, no verdict is shown
