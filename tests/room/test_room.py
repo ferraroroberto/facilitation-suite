@@ -104,3 +104,11 @@ def test_a_closed_room_takes_no_more_members_on_replay() -> None:
                 {"op": "join", "player_id": "p1", "name": "", "secret": "s"}):
         room.apply(rec)
     assert not room.open and room.members == {}
+
+
+def test_a_member_check_refuses_every_secret_but_its_own() -> None:
+    room = Room("r1", pin="123456")
+    room.apply({"op": "join", "player_id": "p1", "name": "Ana", "secret": "s3cret-value"})
+    assert room.check("p1", "s3cret-value") is None
+    for other in (None, "", "s3cret-valu", "s3cret-value!", "ñ" * 12):  # compared in constant time, never raises
+        assert room.check("p1", other) == "unknown_player", other

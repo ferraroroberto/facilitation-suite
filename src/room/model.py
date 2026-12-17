@@ -16,6 +16,7 @@ on replay of ``live/room.jsonl`` alike. Records (every one also carries
 
 from __future__ import annotations
 
+import hmac
 import logging
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -81,7 +82,8 @@ class Room:
     def check(self, player_id: str, secret: Optional[str]) -> Optional[str]:
         """``None`` when the member may act, else ``CLOSED`` or ``UNKNOWN_MEMBER``."""
         m = self.members.get(player_id)
-        if m is None or secret != m.secret:
+        # Constant time: the secret arrives from the public internet.
+        if m is None or secret is None or not hmac.compare_digest(secret.encode(), m.secret.encode()):
             return UNKNOWN_MEMBER
         return CLOSED if self.closed else None
 
