@@ -693,8 +693,8 @@ why        = "while the OBS feature is on and OBS is not answering, reconnects w
 [[request_budget.loops]]
 path       = "src/tunnel.py"
 function   = "Tunnel.supervise"
-interval_s = 30
-why        = "respawns the quiz tunnel process when it dies, backing off from 30 s to 5 min; a live check starts nothing"
+interval_s = 5
+why        = "follows webapp/tunnel_switch.json so App Launcher can open and close the quiz tunnel without a restart, and respawns a cloudflared that dies while switched on (30 s, doubling to 5 min); a local file read, never a request"
 
 [[request_budget.loops]]
 path       = "app/tray/overlay/__main__.py"

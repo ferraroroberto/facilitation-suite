@@ -2,16 +2,21 @@
 
 ``webapp/cloudflared.yml`` (gitignored; template ``webapp/cloudflared.sample.yml``)
 maps the public hostname (``quiz.<domain>``) to the player listener on
-``127.0.0.1:<quiz.public_port>``. When that file exists, the tray runs
+``127.0.0.1:<quiz.public_port>``. When that file exists, the tray can run
 ``cloudflared tunnel --config webapp/cloudflared.yml --metrics 127.0.0.1:8452 run``
-as an **owned-and-cycled** child (project-scaffolding ``docs/windows-tray.md``):
+as an **owned-and-cycled** child (project-scaffolding ``docs/windows-tray.md``),
+**off by default**: it runs only while ``webapp/tunnel_switch.json`` is on
+(``src/tunnel_switch.py``, written by App Launcher's Settings > Security) and the
+public quiz link is on, and the supervisor checks both every few seconds:
+
+- switched off, the running cloudflared is stopped; switched on, it is started;
 
 - it lives in the tray's process tree, so ``tray.bat --restart``'s subtree kill
   takes it down with the tray, and ``Quit`` stops it;
 - before spawning, the tray ends any cloudflared still running **this** config
   (an orphan whose tray died) — matched by its command line, never by name, so
   the fleet's other tunnels (their own configs) are never touched;
-- if it exits, the tray starts it again (30 s, doubling to 5 min).
+- if it exits while wanted, the tray starts it again (30 s, doubling to 5 min).
 
 ``--metrics`` puts cloudflared's own readiness endpoint on a fixed loopback
 port: ``GET /ready`` answers 200 once the tunnel holds an edge connection and
@@ -27,13 +32,16 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
 
 import yaml
 
+from src import tunnel_switch
 from src.no_window import NO_WINDOW
 from src.process_stop import stop_process
 from src.write_target import outside_code
@@ -127,6 +135,7 @@ class Tunnel:
         self.proc: Optional[subprocess.Popen[bytes]] = None
         self._stop = threading.Event()
         self._lock = threading.Lock()
+        self._started_at = 0.0
 
     def running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
@@ -163,30 +172,56 @@ class Tunnel:
             self.proc = subprocess.Popen(self.command(binary), cwd=str(PROJECT_ROOT), stdin=subprocess.DEVNULL,
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                          creationflags=NO_WINDOW)
+            self._started_at = time.monotonic()
             logger.info("✅ tunnel: cloudflared started (pid %d, %s, readiness on %s:%d/ready)",
                         self.proc.pid, self.path.name, METRICS_HOST, METRICS_PORT)
             return True
 
-    def supervise(self) -> None:
-        """Start, then restart cloudflared whenever it exits, until ``stop()`` (run it in a thread)."""
-        if not self.start():
-            return
+    def supervise(self, wanted: Callable[[], bool]) -> None:
+        """Keep cloudflared up while ``wanted()`` and down otherwise, until ``stop()`` (run it in a thread)."""
         delay = RESPAWN_FIRST_S
-        while not self._stop.wait(RESPAWN_FIRST_S):
-            proc = self.proc
-            if proc is None or proc.poll() is None:
+        next_start = 0.0
+        while not self._stop.is_set():
+            try:
+                delay, next_start = self._reconcile(wanted(), delay, next_start)
+            except Exception as exc:  # noqa: BLE001 — the loop must outlive one bad pass
+                logger.warning("⚠️ tunnel: reconcile failed: %s", exc)
+            self._stop.wait(tunnel_switch.RECONCILE_SECONDS)
+
+    def _reconcile(self, wanted: bool, delay: float, next_start: float) -> tuple[float, float]:
+        """One supervisor beat; returns the respawn ``delay`` and the earliest next start."""
+        now = time.monotonic()
+        proc = self.proc
+        if not wanted:
+            if proc is not None:
+                logger.info("ℹ️ tunnel: switched off — stopping cloudflared")
+                self._halt()
+            return RESPAWN_FIRST_S, 0.0
+        if proc is not None and proc.poll() is None:
+            # Up long enough to count as healthy: the next crash starts the backoff afresh.
+            if now - self._started_at >= RESPAWN_FIRST_S:
                 delay = RESPAWN_FIRST_S
-                continue
+            return delay, next_start
+        if proc is not None:
             logger.warning("⚠️ tunnel: cloudflared exited (code %s) — starting it again in %.0f s "
                            "(its log: %s)", proc.returncode, delay, self.log_file)
-            if self._stop.wait(delay):
-                return
-            self.start()
-            delay = min(delay * 2, RESPAWN_MAX_S)
+            with self._lock:
+                self.proc = None
+            return min(delay * 2, RESPAWN_MAX_S), now + delay
+        if now < next_start:
+            return delay, next_start
+        logger.info("ℹ️ tunnel: switched on — starting cloudflared")
+        if not self.start():
+            return delay, now + RESPAWN_FIRST_S
+        return delay, 0.0
 
     def stop(self) -> None:
         """Stop cloudflared (terminate, then kill after 5 s); no respawn afterwards."""
         self._stop.set()
+        self._halt()
+
+    def _halt(self) -> None:
+        """Stop the running cloudflared, if any, leaving the supervisor free to start it again."""
         with self._lock:
             proc, self.proc = self.proc, None
         if proc is None or proc.poll() is not None:

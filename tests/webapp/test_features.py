@@ -184,4 +184,10 @@ def test_the_tray_starts_no_tunnel_while_the_public_quiz_link_is_off(tmp_path: P
     monkeypatch.setattr(tray_mod, "WATCHDOG_LOG", tmp_path / "watchdog.log")
     on = tray_mod.TrayApp(config_mod.AppConfig(), instance=SimpleNamespace())
     off = tray_mod.TrayApp(config_mod.AppConfig(features={**features.DEFAULTS, "quiz_public": False}), instance=SimpleNamespace())
+    from src import tunnel_switch
+
+    monkeypatch.setattr(tunnel_switch, "tunnel_wanted", lambda: True)
     assert on.tunnel_wanted() is True and off.tunnel_wanted() is False
+    # The switch file is off by default: no tunnel even with the public quiz link on.
+    monkeypatch.setattr(tunnel_switch, "tunnel_wanted", lambda: False)
+    assert on.tunnel_wanted() is False

@@ -44,7 +44,7 @@ from app.tray.watchdog import (
     retry_with_backoff,
 )
 from app.webapp.manager import WebappManager, WebappManagerConfig
-from src import features
+from src import features, tunnel_switch
 from src.config import AppConfig
 from src.logger import log_path
 from src.no_window import NO_WINDOW
@@ -132,11 +132,9 @@ class TrayApp:
     # -- webapp lifecycle ---------------------------------------------------
 
     def tunnel_wanted(self) -> bool:
-        """Whether this tray runs the quiz's Cloudflare tunnel: not while the public quiz link is switched off."""
-        if features.enabled(self.config, "quiz_public"):
-            return True
-        logger.info("ℹ️ tunnel: the public quiz link is switched off in Settings, Available features — not started")
-        return False
+        """Whether the quiz's Cloudflare tunnel should be up now: switched on (webapp/tunnel_switch.json,
+        off by default) and the public quiz link on in Settings, Available features."""
+        return tunnel_switch.tunnel_wanted() and features.enabled(self.config, "quiz_public")
 
     def _on_start_attempt_failed(self, attempt: int, exc: BaseException) -> None:
         self.wd_log(f"webapp start attempt {attempt} failed: {exc}")
@@ -264,8 +262,7 @@ class TrayApp:
         threading.Thread(
             target=self.watchdog.run, args=(self.watchdog_stop,), daemon=True
         ).start()
-        if self.tunnel_wanted():
-            threading.Thread(target=self.tunnel.supervise, name="tunnel", daemon=True).start()
+        threading.Thread(target=self.tunnel.supervise, args=(self.tunnel_wanted,), name="tunnel", daemon=True).start()
 
         menu = Menu(
             MenuItem("Open facilitation-suite", self.open_local, default=True),
