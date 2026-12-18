@@ -41,6 +41,30 @@ def test_this_pc_is_loopback_or_its_own_address() -> None:
     assert not is_local({"client": None, "server": None})
 
 
+FORWARDING_HEADERS = ("x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-host", "cf-connecting-ip",
+                      "true-client-ip", "tailscale-funnel-request", "tailscale-user-login")
+
+
+def test_a_forwarded_request_is_never_this_pc() -> None:
+    """A proxy or tunnel on this PC connects from loopback, so its relayed callers carry a forwarding header."""
+    for name in FORWARDING_HEADERS:
+        headers = [(b"host", b"127.0.0.1:8449"), (name.encode(), b"203.0.113.9")]
+        assert not is_local({"client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8449), "headers": headers}), name
+        assert not is_local({"client": ("100.107.0.1", 1), "server": ("100.107.0.1", 8449), "headers": headers}), name
+    direct = [(b"host", b"127.0.0.1:8449"), (b"user-agent", b"browser")]
+    assert is_local({"client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8449), "headers": direct})
+
+
+def test_a_loopback_request_through_a_proxy_goes_through_the_token_gate(app) -> None:
+    token = _token(app)
+    with TestClient(app, client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc:
+        assert pc.get("/api/settings").status_code == 200
+        relayed = pc.get("/api/settings", headers={"x-forwarded-for": "203.0.113.9"})
+        assert relayed.status_code == 401 and relayed.json()["error"]["code"] == "remote_token_required"
+        paired = pc.get("/api/settings", headers={"x-forwarded-for": "203.0.113.9", "authorization": f"Bearer {token}"})
+        assert paired.status_code == 200
+
+
 def test_with_the_remote_off_other_devices_only_reach_the_open_pages(app) -> None:
     with TestClient(app, client=PHONE) as phone:
         r = phone.get("/api/live")
@@ -223,9 +247,9 @@ def test_remote_access_off_keeps_the_card_on_this_pc(isolated_env: Path, monkeyp
 
 
 def test_this_pc_is_the_loopback_family_and_everyone_else_signs_in() -> None:
-    for host in ("127.0.0.1", "127.0.0.2", "::1", "::ffff:127.0.0.1", "localhost"):
+    for host in ("127.0.0.1", "127.0.0.2", "::1", "::ffff:127.0.0.1"):
         assert is_local({"client": (host, 1), "server": ("192.168.1.20", 8449)}), host
-    for host in ("192.168.1.30", "100.64.0.9", "fe80::1", "", "not-an-address"):
+    for host in ("192.168.1.30", "100.64.0.9", "fe80::1", "", "localhost", "not-an-address"):
         assert not is_local({"client": (host, 1), "server": ("192.168.1.20", 8449)}), host
 
 
