@@ -8,11 +8,12 @@ import socket
 from typing import Any, Optional
 from urllib.parse import urlsplit
 
+from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
 from src.certs import cert_hostname
 from src.errors import DomainError
-from src.remote_bind import requires_sign_in
+from src.local_caller import forwarded_by_proxy, is_local_caller
 
 
 class AppError(DomainError):
@@ -57,16 +58,23 @@ def host_header(scope: Any) -> Optional[str]:
 
 
 def is_local(scope: Any) -> bool:
-    """The caller is this PC: loopback, or a connection whose two ends are the
+    """The caller is this PC: a loopback peer, or a connection whose two ends are the
     same address (this PC opening its own tailnet name — the address it was
     reached on is the address it came from). A phone never shares the PC's IP.
+
+    Either way a request a reverse proxy or tunnel forwarded is not this PC: such a
+    proxy on this machine connects from loopback too, so the peer address alone would
+    admit every caller it relays (``src.local_caller``). The same-address rule is the
+    one local rule this app adds on top of the helper.
 
     The connection alone is not enough: the ``Host`` it asked for must name this
     PC too. A request that reached this PC under some other name was not made
     by this app's own pages, so it goes through the token gate like any device."""
     client = scope.get("client") or ("", 0)
     server = scope.get("server") or ("", 0)
-    if requires_sign_in(client[0]) and not (bool(client[0]) and client[0] == server[0]):
+    headers = Headers(raw=list(scope.get("headers") or []))
+    own_address = bool(client[0]) and client[0] == server[0] and not forwarded_by_proxy(headers)
+    if not (is_local_caller(client[0], headers) or own_address):
         return False
     host = host_header(scope)
     return host is None or names_this_pc(host)
