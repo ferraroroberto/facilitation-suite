@@ -173,7 +173,7 @@ function renderRounds() {
       g4b: `Round B: ${data.mixing} ${data.mixing === 1 ? 'person shares' : 'people share'} a room with someone from their round-A group.`,
     }[tab];
     const rooms = r[tab].length;
-    note.innerHTML = `${icon('circle-check')} <span>${rooms} ${rooms === 1 ? 'room' : 'rooms'}. ${esc(msg)}</span>`;
+    note.innerHTML = `${icon('circle-check')} <span>${esc(`${rooms} ${rooms === 1 ? 'room' : 'rooms'}. ${msg}`)}</span>`;
   }
   detailEl.appendChild(note);
 

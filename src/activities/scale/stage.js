@@ -6,8 +6,9 @@ export function render(body, result, ctx) {
   const bins = (result && result.bins) || [];
   let host = body.querySelector('.sc');
   if (!host || host.dataset.n !== String(bins.length)) {
-    body.innerHTML = `<div class="sc" data-n="${bins.length}"><div class="sc-avg"></div><div class="sc-bars"></div></div>`;
+    body.innerHTML = '<div class="sc"><div class="sc-avg"></div><div class="sc-bars"></div></div>';
     host = body.querySelector('.sc');
+    host.dataset.n = String(bins.length);
     host.querySelector('.sc-bars').innerHTML = bins.map(() =>
       '<div class="sc-col"><span class="sc-bar"><span class="sc-count"></span><span class="sc-fill"></span></span>' +
       '<span class="sc-label"></span><small class="sc-names"></small></div>').join('');

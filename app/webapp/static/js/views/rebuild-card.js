@@ -39,6 +39,7 @@ export function rebuildCard(sid, latest, onChange) {
 
   const shell = (inner, step) => {
     card.dataset.step = step;
+    // security-exempt: head is a constant and every caller builds inner from literals, icon(...) and esc(...)
     card.innerHTML = head + inner;
   };
 

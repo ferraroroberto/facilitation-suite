@@ -79,6 +79,32 @@ def test_with_the_remote_off_other_devices_only_reach_the_open_pages(app) -> Non
         assert closed.value.code == 4401
 
 
+def test_the_live_socket_refuses_a_stack_without_the_gate() -> None:
+    """The route checks the caller itself, so mounting it without ``RemoteAuth`` never opens a socket."""
+    from fastapi import FastAPI
+
+    from app.webapp.routers import live
+
+    bare = FastAPI()
+    bare.include_router(live.router)
+    with TestClient(bare) as client:
+        with pytest.raises(WebSocketDisconnect) as closed, client.websocket_connect("/ws"):
+            pass
+    assert closed.value.code == 4401
+
+
+def test_every_answer_carries_the_hardening_headers(app) -> None:
+    """A page, a static file, a 404 and a refusal for an unpaired phone all say: never framed, never sniffed."""
+    with TestClient(app, client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc, TestClient(app, client=PHONE) as phone:
+        answers = [pc.get("/"), pc.get("/static/js/remote.js"), pc.get("/api/nowhere"), phone.get("/api/live")]
+    assert [a.status_code for a in answers][-1] == 401
+    for answer in answers:
+        assert answer.headers["x-content-type-options"] == "nosniff", answer.url
+        assert answer.headers["x-frame-options"] == "DENY", answer.url
+        assert answer.headers["content-security-policy"] == "frame-ancestors 'none'", answer.url
+        assert answer.headers["referrer-policy"] == "no-referrer", answer.url
+
+
 def test_the_pairing_link_pairs_the_phone_by_cookie(app) -> None:
     token = _token(app)
     with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as phone:

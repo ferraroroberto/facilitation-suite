@@ -276,7 +276,7 @@ function question(body, { ctx, q, w, st, fresh }) {
   if (!index.hidden) index.textContent = w.question(q.question_index + 1, q.question_count);
   const answered = body.querySelector('[data-qz-answered]');
   answered.hidden = !q;
-  if (q) answered.innerHTML = `${icon('check')}<b>${q.answered_count}</b> / ${q.player_count} ${esc(w.answered)}`;
+  if (q) answered.innerHTML = `${icon('check')}<b>${esc(q.answered_count)}</b> / ${esc(q.player_count)} ${esc(w.answered)}`;
 
   // The countdown: the server's deadline, on this screen's clock corrected by the server's (ctx.now).
   st.limit = Number(q && q.time_limit) || Number((ctx.options || {}).time_limit) || 20;

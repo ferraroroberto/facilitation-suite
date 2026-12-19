@@ -378,7 +378,7 @@ function pdfCard() {
   const pdf = data.exports.pdf;
   const built = pdf ? ` · exported ${stamp(pdf.modified_ms)}${pdf.pages ? ` · ${pdf.pages} pages` : ''}` : '';
   const quizPages = data.quiz_pages ? ` + ${data.quiz_pages} quiz pages` : '';
-  card.innerHTML = `<div class="pdf-head"><b>Session PDF</b><span class="muted small">${data.slides} slides + ${data.captures} live results${quizPages}, in the order they happened${esc(built)}</span></div>`;
+  card.innerHTML = `<div class="pdf-head"><b>Session PDF</b><span class="muted small">${esc(`${data.slides} slides + ${data.captures} live results${quizPages}, in the order they happened${built}`)}</span></div>`;
   const strip = document.createElement('div');
   strip.className = 'pdf-strip';
   strip.innerHTML = data.pages.map((p) => p.kind === 'slide'

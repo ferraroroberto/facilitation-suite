@@ -11,8 +11,9 @@ export function render(body, result, ctx) {
   const sig = JSON.stringify(bars.map((b) => [b.key, b.label]));
   let host = body.querySelector('.ch');
   if (!host || host.dataset.sig !== sig) {
-    body.innerHTML = `<div class="ch" data-n="${bars.length}"></div>`;
+    body.innerHTML = '<div class="ch"></div>';
     host = body.querySelector('.ch');
+    host.dataset.n = String(bars.length);
     host.dataset.sig = sig;
     host.innerHTML = bars.map((b) => '<div class="ch-row">' +
       `<span class="ch-key">${esc(b.key)}</span>` +
