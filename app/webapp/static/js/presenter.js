@@ -386,7 +386,7 @@ function drawCapture(body, c) {
   const label = { idle: `${icon('play')} Start capture`, live: `${icon('square')} Stop capture`, stopped: `${icon('play')} Reopen capture` }[status];
   if (btn.dataset.status !== status) {
     btn.dataset.status = status;
-    btn.innerHTML = `${label}<kbd>Space</kbd>`;
+    btn.innerHTML = `${label}<kbd>Space</kbd>`; // security-exempt: label is one of three constants above, each icon(...) and a literal
     btn.classList.toggle('live', !!(c && c.live));
   }
   body.querySelector('[data-capdot]').className = `p-cap-dot ${status}`;
@@ -421,7 +421,7 @@ function tickItemTimer(cur, s) {
   card.querySelector('[data-tstate]').textContent = { idle: 'not started', running: 'running', paused: 'paused', done: 'time is up' }[mode];
   const btn = card.querySelector('[data-ttoggle]');
   const label = mode === 'running' ? `${icon('pause')} Pause` : mode === 'paused' ? `${icon('play')} Resume` : `${icon('play')} Start timer`;
-  if (btn.dataset.label !== label) { btn.dataset.label = label; btn.innerHTML = `${label}<kbd>T</kbd>`; }
+  if (btn.dataset.label !== label) { btn.dataset.label = label; btn.innerHTML = `${label}<kbd>T</kbd>`; } // security-exempt: label is one of three constants above, each icon(...) and a literal
 }
 
 function drawTiming(cur, s) {

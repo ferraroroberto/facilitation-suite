@@ -36,5 +36,6 @@ export function render(body, result, ctx) {
       `<p class="rj-label">PIN</p><p class="rj-pin" data-join-pin>${esc(spacedPin(ok ? j.pin : SAMPLE_PIN))}</p>`
     : `<p class="rj-note" data-join-off>${icon('message-square')}<span>${esc(w.join_off)}</span></p>`;
   const count = j && j.member_count ? `<p class="rj-count">${icon('users')}<span>${esc(w.joined(j.member_count))}</span></p>` : '';
+  // security-exempt: side and count are built above from icon(...) and esc(...) only
   root.querySelector('[data-join-side]').innerHTML = side + count;
 }

@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from app.webapp.assets import versioned_response
+from app.webapp.auth import require_authenticated_socket
 from app.webapp.errors import AppError
 from app.webapp.route_pools import SESSION_WORK, run_on
 from src.activities.registry import ACTIVITIES_DIR, editors
@@ -132,6 +133,8 @@ async def _pump(ws: WebSocket, queue: asyncio.Queue) -> None:
 
 @router.websocket("/ws")
 async def live_socket(ws: WebSocket, role: str = "app") -> None:
+    if not await require_authenticated_socket(ws):
+        return
     await ws.accept()
     hub: LiveHub = ws.app.state.live
     client = hub.connect(role)

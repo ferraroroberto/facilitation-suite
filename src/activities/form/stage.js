@@ -35,5 +35,6 @@ export function render(body, result, ctx) {
     : `<p class="rj-note" data-form-note>${icon(state === 'closed' ? 'lock' : 'message-square')}<span>${esc(state === 'closed' ? w.feedback_closed : w.feedback_off)}</span></p>`;
   const count = j && j.open && typeof j.count === 'number'
     ? `<p class="rj-count" data-form-count>${icon('users')}<span>${esc(w.responses(j.count))}</span></p>` : '';
+  // security-exempt: side and count are built above from icon(...) and esc(...) only
   root.querySelector('[data-form-side]').innerHTML = side + count;
 }

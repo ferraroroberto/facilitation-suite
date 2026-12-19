@@ -83,6 +83,7 @@ from app.webapp.routers import (
     slides,
     wrapup,
 )
+from app.webapp.security_headers import SecurityHeaders
 from src import features
 from src.activities.registry import ACTIVITIES_DIR
 from src.build_info import build_identity
@@ -387,8 +388,10 @@ def create_app() -> FastAPI:
     # Inside the auth layer, so a refused request is not timed: every /api/ answer carries Server-Timing
     # and a slow one is logged with where its time went.
     app.add_middleware(RequestTimingMiddleware)
-    # Outermost: other devices need the phone-remote token before anything else runs.
+    # Outside every route layer: other devices need the phone-remote token before anything else runs.
     app.add_middleware(RemoteAuth, get_token=lambda: remote_token(app.state.config))
+    # Around the auth gate, so a refusal and a 304 carry the hardening headers too.
+    app.add_middleware(SecurityHeaders)
     # Added last, so the outermost layer: gzips the pages, JS/CSS and JSON for a phone on cellular and
     # leaves a 304, an auth refusal and the websocket alone. No route here is SSE or MJPEG, so no bypass.
     app.add_middleware(StreamSafeGZipMiddleware, bypass_paths=())

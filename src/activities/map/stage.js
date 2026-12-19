@@ -340,7 +340,7 @@ function drawInset(area, st, W, H, onClick, layout) {
   box.style.left = `${left}px`;
   box.style.top = `${top}px`;
   box.style.width = `${iw}px`;
-  box.querySelector('.mp-inset-title').innerHTML = `${icon('users')} <b>${pins.length}</b> · ${esc([...new Set(pins.map((p) => p.country_name))].join(' · '))}`;
+  box.querySelector('.mp-inset-title').innerHTML = `${icon('users')} <b>${esc(pins.length)}</b> · ${esc([...new Set(pins.map((p) => p.country_name))].join(' · '))}`;
   const map = box.querySelector('.mp-inset-map');
   map.style.height = `${iw / 1.5}px`;
   map.querySelector('.mp-land').setAttribute('viewBox', `${ib.x} ${ib.y} ${ib.w} ${ib.h}`);

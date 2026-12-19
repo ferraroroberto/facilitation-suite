@@ -29,7 +29,7 @@ from http.cookies import SimpleCookie
 from typing import Any, Optional
 from urllib.parse import parse_qs, urlsplit
 
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, WebSocket
 
 from app.webapp.errors import host_header, is_local
 
@@ -111,6 +111,18 @@ def require_authenticated(request: Request) -> None:
     """
     if not getattr(request.state, "auth_passed", False):
         raise HTTPException(status_code=401, detail="this device is not paired")
+
+
+async def require_authenticated_socket(ws: WebSocket) -> bool:
+    """Socket gate: refuse the handshake unless :class:`RemoteAuth` admitted this caller by auth.
+
+    The same mark :func:`require_authenticated` reads, so a socket route cannot be reached when the gate
+    is absent from the stack. Call it before ``accept()``; ``False`` means the close is already sent.
+    """
+    if getattr(ws.state, "auth_passed", False):
+        return True
+    await ws.close(code=4401)
+    return False
 
 
 class RemoteAuth:
