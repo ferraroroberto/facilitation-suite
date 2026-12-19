@@ -27,11 +27,16 @@ def app(isolated_env: Path, monkeypatch: pytest.MonkeyPatch):
     return create_app()
 
 
-def _token(app) -> str:
+def _link(app) -> str:
     with TestClient(app, client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc:
         body = pc.post("/api/settings/remote/token").json()["remote"]
     assert body["enabled"] and body["https"] and body["link"].startswith("https://pc.example.ts.net:")
-    return body["link"].split("token=")[1]
+    return body["link"]
+
+
+def _token(app) -> str:
+    _link(app)
+    return app.state.config.remote.token
 
 
 def test_this_pc_is_loopback_or_its_own_address() -> None:
@@ -106,10 +111,13 @@ def test_every_answer_carries_the_hardening_headers(app) -> None:
 
 
 def test_the_pairing_link_pairs_the_phone_by_cookie(app) -> None:
-    token = _token(app)
+    link = _link(app)
+    token = app.state.config.remote.token
+    assert token not in link and "token=" not in link  # the link never carries the standing credential
+    ticket = link.split("pair=")[1]
     with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as phone:
         assert phone.get("/api/live?token=nope").json()["error"]["code"] == "remote_token_required"
-        r = phone.get(f"/remote?token={token}")
+        r = phone.get(f"/remote?pair={ticket}")
         cookie = r.headers["set-cookie"]
         assert "fs_remote=" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie and "Secure" in cookie
         # from now on the cookie alone is enough — pages, API and the WebSocket
@@ -120,6 +128,30 @@ def test_the_pairing_link_pairs_the_phone_by_cookie(app) -> None:
     with TestClient(app, client=PHONE) as other:
         assert other.get("/api/live", headers={"Authorization": f"Bearer {token}"}).status_code == 200
         assert other.get("/api/live", headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_the_pairing_ticket_pairs_once_and_the_token_in_a_url_pairs_nothing(app) -> None:
+    link = _link(app)
+    token = app.state.config.remote.token
+    ticket = link.split("pair=")[1]
+    with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as phone:
+        for url in (f"/remote?token={token}", f"/api/live?token={token}", f"/api/live?pair={ticket}"):
+            r = phone.get(url)
+            assert "set-cookie" not in r.headers, url
+        assert phone.get("/api/live").status_code == 401
+        assert "fs_remote=" in phone.get(f"/remote?pair={ticket}").headers["set-cookie"]
+    with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as again:
+        assert "set-cookie" not in again.get(f"/remote?pair={ticket}").headers  # spent
+        assert again.get("/api/live").status_code == 401
+
+
+def test_a_new_token_voids_the_ticket_on_the_card(app) -> None:
+    old = _link(app).split("pair=")[1]
+    new = _link(app).split("pair=")[1]
+    assert old != new
+    with TestClient(app, client=PHONE, base_url="https://pc.example.ts.net:8449") as phone:
+        assert "set-cookie" not in phone.get(f"/remote?pair={old}").headers
+        assert "fs_remote=" in phone.get(f"/remote?pair={new}").headers["set-cookie"]
 
 
 def test_the_phone_cannot_manage_the_remote_or_the_pc(app) -> None:
@@ -254,7 +286,7 @@ def test_a_self_signed_server_gives_the_link_on_this_pcs_address(isolated_env: P
     with TestClient(create_app(), client=("127.0.0.1", 50000), base_url="https://127.0.0.1:8449") as pc:
         body = pc.post("/api/settings/remote/token").json()["remote"]
         assert body["https"] is True and body["restart_needed"] is False
-        assert body["link"].startswith("https://192.168.1.20:8449/remote?token=")
+        assert body["link"].startswith("https://192.168.1.20:8449/remote?pair=")
         assert body["hint"] == remote_bind.hint("self-signed")
         assert pc.delete("/api/settings/remote/token").json()["remote"]["restart_needed"] is True  # the link is gone, the server still listens
 
@@ -308,4 +340,4 @@ def test_the_local_page_still_offers_the_tailnet_pairing_link(isolated_env: Path
         body = pc.post("/api/settings/remote/token").json()["remote"]
         assert body["https"] is True
         assert body["base_url"] == "https://pc.example.ts.net:8449"
-        assert body["link"].startswith("https://pc.example.ts.net:8449/remote?token=")
+        assert body["link"].startswith("https://pc.example.ts.net:8449/remote?pair=")

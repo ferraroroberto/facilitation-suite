@@ -1747,7 +1747,7 @@ surfaces:
       - Remote control → Phone remote
     holds:
       - a note on pairing
-      - the pairing link with its token hidden
+      - the pairing link with its single-use ticket hidden
       - Copy the link · New link (unpairs phones) · Turn off, or Make the phone link while off
     states:
       - >-

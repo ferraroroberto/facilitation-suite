@@ -62,6 +62,7 @@ from app.webapp.bind import serving_scheme
 from app.webapp.errors import error_response
 from app.webapp.feature_gate import remote_token
 from app.webapp.local_listener import LocalListener
+from app.webapp.pairing import PairingTickets
 from app.webapp.player.listener import PlayerListener
 from app.webapp.route_pools import PROCESSES, run_on
 from app.webapp.routers import (
@@ -389,7 +390,9 @@ def create_app() -> FastAPI:
     # and a slow one is logged with where its time went.
     app.add_middleware(RequestTimingMiddleware)
     # Outside every route layer: other devices need the phone-remote token before anything else runs.
-    app.add_middleware(RemoteAuth, get_token=lambda: remote_token(app.state.config))
+    app.state.pairing = PairingTickets()
+    app.add_middleware(RemoteAuth, get_token=lambda: remote_token(app.state.config),
+                       redeem_ticket=lambda t: app.state.pairing.redeem(t))
     # Around the auth gate, so a refusal and a 304 carry the hardening headers too.
     app.add_middleware(SecurityHeaders)
     # Added last, so the outermost layer: gzips the pages, JS/CSS and JSON for a phone on cellular and

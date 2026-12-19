@@ -34,9 +34,10 @@ const READER_TEXT = {
   stale: 'no answer from the reader', error: 'reader error', off: 'reader off',
 };
 
-// The pairing link carries ?token=: the server has set its cookie by now, so
-// the token leaves the address bar (and any screenshot or shared URL).
-if (new URLSearchParams(location.search).has('token')) history.replaceState(null, '', '/remote');
+// The pairing link carries a single-use ?pair= ticket: the server has spent it and set the
+// cookie by now, so it leaves the address bar (and any screenshot or shared URL).
+const openedWith = new URLSearchParams(location.search);
+if (openedWith.has('pair') || openedWith.has('token')) history.replaceState(null, '', '/remote');
 
 initNavTabs({ storageKey: APP + '.remote.tab', onChange: (tab) => { if (tab === 'groups') loadGroups(); } });
 

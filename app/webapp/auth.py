@@ -2,10 +2,11 @@
 
 This PC is always let in (``errors.is_local``). Any other device needs the
 bearer token from ``config.json`` → ``remote.token`` — in an ``Authorization:
-Bearer`` header, a ``?token=`` query, or the ``fs_remote`` cookie. A valid
-``?token=`` also sets that cookie (HttpOnly, SameSite=Strict, 30 days), so the
-phone opens the pairing link once and every later page, fetch and WebSocket
-carries it by itself. A new token in Settings unpairs every phone.
+Bearer`` header or the ``fs_remote`` cookie. The token never travels in a URL: the
+pairing link carries a single-use ticket (``app/webapp/pairing.py``) that
+``GET /remote?pair=<ticket>`` trades for that cookie (HttpOnly, SameSite=Strict,
+30 days), so the phone opens the link once and every later page, fetch and
+WebSocket carries the cookie by itself. A new token in Settings unpairs every phone.
 
 Pure ASGI, so WebSockets (``/ws``) go through the same gate as HTTP. Static
 files, ``/healthz`` and the ``/remote`` page itself stay open, so an unpaired
@@ -39,19 +40,22 @@ COOKIE = "fs_remote"
 COOKIE_MAX_AGE_S = 30 * 24 * 3600
 OPEN_EXACT = frozenset({"/healthz", "/remote", "/manifest.webmanifest", "/favicon.ico"})
 OPEN_PREFIXES = ("/static/", "/themes/")
-TOKEN_IN_URL = re.compile(r"(token=)[^&\s\"']+")
+PAIRING_PATH = "/remote"
+PAIR_PARAM = "pair"
+# The ticket is spent on first use; ``token=`` is redacted too for a link made before tickets.
+TOKEN_IN_URL = re.compile(r"((?:token|pair)=)[^&\s\"']+")
 SERVER_LOGGERS = ("uvicorn.access", "uvicorn.error")  # request lines, WebSocket handshakes
 READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})  # the browser keeps another site's page from reading the answer
 
 
 class RedactTokens(logging.Filter):
-    """Keep the pairing link's ``?token=`` out of the server's request log."""
+    """Keep the pairing link's ticket (and any ``?token=``) out of the server's request log."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         # Redact inside the arguments and keep their shape: uvicorn's access
         # formatter unpacks them (client, method, path, version, status).
         def clean(v: Any) -> Any:
-            return TOKEN_IN_URL.sub(r"\1<redacted>", v) if isinstance(v, str) and "token=" in v else v
+            return TOKEN_IN_URL.sub(r"\1<redacted>", v) if isinstance(v, str) and ("token=" in v or "pair=" in v) else v
 
         record.msg = clean(record.msg)
         if isinstance(record.args, tuple):
@@ -84,21 +88,25 @@ def foreign_origin(scope: dict[str, Any]) -> bool:
     return not host or urlsplit(origin).netloc.lower() != host
 
 
-def presented_token(scope: dict[str, Any]) -> tuple[str, bool]:
-    """The token a request carries, and whether it came in the query string."""
+def presented_token(scope: dict[str, Any]) -> str:
+    """The token a request carries in a header or the pairing cookie."""
     headers = _headers(scope)
     auth = headers.get("authorization", "")
     if auth.lower().startswith("bearer "):
-        return auth[7:].strip(), False
-    query = parse_qs(scope.get("query_string", b"").decode("latin-1"))
-    if query.get("token"):
-        return query["token"][0].strip(), True
+        return auth[7:].strip()
     cookie = SimpleCookie()
     try:
         cookie.load(headers.get("cookie", ""))
     except Exception:  # noqa: BLE001 — a malformed cookie header is just no token
-        return "", False
-    return (cookie[COOKIE].value if COOKIE in cookie else ""), False
+        return ""
+    return cookie[COOKIE].value if COOKIE in cookie else ""
+
+
+def pairing_ticket(scope: dict[str, Any]) -> str:
+    """The single-use ticket a pairing link opens ``/remote`` with, else ``""``."""
+    if scope["type"] != "http" or scope.get("method", "GET") != "GET" or scope.get("path") != PAIRING_PATH:
+        return ""
+    return (parse_qs(scope.get("query_string", b"").decode("latin-1")).get(PAIR_PARAM) or [""])[0].strip()
 
 
 def require_authenticated(request: Request) -> None:
@@ -126,9 +134,10 @@ async def require_authenticated_socket(ws: WebSocket) -> bool:
 
 
 class RemoteAuth:
-    def __init__(self, app: Any, get_token: Callable[[], str]) -> None:
+    def __init__(self, app: Any, get_token: Callable[[], str], redeem_ticket: Callable[[str], bool]) -> None:
         self.app = app
         self.get_token = get_token
+        self.redeem_ticket = redeem_ticket
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         if scope["type"] not in ("http", "websocket"):
@@ -142,10 +151,13 @@ class RemoteAuth:
             await self.app(scope, receive, send)
             return
         token = (self.get_token() or "").strip()
-        presented, from_query = presented_token(scope)
-        if token and presented and hmac.compare_digest(presented.encode(), token.encode()):
-            if from_query and scope["type"] == "http":
+        presented = presented_token(scope)
+        ticket = pairing_ticket(scope)
+        paired_now = bool(token and ticket and self.redeem_ticket(ticket))
+        if paired_now or (token and presented and hmac.compare_digest(presented.encode(), token.encode())):
+            if paired_now:
                 send = self._with_cookie(send, token, scope.get("scheme") == "https")
+                logger.info("ℹ️ phone paired with a link ticket")
             scope.setdefault("state", {})["auth_passed"] = True
             await self.app(scope, receive, send)
             return

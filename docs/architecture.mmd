@@ -27,7 +27,7 @@ flowchart LR
   playerapp -->|page's module script| playerconn
   server -.->|lifespan starts / stops| locallistener["app/webapp/local_listener.py<br/>LocalListener · plain HTTP on 127.0.0.1:8456 · loopback only · busy port = ❌ log, tray opens the HTTPS URL"]
   locallistener -->|"serves this same app (second uvicorn.Server, same loop)"| server
-  remotev -->|HTTPS · pairing cookie| gate["app/webapp/auth.py<br/>RemoteAuth — this PC always, others with the token"]
+  remotev -->|HTTPS · pairing cookie| gate["app/webapp/auth.py<br/>RemoteAuth — this PC always, others with the token; a pairing link redeems a single-use ticket (pairing.py)"]
   gate --> server
   remotev <-->|WS snapshots / intents| liver
   subgraph server[FastAPI :8449 — app/webapp/server.py]
