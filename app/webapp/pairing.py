@@ -12,7 +12,8 @@ import hashlib
 import secrets
 import threading
 import time
-from typing import Callable, Optional
+from collections.abc import Callable
+from typing import Optional
 
 TICKET_TTL_S = 15 * 60  # long enough to send the link to the phone, short enough to be of no use later
 MAX_LIVE = 8  # a hard cap: minting never grows the store without bound
