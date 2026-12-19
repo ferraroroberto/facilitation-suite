@@ -35,8 +35,8 @@ def app(isolated_env: Path, monkeypatch: pytest.MonkeyPatch):
 
 def _paired_phone(app) -> tuple[str, str]:
     with TestClient(app, client=PC, base_url="https://127.0.0.1:8449") as pc:
-        link = pc.post("/api/settings/remote/token").json()["remote"]["link"]
-    return link.split("token=")[1], "https://pc.example.ts.net:8449"
+        pc.post("/api/settings/remote/token")
+    return app.state.config.remote.token, "https://pc.example.ts.net:8449"
 
 
 def test_this_pc_sees_the_tray_recipe_as_the_only_target(app) -> None:

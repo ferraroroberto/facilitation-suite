@@ -215,7 +215,7 @@ function drawRemote() {
   row.className = 'row-actions remote-actions';
   if (r.enabled) {
     if (r.link) {
-      body.insertAdjacentHTML('beforeend', `<div class="list-row deck-row"><span class="deck-label">Pairing link</span><code class="grow" data-link>${esc(r.link.replace(/token=.*/, 'token=•••'))}</code></div>`);
+      body.insertAdjacentHTML('beforeend', `<div class="list-row deck-row"><span class="deck-label">Pairing link</span><code class="grow" data-link>${esc(r.link.replace(/pair=.*/, 'pair=•••'))}</code></div>`);
     }
     row.innerHTML = (r.link ? `<button type="button" class="button-surface" data-copy data-track="settings.remote-copy">${icon('copy')} Copy the link</button>` : '') +
       `<button type="button" class="button-surface" data-new data-track="settings.remote-new">${icon('refresh-cw')} New link (unpairs phones)</button>` +
@@ -232,7 +232,7 @@ function drawRemote() {
     toast(message);
   };
   on('[data-copy]', async () => {
-    try { await navigator.clipboard.writeText(r.link); toast('Link copied — open it on the phone (send it to yourself)'); } catch (e) { toast('Could not copy', 'error'); }
+    try { await navigator.clipboard.writeText((await api('/api/settings')).remote.link || r.link); toast('Link copied — open it on the phone (send it to yourself)'); } catch (e) { toast('Could not copy', 'error'); }
   });
   on('[data-new]', async () => {
     try { changed(await api('/api/settings/remote/token', { method: 'POST' }), r.enabled ? 'New link made — phones paired before need it again' : 'Phone link made'); } catch (e) { toast(e.message, 'error'); }

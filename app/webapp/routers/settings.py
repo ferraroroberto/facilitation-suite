@@ -95,7 +95,7 @@ def remote_payload(request: Request) -> dict[str, Any]:
     server_port = (request.scope.get("server") or ("", cfg.port))[1]
     on_local_listener = bool(cfg.local_port) and server_port == cfg.local_port
     base = f"https://{host}:{cfg.port}" if host else f"{request.url.scheme}://127.0.0.1:{cfg.port if on_local_listener else server_port}"
-    link = f"{base}/remote?token={token}" if token and host and is_local(request.scope) else None
+    link = f"{base}/remote?pair={request.app.state.pairing.current()}" if token and host and is_local(request.scope) else None
     return {"enabled": bool(token), "https": reachable, "bind_state": state, "hint": remote_bind.hint(state),
             "restart_needed": restart_needed(cfg, state), "base_url": base, "link": link}
 
@@ -220,6 +220,7 @@ async def new_remote_token(request: Request) -> dict[str, Any]:
     require_local(request, "The phone link can only be made on this PC")
     request.app.state.config = await run_on(
         SETTINGS_WRITES, settings_file.update, {"remote": {"token": secrets.token_urlsafe(24)}})
+    request.app.state.pairing.clear()
     logger.info("✅ phone remote: new token (every earlier pairing is void)")
     return payload(request)
 
@@ -229,6 +230,7 @@ async def remote_off(request: Request) -> dict[str, Any]:
     """Turn the phone remote off: no other device gets in."""
     require_local(request, "The phone remote can only be switched off on this PC")
     request.app.state.config = await run_on(SETTINGS_WRITES, settings_file.update, {"remote": {"token": ""}})
+    request.app.state.pairing.clear()
     logger.info("ℹ️ phone remote switched off")
     return payload(request)
 
