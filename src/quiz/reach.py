@@ -44,7 +44,6 @@ import ssl
 import struct
 import threading
 import time
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Optional
@@ -52,6 +51,7 @@ from urllib.parse import urlsplit
 
 import src.tunnel as src_tunnel
 from src.request_timing import TimedExecutor
+from src.safe_outbound import OutboundRefused, fetch
 
 logger = logging.getLogger(__name__)
 
@@ -214,9 +214,9 @@ def _is_pong(status: int, body: bytes) -> bool:
 def ping_local(port: int, timeout: float = LOCAL_TIMEOUT_S) -> Optional[str]:
     """``None`` when the player listener answers its ping on this PC, else why not."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}{PING_PATH}", timeout=timeout) as r:
-            return None if _is_pong(r.status, r.read()) else f"answered HTTP {r.status}"
-    except OSError as exc:  # URLError, HTTPError, timeouts and refusals are all OSErrors
+        r = fetch(f"http://127.0.0.1:{port}{PING_PATH}", timeout=timeout, allow_loopback=True)
+        return None if _is_pong(r.status, r.body) else f"answered HTTP {r.status}"
+    except (OSError, OutboundRefused) as exc:  # timeouts and refusals are OSErrors
         return f"{type(exc).__name__}: {getattr(exc, 'reason', exc)}"
 
 

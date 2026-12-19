@@ -225,6 +225,35 @@ def test_the_reader_skips_the_certificate_check_on_loopback_only() -> None:
     assert Poster("https://server.example:8449")._ctx.verify_mode == ssl.CERT_REQUIRED
 
 
+def test_the_reader_post_tells_an_answer_from_unreachable() -> None:
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    status = 200
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            self.send_response(status)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        poster = Poster(f"http://127.0.0.1:{httpd.server_address[1]}")
+        assert poster._post("/api/chat/messages", {"messages": []}) is True
+        status = 400  # the server refused the batch: it is dropped, not retried forever
+        assert poster._post("/api/chat/messages", {"messages": []}) is True
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert poster._post("/api/chat/messages", {"messages": []}) is False  # nothing listens now
+    assert poster.down_since is not None
+
+
 # ------------------------------------------------------ MSAA burst (Windows)
 
 

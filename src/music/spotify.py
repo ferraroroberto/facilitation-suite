@@ -55,9 +55,7 @@ import re
 import socket
 import threading
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
@@ -65,6 +63,7 @@ from typing import Any, Optional
 from src.env_file import generation as env_generation
 from src.env_file import get_value, set_value
 from src.music.backend import EventSink, MusicError, Track
+from src.safe_outbound import OutboundRefused, fetch
 from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
@@ -110,12 +109,11 @@ class SpotifyError(Exception):
 
 
 def urllib_http(method: str, url: str, headers: dict[str, str], body: Optional[bytes]) -> tuple[int, dict[str, str], bytes]:
-    req = urllib.request.Request(url, data=body, method=method, headers=headers)  # noqa: S310 — fixed https hosts
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:  # noqa: S310
-            return resp.status, dict(resp.headers), resp.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, dict(exc.headers or {}), exc.read()
+        resp = fetch(url, method=method, headers=headers, body=body, timeout=TIMEOUT_S)
+    except OutboundRefused as exc:  # the `Http` contract reports "unreachable" as an OSError
+        raise OSError(str(exc)) from exc
+    return resp.status, resp.headers, resp.body
 
 
 # ------------------------------------------------------------------ links
@@ -181,6 +179,7 @@ class SpotifyClient:
     def _send(self, method: str, url: str, headers: dict[str, str], body: Optional[bytes]) -> tuple[int, dict[str, str], dict[str, Any]]:
         try:
             status, hdrs, raw = self.http(method, url, headers, body)
+            hdrs = {k.lower(): v for k, v in hdrs.items()}  # header names are case-insensitive
         except OSError as exc:
             raise SpotifyError(UNKNOWN, f"Spotify is not reachable ({type(exc).__name__})") from exc
         return status, hdrs, parse_json(raw)
@@ -240,7 +239,7 @@ class SpotifyClient:
         if status == 401:
             raise SpotifyError(TOKEN_EXPIRED)
         if status == 429:
-            raise SpotifyError(UNKNOWN, f"Spotify is rate-limiting the app — try again in {hdrs.get('Retry-After', 'a few')} s")
+            raise SpotifyError(UNKNOWN, f"Spotify is rate-limiting the app — try again in {hdrs.get('retry-after', 'a few')} s")
         raise SpotifyError(UNKNOWN, f"Spotify answered {status}{': ' + message if message else ''}")
 
     def link_name(self, uri: str) -> str:

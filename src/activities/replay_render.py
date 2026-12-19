@@ -21,7 +21,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +32,7 @@ from src.live.capture import CAPTURES_FILE
 from src.live.freeze import render
 from src.no_window import NO_WINDOW
 from src.process_stop import stop_process
+from src.safe_outbound import OutboundRefused, fetch
 from src.sessions.model import parse_session
 from src.sessions.store import SESSION_FILE
 from src.write_target import outside_code
@@ -51,10 +51,11 @@ def _free_port() -> int:
 
 
 def _call(base: str, path: str, body: dict[str, Any]) -> dict[str, Any]:
-    req = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 — our own disposable server on loopback
-        return json.loads(r.read())
+    resp = fetch(base + path, method="POST", body=json.dumps(body).encode(),
+                 headers={"Content-Type": "application/json"}, timeout=30, allow_loopback=True)
+    if resp.status >= 400:
+        raise RuntimeError(f"{path} answered HTTP {resp.status}")
+    return json.loads(resp.body)
 
 
 def _stage_copy(folder: Path, out: Path, item_ids: list[str], root: Path) -> Path:
@@ -102,10 +103,11 @@ def _boot(root: Path) -> tuple[subprocess.Popen, str]:
     deadline = time.monotonic() + BOOT_TIMEOUT_S
     while time.monotonic() < deadline and proc.poll() is None:
         try:
-            with urllib.request.urlopen(base + "/healthz", timeout=1):  # noqa: S310 — loopback
+            if fetch(base + "/healthz", timeout=1, allow_loopback=True).status < 400:
                 return proc, base
-        except OSError:
-            time.sleep(0.25)
+        except (OSError, OutboundRefused):
+            pass  # not listening yet
+        time.sleep(0.25)
     proc.kill()
     raise RuntimeError(f"the render server did not start within {BOOT_TIMEOUT_S} s")
 
