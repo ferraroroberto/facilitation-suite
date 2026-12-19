@@ -28,7 +28,6 @@ import statistics
 import sys
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 from typing import Any, Optional
 
@@ -38,6 +37,7 @@ sys.path.insert(0, str(ROOT))
 from src.copilot.audio import read_pcm, write_wav  # noqa: E402 — needs the sys.path line above
 from src.copilot.vad import SAMPLE_BYTES, SAMPLE_RATE  # noqa: E402
 from src.jsonl import read_jsonl  # noqa: E402
+from src.safe_outbound import fetch  # noqa: E402
 from src.write_target import outside_code  # noqa: E402
 from tests.conftest import SAMPLE_CONFIG  # noqa: E402
 from tests.e2e.conftest import boot_instance, stop_instance  # noqa: E402
@@ -144,10 +144,11 @@ def build_feed(folder: Path, minutes: float) -> float:
 
 
 def call(base: str, method: str, path: str, body: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    req = urllib.request.Request(base + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 — the disposable instance on loopback
-        return json.loads(r.read() or b"{}")
+    resp = fetch(base + path, method=method, body=json.dumps(body).encode() if body is not None else None,
+                 headers={"Content-Type": "application/json"}, timeout=30, allow_loopback=True)
+    if resp.status >= 400:
+        raise RuntimeError(f"{method} {path} answered HTTP {resp.status}")
+    return json.loads(resp.body or b"{}")
 
 
 def percentiles(values: list[int]) -> dict[str, Any]:

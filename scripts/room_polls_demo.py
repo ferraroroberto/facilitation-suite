@@ -15,12 +15,12 @@ import argparse
 import json
 import ssl
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any, Optional
 
 import yaml
+
+from src.safe_outbound import fetch
 
 DEMO_FILE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "demo-room-polls" / "session.yaml"
 TITLE = "Room Polls demo"
@@ -34,13 +34,9 @@ def _call(base: str, method: str, path: str, body: Optional[dict[str, Any]] = No
     insecure.check_hostname = False
     insecure.verify_mode = ssl.CERT_NONE
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(base.rstrip("/") + path, data=data, method=method,
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S, context=insecure) as resp:  # noqa: S310 — our own app
-            return resp.status, json.loads(resp.read() or b"null")
-    except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read() or b"null")
+    resp = fetch(base.rstrip("/") + path, method=method, body=data, headers={"Content-Type": "application/json"},
+                 timeout=TIMEOUT_S, allow_loopback=True, tls_context=insecure)
+    return resp.status, json.loads(resp.body or b"null")
 
 
 def merged_plan(current: dict[str, Any], demo: dict[str, Any]) -> dict[str, Any]:

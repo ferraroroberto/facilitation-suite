@@ -148,7 +148,8 @@ class Poster:
         req = urllib.request.Request(server + path, data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=timeout, context=self._ctx) as r:  # noqa: S310 — our own server
+            # security-exempt: the address of this app's own server, set by this PC's own config; the helper refuses a tailnet or LAN address
+            with urllib.request.urlopen(req, timeout=timeout, context=self._ctx) as r:  # noqa: S310
                 ok = 200 <= r.status < 300
         except urllib.error.HTTPError as exc:
             logger.error("❌ server refused %s (%s) — dropping that batch", path, exc.code)

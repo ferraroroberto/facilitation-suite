@@ -27,12 +27,12 @@ import io
 import json
 import math
 import re
-import urllib.request
 import zipfile
 from pathlib import Path
 
 from babel import Locale
 
+from src.safe_outbound import fetch as safe_fetch
 from src.text import fold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,12 +44,15 @@ LATIN = re.compile(r"^[A-Za-zÀ-ɏ' .()-]{2,40}$")
 ALT_MIN_POPULATION = 100_000
 KX = math.cos(math.radians(35))  # x scale of the projection
 SVG_SCALE = 10  # SVG units per degree
+_MAX_DOWNLOAD = 64 * 1024 * 1024  # the source files are a few MB; this only stops a runaway body
 
 
 def fetch(url: str) -> bytes:
     print(f"… {url}")
-    with urllib.request.urlopen(url, timeout=120) as r:  # noqa: S310 — fixed public sources
-        return r.read()
+    resp = safe_fetch(url, timeout=120, max_body=_MAX_DOWNLOAD)
+    if resp.status != 200:
+        raise RuntimeError(f"{url} answered HTTP {resp.status}")
+    return resp.body
 
 
 def commit_artifact(name: str, data: bytes) -> None:

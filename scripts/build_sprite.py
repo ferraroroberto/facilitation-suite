@@ -14,10 +14,13 @@ from __future__ import annotations
 
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))  # run as a file, `src` is not on the path
+
+from src.safe_outbound import fetch  # noqa: E402 — needs the sys.path line above
+
 VENDORED = ROOT / "app" / "webapp" / "static" / "_vendored" / "icons" / "icons-sprite.html"
 OUT = ROOT / "app" / "webapp" / "static" / "sprite.html"
 LUCIDE = "https://cdn.jsdelivr.net/npm/lucide-static@1.21.0/icons/{}.svg"
@@ -55,8 +58,10 @@ SYMBOL_RE = re.compile(r'  <symbol id="i-([a-z0-9-]+)" viewBox="0 0 24 24" fill=
 
 
 def _from_lucide(name: str) -> str:
-    with urllib.request.urlopen(LUCIDE.format(name), timeout=20) as resp:  # noqa: S310 — fixed CDN
-        svg = resp.read().decode("utf-8")
+    resp = fetch(LUCIDE.format(name), timeout=20)
+    if resp.status != 200:
+        raise RuntimeError(f"lucide-static answered HTTP {resp.status} for {name}")
+    svg = resp.body.decode("utf-8")
     inner = svg.split(">", 2)[2] if svg.startswith("<!--") else svg.split(">", 1)[1]
     inner = inner.rsplit("</svg>", 1)[0].strip("\n")
     lines = [ln.strip() for ln in inner.splitlines() if ln.strip()]

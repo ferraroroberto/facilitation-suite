@@ -35,14 +35,13 @@ import ssl
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 from src.build_info import resolve_git_sha
 from src.config import load_config
 from src.no_window import NO_WINDOW
+from src.safe_outbound import OutboundRefused, fetch
 
 # abspath, not resolve(): the command lines to match carry the path tray.bat was started under,
 # which a junction or subst drive would make differ from the resolved one.
@@ -211,9 +210,11 @@ def _served_sha(url: str) -> str | None:
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     try:
-        with urllib.request.urlopen(url, timeout=2, context=ctx) as resp:  # noqa: S310 -- loopback URL built above
-            body = json.loads(resp.read().decode("utf-8"))
-    except (OSError, urllib.error.URLError, ValueError):
+        resp = fetch(url, timeout=2, allow_loopback=True, tls_context=ctx)
+        if resp.status >= 400:
+            return None
+        body = json.loads(resp.body.decode("utf-8"))
+    except (OSError, OutboundRefused, ValueError):
         return None
     if not isinstance(body, dict) or body.get("app") != APP_ID:
         return None

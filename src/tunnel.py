@@ -33,8 +33,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
@@ -44,6 +42,7 @@ import yaml
 from src import tunnel_switch
 from src.no_window import NO_WINDOW
 from src.process_stop import stop_process
+from src.safe_outbound import OutboundRefused, fetch
 from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
@@ -87,11 +86,11 @@ def ready(timeout: float = READY_TIMEOUT_S) -> Optional[str]:
     """``None`` when cloudflared reports an edge connection on its metrics port, else why not."""
     url = f"http://{METRICS_HOST}:{METRICS_PORT}/ready"
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as r:
-            body: dict[str, Any] = json.loads(r.read() or b"{}")
-    except urllib.error.HTTPError as exc:  # 503: running, but no edge connection
-        return f"cloudflared is running but has no connection to Cloudflare (HTTP {exc.code})"
-    except (OSError, ValueError) as exc:
+        resp = fetch(url, timeout=timeout, allow_loopback=True)
+        if resp.status >= 400:  # 503: running, but no edge connection
+            return f"cloudflared is running but has no connection to Cloudflare (HTTP {resp.status})"
+        body: dict[str, Any] = json.loads(resp.body or b"{}")
+    except (OSError, OutboundRefused, ValueError) as exc:
         return f"cloudflared is not running ({METRICS_HOST}:{METRICS_PORT} does not answer: {type(exc).__name__})"
     if not body.get("readyConnections"):
         return "cloudflared is running but has no connection to Cloudflare"

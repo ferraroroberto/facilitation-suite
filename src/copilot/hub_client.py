@@ -34,7 +34,8 @@ class HubError(HubFailure):
 def _post(url: str, body: bytes, content_type: str, timeout: float) -> dict[str, Any]:
     req = urllib.request.Request(url, data=body, headers={"Content-Type": content_type}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 — the configured local hub
+        # security-exempt: the local LLM hub address the owner set in copilot.hub_url; the helper refuses a LAN-hosted hub
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
             raw = r.read()
     except urllib.error.HTTPError as exc:
         detail = exc.read()[:200].decode("utf-8", "replace")
