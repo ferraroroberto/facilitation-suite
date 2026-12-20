@@ -3,7 +3,6 @@ changed in Settings. Runs its own instance wired to a stand-in OBS."""
 
 from __future__ import annotations
 
-import tempfile
 from pathlib import Path
 
 from playwright.sync_api import Page, expect
@@ -12,6 +11,7 @@ from tests.e2e._surface import surface
 from tests.e2e.conftest import boot_instance, shot, stop_instance
 from tests.fixtures.demo import build_demo_session
 from tests.fixtures.fake_obs import FakeObs
+from tests.fixtures.scratch import scratch_dir
 
 
 def _until(page: Page, cond, timeout_ms: int = 5000) -> None:
@@ -28,7 +28,7 @@ def _until(page: Page, cond, timeout_ms: int = 5000) -> None:
 
 def test_obs_follows_the_profile(page: Page, shots) -> None:
     fake = FakeObs(["Slides + camera", "Camera PiP", "Screen only", "Camera big"])
-    with tempfile.TemporaryDirectory(prefix="fs-e2e-obs-", ignore_cleanup_errors=True) as tmp:
+    with scratch_dir("fs-e2e-obs-") as tmp:
         proc, inst = boot_instance(
             Path(tmp),
             obs={"host": "127.0.0.1", "port": fake.port, "password": ""}, features={"obs": True},

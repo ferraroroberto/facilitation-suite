@@ -116,6 +116,10 @@
                                against .fleet.toml [e2e] (skip / static / full),
                                fail-safe to full. Boots its own disposable webapp;
                                never the live :8449.
+     14. temp leak check    - stages 12-13 run with TEMP/TMP pointed at a folder of
+                               this run's own; scripts/temp_leak_check.py fails on any
+                               entry a test left in it (a tool's own cache such as
+                               pytest-of-* excepted); exit 3 is NOT CONFIRMED and fails
 
     Run from anywhere:  & .\scripts\verify-before-ship.ps1
     Restarting the live app afterwards is a separate step (CLAUDE.md "Restart
@@ -249,66 +253,83 @@ Invoke-Stage "security ratchet"   { & $py "scripts/security_ratchet.py" }
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
-Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m pytest --ignore=tests/e2e }
+# Both pytest stages run with TEMP/TMP pointed at a folder of this run's own, so what a test leaves
+# behind is the only thing in it: the stage after them fails on any entry (docs/verification.md).
+$realTemp = $env:TEMP; $realTmp = $env:TMP
+$gateTemp = Join-Path ([IO.Path]::GetTempPath()) "fs-gate-temp-$PID"
+New-Item -ItemType Directory -Path $gateTemp | Out-Null
+try {
+    $env:TEMP = $gateTemp; $env:TMP = $gateTemp
+    Invoke-Stage "pytest (unit, non-e2e)"  { & $py -m pytest --ignore=tests/e2e }
 
-# ---------------------------------------------------------------- e2e routing
-$tier = "full"; $e2eTarget = "tests/e2e"; $e2eBrowsers = ""; $routeReason = ""
-$classifyOut = & $py "scripts/classify_e2e.py"
-$kv = @{}
-foreach ($line in $classifyOut) {
-    if ($line -match '^(E2E_[A-Z_]+)=(.*)$') { $kv[$matches[1]] = $matches[2] }
-}
-if ($kv.ContainsKey("E2E_TIER") -and $kv["E2E_TIER"]) {
-    $tier = $kv["E2E_TIER"]
-    $e2eTarget = $kv["E2E_PYTEST_TARGET"]
-    $e2eBrowsers = $kv["E2E_BROWSERS"]
-    $routeReason = $kv["E2E_REASON"]
-} else {
-    $routeReason = "classifier gave no verdict -- defaulting to full (fail-safe)"
-}
-
-if ($tier -eq "skip") {
-    Write-Host ""
-    Write-Host ">> e2e routing: SKIP browser suite (no e2e surface touched)" -ForegroundColor Cyan
-    Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
-    Write-Host "[PASS] pytest (e2e) - skipped, diff touches no e2e surface" -ForegroundColor Green
-} else {
-    Write-Host ""
-    Write-Host ">> e2e routing: $tier" -ForegroundColor Cyan
-    Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
-    # The classifier joins several routed modules with spaces; pytest needs each as its own argument.
-    $e2eArgs = @($e2eTarget -split '\s+' | Where-Object { $_ })
-    foreach ($b in ($e2eBrowsers -split ',' | Where-Object { $_ })) {
-        $e2eArgs += @("--browser", $b)
+    # ---------------------------------------------------------------- e2e routing
+    $tier = "full"; $e2eTarget = "tests/e2e"; $e2eBrowsers = ""; $routeReason = ""
+    $classifyOut = & $py "scripts/classify_e2e.py"
+    $kv = @{}
+    foreach ($line in $classifyOut) {
+        if ($line -match '^(E2E_[A-Z_]+)=(.*)$') { $kv[$matches[1]] = $matches[2] }
     }
-    # The timing record /e2e-audit reads ([e2e] junit_xml in .fleet.toml); data/ is gitignored.
-    $e2eArgs += @("--junitxml", "data/e2e-junit.xml")
-    Invoke-Stage "pytest e2e (${tier}: $e2eTarget)" { & $py -m pytest @e2eArgs }
-
-    if ($tier -eq "static") {
-        Write-Host "[SKIP] request budget on webkit - an inert-asset diff runs only the smoke target" -ForegroundColor DarkGray
+    if ($kv.ContainsKey("E2E_TIER") -and $kv["E2E_TIER"]) {
+        $tier = $kv["E2E_TIER"]
+        $e2eTarget = $kv["E2E_PYTEST_TARGET"]
+        $e2eBrowsers = $kv["E2E_BROWSERS"]
+        $routeReason = $kv["E2E_REASON"]
     } else {
-        # The Mac nightly runs the request-budget tests on WebKit, which the Chromium
-        # slice above never does. 0 passed; 4 (WebKit not installed) and 5 (the repo
-        # has no budget test) are "not run", printed as such and never as a pass;
-        # anything else, 3 (not confirmed) included, fails the gate.
+        $routeReason = "classifier gave no verdict -- defaulting to full (fail-safe)"
+    }
+
+    if ($tier -eq "skip") {
         Write-Host ""
-        Write-Host ">> request budget on webkit" -ForegroundColor Cyan
-        & $py "scripts/tools/webkit_budget_check.py"
-        $webkitBudget = $LASTEXITCODE
-        if ($webkitBudget -eq 0) {
-            Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
-        } elseif ($webkitBudget -eq 4) {
-            Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
-        } elseif ($webkitBudget -eq 5) {
-            Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
+        Write-Host ">> e2e routing: SKIP browser suite (no e2e surface touched)" -ForegroundColor Cyan
+        Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
+        Write-Host "[PASS] pytest (e2e) - skipped, diff touches no e2e surface" -ForegroundColor Green
+    } else {
+        Write-Host ""
+        Write-Host ">> e2e routing: $tier" -ForegroundColor Cyan
+        Write-Host "   reason: $routeReason" -ForegroundColor DarkGray
+        # The classifier joins several routed modules with spaces; pytest needs each as its own argument.
+        $e2eArgs = @($e2eTarget -split '\s+' | Where-Object { $_ })
+        foreach ($b in ($e2eBrowsers -split ',' | Where-Object { $_ })) {
+            $e2eArgs += @("--browser", $b)
+        }
+        # The timing record /e2e-audit reads ([e2e] junit_xml in .fleet.toml); data/ is gitignored.
+        $e2eArgs += @("--junitxml", "data/e2e-junit.xml")
+        Invoke-Stage "pytest e2e (${tier}: $e2eTarget)" { & $py -m pytest @e2eArgs }
+
+        if ($tier -eq "static") {
+            Write-Host "[SKIP] request budget on webkit - an inert-asset diff runs only the smoke target" -ForegroundColor DarkGray
         } else {
-            Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
-            Complete-Gate 1
+            # The Mac nightly runs the request-budget tests on WebKit, which the Chromium
+            # slice above never does. 0 passed; 4 (WebKit not installed) and 5 (the repo
+            # has no budget test) are "not run", printed as such and never as a pass;
+            # anything else, 3 (not confirmed) included, fails the gate.
+            Write-Host ""
+            Write-Host ">> request budget on webkit" -ForegroundColor Cyan
+            & $py "scripts/tools/webkit_budget_check.py"
+            $webkitBudget = $LASTEXITCODE
+            if ($webkitBudget -eq 0) {
+                Write-Host "[PASS] request budget on webkit" -ForegroundColor Green
+            } elseif ($webkitBudget -eq 4) {
+                Write-Host "[NOT RUN] request budget on webkit - WebKit is not installed here, so the nightly's engine was not checked" -ForegroundColor Yellow
+            } elseif ($webkitBudget -eq 5) {
+                Write-Host "[NOT RUN] request budget on webkit - no request-budget test in this repo" -ForegroundColor Yellow
+            } else {
+                Write-Host "[FAIL] request budget on webkit (exit $webkitBudget)" -ForegroundColor Red
+                Complete-Gate 1
+            }
         }
     }
-}
 
+    Invoke-Stage "temp leak check" { & $py "scripts/temp_leak_check.py" $gateTemp }
+} finally {
+    $env:TEMP = $realTemp; $env:TMP = $realTmp
+    # A browser or app child that has just ended can still hold a handle for a moment.
+    for ($try = 0; $try -lt 20 -and (Test-Path $gateTemp); $try++) {
+        Remove-Item -LiteralPath $gateTemp -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path $gateTemp) { Start-Sleep -Milliseconds 500 }
+    }
+    if (Test-Path $gateTemp) { Write-Host "[WARN] could not remove $gateTemp" -ForegroundColor Yellow }
+}
 # Runtime write probe, second half: any file the unit and e2e runs left under a code folder.
 Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
 
