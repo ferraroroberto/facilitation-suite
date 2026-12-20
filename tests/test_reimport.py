@@ -73,14 +73,13 @@ def _plan(session: Session) -> list[Any]:
     return [it.slide_id if it.kind == "slide" else (it.id or it.type) for it in session.all_items()]
 
 
-def test_the_drawings_are_told_apart() -> None:
-    assert hamming(_hash("a"), _hash("j")) > 3
+def test_the_drawings_are_told_apart(tmp_path: Path) -> None:
+    assert hamming(_hash(tmp_path / "a", "a"), _hash(tmp_path / "j", "j")) > 3
 
 
-def _hash(art: str) -> str:
-    import tempfile
-
-    p = Path(tempfile.mkdtemp()) / "x.png"
+def _hash(folder: Path, art: str) -> str:
+    folder.mkdir()
+    p = folder / "x.png"
     _draw(p, art)
     return dhash(p)
 

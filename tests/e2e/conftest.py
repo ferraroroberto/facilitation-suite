@@ -25,7 +25,6 @@ import os
 import socket
 import subprocess
 import sys
-import tempfile
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -42,6 +41,7 @@ from tests.e2e._shared_context import SharedContexts
 from tests.e2e._shared_context import write_summary as shared_context_summary
 from tests.e2e._surface import pytest_collection_modifyitems  # noqa: F401
 from tests.fixtures.fake_hub import FakeHub
+from tests.fixtures.scratch import scratch_dir
 from tests.host._synthetic_host import synthetic_host_env
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -178,7 +178,7 @@ def webapp() -> Iterator[Instance]:
     if os.environ.get(LIVE_ENV):
         pytest.exit(f"{LIVE_ENV} is set: the e2e stories write, so they only run on a disposable instance", returncode=2)
     hub = FakeHub()
-    with tempfile.TemporaryDirectory(prefix="fs-e2e-", ignore_cleanup_errors=True) as tmp:
+    with scratch_dir("fs-e2e-") as tmp:
         proc, inst = boot_instance(Path(tmp), copilot=fake_hub_copilot(hub))
         try:
             yield inst

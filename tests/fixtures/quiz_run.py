@@ -25,8 +25,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
-import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -36,6 +34,7 @@ import yaml
 
 from tests.fixtures.demo import PLAN, RUN_START_MS, build_demo_session
 from tests.fixtures.quiz_rig import Clock
+from tests.fixtures.scratch import scratch_dir
 
 HERE = Path(__file__).resolve().parent
 QUIZ_JSONL = HERE / "quiz.jsonl"
@@ -194,15 +193,12 @@ def main() -> int:
     """Regenerate ``quiz.jsonl`` + ``quiz-events.jsonl`` in a throwaway environment."""
     from tests.conftest import write_test_config
 
-    root = Path(tempfile.mkdtemp(prefix="fs-quiz-run-"))
-    try:
+    with scratch_dir("fs-quiz-run-") as root:
         write_test_config(root / "config.json", session_root=str(root / "sessions"))
         os.environ.update(FS_CONFIG_PATH=str(root / "config.json"), FS_LEDGER_PATH=str(root / "sessions.local.yaml"),
                           FS_DATA_DIR=str(root / "data"), FS_ENV_PATH=str(root / ".env"))
         _, folder = build_demo_session(root / "sessions" / "quiz", root / "sessions.local.yaml")
         records, events = generate(folder)
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
     QUIZ_JSONL.write_text(_lines(records), encoding="utf-8", newline="\n")
     QUIZ_EVENTS.write_text(_lines(events), encoding="utf-8", newline="\n")
     print(f"{len(records)} quiz records, {len(events)} events → {QUIZ_JSONL.name}, {QUIZ_EVENTS.name}")
