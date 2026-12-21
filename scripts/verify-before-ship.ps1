@@ -212,7 +212,7 @@ Invoke-Stage "personal-data guard" {
 Invoke-Stage "byte-compile"            { & $py -m compileall -q app src scripts tests }
 Invoke-Stage "ruff"                    { & $py -m ruff check . }
 # The wrapper maps the script's exit 3 to NOT CONFIRMED (tests/test_static_ratchet_gate.py
-# pins it); call it, never scripts/static_ratchet.py directly.
+# pins it); call it, never fleet_ratchets.static_ratchet directly.
 Invoke-Stage "static ratchet"          { & $py -m scripts.static_ratchet_gate }
 # Same shape: the wrapper maps exit 3 to NOT CONFIRMED (tests/test_ratchet_gates.py).
 Invoke-Stage "docs ratchet"            { & $py -m scripts.docs_ratchet_gate }
@@ -220,39 +220,39 @@ Invoke-Stage "docs ratchet"            { & $py -m scripts.docs_ratchet_gate }
 Invoke-Stage "comment ratchet"         { & $py -m scripts.comment_ratchet_gate }
 # Called directly: Invoke-Stage fails on any nonzero exit, so the script's exit 3
 # (NOT CONFIRMED) fails the gate like exit 1 and 2; no wrapper maps it.
-Invoke-Stage "structure ratchet"       { & $py "scripts/structure_ratchet.py" }
+Invoke-Stage "structure ratchet"       { & $py -m fleet_ratchets.structure_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "instruction ratchet"     { & $py "scripts/instruction_ratchet.py" }
+Invoke-Stage "instruction ratchet"     { & $py -m fleet_ratchets.instruction_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "doc-refs ratchet"        { & $py "scripts/doc_refs_ratchet.py" }
+Invoke-Stage "doc-refs ratchet"        { & $py -m fleet_ratchets.doc_refs_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "dead-code ratchet"       { & $py "scripts/dead_code_ratchet.py" }
+Invoke-Stage "dead-code ratchet"       { & $py -m fleet_ratchets.dead_code_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "conventions ratchet"     { & $py "scripts/conventions_ratchet.py" }
+Invoke-Stage "conventions ratchet"     { & $py -m fleet_ratchets.conventions_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "runtime write ratchet"   { & $py "scripts/runtime_write_ratchet.py" }
+Invoke-Stage "runtime write ratchet"   { & $py -m fleet_ratchets.runtime_write_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "usage track ratchet"     { & $py "scripts/usage_track_ratchet.py" }
+Invoke-Stage "usage track ratchet"     { & $py -m fleet_ratchets.usage_track_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "ux surface ratchet"      { & $py "scripts/ux_surface_ratchet.py" }
+Invoke-Stage "ux surface ratchet"      { & $py -m fleet_ratchets.ux_surface_ratchet }
 # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
-Invoke-Stage "design lint ratchet" { & $py "scripts/design_lint_ratchet.py" }
+Invoke-Stage "design lint ratchet" { & $py -m fleet_ratchets.design_lint_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "request budget ratchet"  { & $py "scripts/request_budget_ratchet.py" }
+Invoke-Stage "request budget ratchet"  { & $py -m fleet_ratchets.request_budget_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "windows only ratchet"    { & $py "scripts/windows_only_ratchet.py" }
+Invoke-Stage "windows only ratchet"    { & $py -m fleet_ratchets.windows_only_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "probe fake ratchet"      { & $py "scripts/probe_fake_ratchet.py" }
+Invoke-Stage "probe fake ratchet"      { & $py -m fleet_ratchets.probe_fake_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "install standard ratchet" { & $py "scripts/install_standard_ratchet.py" }
-Invoke-Stage "glossary ratchet" { & $py "scripts/glossary_ratchet.py" }
+Invoke-Stage "install standard ratchet" { & $py -m fleet_ratchets.install_standard_ratchet }
+Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
-Invoke-Stage "personal data ratchet"   { & $py "scripts/personal_data_ratchet.py" }
-Invoke-Stage "security ratchet"   { & $py "scripts/security_ratchet.py" }
+Invoke-Stage "personal data ratchet"   { & $py -m fleet_ratchets.personal_data_ratchet }
+Invoke-Stage "security ratchet"   { & $py -m fleet_ratchets.security_ratchet }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
-Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
+Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
 # Both pytest stages run with TEMP/TMP pointed at a folder of this run's own, so what a test leaves
 # behind is the only thing in it: the stage after them fails on any entry (docs/verification.md).
 $realTemp = $env:TEMP; $realTmp = $env:TMP
@@ -331,7 +331,7 @@ try {
     if (Test-Path $gateTemp) { Write-Host "[WARN] could not remove $gateTemp" -ForegroundColor Yellow }
 }
 # Runtime write probe, second half: any file the unit and e2e runs left under a code folder.
-Invoke-Stage "runtime write probe" { & $py "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot }
+Invoke-Stage "runtime write probe" { & $py -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot }
 
 Write-Host ""
 Write-Host "[PASS] all checks green - safe to ship." -ForegroundColor Green

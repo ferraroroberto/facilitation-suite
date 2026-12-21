@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-
-from app.webapp.bind import BIND_STATE_ENV
-from tests.security._security_contract import (
+from fleet_ratchets.security_contract import (
     assert_redirect_to_metadata_refused,
     assert_ticket_single_use,
 )
+
+from app.webapp.bind import BIND_STATE_ENV
 
 PHONE = ("100.64.0.9", 5000)
 PC = ("127.0.0.1", 50000)

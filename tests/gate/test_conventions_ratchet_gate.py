@@ -13,10 +13,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import fleet_ratchets
+
 from src.no_window import NO_WINDOW
 
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "scripts" / "conventions_ratchet.py"
+SCRIPT = _RATCHETS / "conventions_ratchet.py"
 
 _FLEET = (
     "[conventions_ratchet]\n"
@@ -52,7 +56,7 @@ def _convention_repo(tmp_path: Path, source: str) -> Path:
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "src").mkdir()
-    (repo / "scripts" / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
+    (_RATCHETS / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
     # the ratchet loads its sibling modules from beside itself
     for sibling_name in ("conventions_readers.py", "conventions_state.py", "ratchet_baseline.py"):
         sibling = SCRIPT.with_name(sibling_name)
@@ -66,7 +70,7 @@ def _convention_repo(tmp_path: Path, source: str) -> Path:
 
 def _run(repo: Path, *flags: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(repo / "scripts" / "conventions_ratchet.py"), *flags],
+        [sys.executable, str(_RATCHETS / "conventions_ratchet.py"), *flags],
         cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
         creationflags=NO_WINDOW, check=False,
     )
