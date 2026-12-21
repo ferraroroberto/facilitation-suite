@@ -19,10 +19,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
+import fleet_ratchets
 import pytest
 
 from scripts import comment_ratchet_gate, docs_ratchet_gate, static_ratchet_gate
 from src.no_window import NO_WINDOW
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -153,13 +156,10 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script(stage: Stage) -> Non
 
 
 @pytest.mark.parametrize("key", RATCHETS)
-def test_the_ratchet_is_declared_and_its_script_is_vendored(key: str) -> None:
+def test_the_ratchet_is_declared(key: str) -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     assert fleet[key]["enabled"] is True
     assert (REPO_ROOT / fleet[key]["baseline"]).is_file()
-    entry = fleet["vendored"][key]
-    assert entry["dest"] == f"scripts/{key}.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()
 
 
 # ----------------------------------------------- the real script, on a throwaway repo
@@ -171,11 +171,11 @@ def _repo(tmp_path: Path, stage: Stage) -> Path:
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "scripts" / f"{stage.key}.py").write_bytes(
-        (REPO_ROOT / "scripts" / f"{stage.key}.py").read_bytes()
+        (_RATCHETS / f"{stage.key}.py").read_bytes()
     )
     # every vendored ratchet loads its baseline helper from beside itself
     (repo / "scripts" / "ratchet_baseline.py").write_bytes(
-        (REPO_ROOT / "scripts" / "ratchet_baseline.py").read_bytes()
+        (_RATCHETS / "ratchet_baseline.py").read_bytes()
     )
     (repo / ".fleet.toml").write_text(f"[{stage.key}]\nenabled = true\n", encoding="utf-8")
     _write(repo, stage, stage.clean)

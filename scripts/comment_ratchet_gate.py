@@ -15,10 +15,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from scripts import ratchet_gate
-from scripts.ratchet_gate import REPO_ROOT
+import fleet_ratchets
 
-SCRIPT = REPO_ROOT / "scripts" / "comment_ratchet.py"
+from scripts import ratchet_gate
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "comment_ratchet.py"
 
 # A read-only sweep over this repo's tree takes well under a second; this only
 # bounds a hung git so it reads as NOT CONFIRMED instead of wedging the gate.

@@ -18,10 +18,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from scripts import ratchet_gate
-from scripts.ratchet_gate import NOT_CONFIRMED, REPO_ROOT
+import fleet_ratchets
 
-SCRIPT = REPO_ROOT / "scripts" / "static_ratchet.py"
+from scripts import ratchet_gate
+from scripts.ratchet_gate import NOT_CONFIRMED
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "static_ratchet.py"
 
 EXIT_NEW, EXIT_CONFIG = 1, 2
 

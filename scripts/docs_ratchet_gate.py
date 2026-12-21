@@ -13,10 +13,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from scripts import ratchet_gate
-from scripts.ratchet_gate import REPO_ROOT
+import fleet_ratchets
 
-SCRIPT = REPO_ROOT / "scripts" / "docs_ratchet.py"
+from scripts import ratchet_gate
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "docs_ratchet.py"
 
 # A Markdown line scan of the README and docs/ takes well under a second; this only
 # bounds a hung git so it reads as NOT CONFIRMED instead of wedging the gate.

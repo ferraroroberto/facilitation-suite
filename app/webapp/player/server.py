@@ -123,6 +123,7 @@ class PlayerError(DomainError):
     """A refusal of the public player API (rate limit, too many sockets)."""
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class NoCacheStaticFiles(StaticFiles):
     """``StaticFiles`` that always revalidates, so a phone never keeps a stale script after a restart."""
 

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from fleet_ratchets.security_contract import assert_ticket_single_use
+
 from app.webapp.pairing import MAX_LIVE, PairingTickets
-from tests.security._security_contract import assert_ticket_single_use
 
 
 class Clock:

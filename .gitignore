@@ -49,7 +49,7 @@ tests/e2e/_shots/
 test-results/
 
 # --- generated -------------------------------------------------------------
-# the UX surface map's page: `python scripts/ux_surface_map.py` writes it from docs/ux-surfaces.yaml
+# the UX surface map's page: `python -m fleet_ratchets.ux_surface_map` writes it from docs/ux-surfaces.yaml
 docs/ux-surface-map.md
 
 # --- agent noise (AGENTS.md IS committed) -----------------------------------

@@ -48,6 +48,7 @@ def versioned_response(versions: AssetVersions, url_path: str, source: str, scop
     return Response(body, status_code=status_code, media_type=MEDIA_TYPES[suffix], headers=headers)
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class CachingStaticFiles(StaticFiles):
     """``StaticFiles`` for one URL prefix: stamped, long-cached ``.js``/``.css``; day-cached icons and fonts;
     everything else revalidates."""

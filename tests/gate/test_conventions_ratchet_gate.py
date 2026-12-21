@@ -13,10 +13,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import fleet_ratchets
+
 from src.no_window import NO_WINDOW
 
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "scripts" / "conventions_ratchet.py"
+SCRIPT = _RATCHETS / "conventions_ratchet.py"
 
 _FLEET = (
     "[conventions_ratchet]\n"
@@ -34,7 +38,7 @@ def test_the_pre_ship_gate_runs_the_script_unrouted_after_dead_code() -> None:
     stage_lines = _stage_lines()
     stages = [line for line in stage_lines if "conventions_ratchet" in line]
     assert len(stages) == 1
-    assert 'scripts/conventions_ratchet.py"' in stages[0]
+    assert "-m fleet_ratchets.conventions_ratchet" in stages[0]
     # Called directly, so a nonzero exit (3 included) fails the stage; no path routing.
     assert "if " not in stages[0]
     names = [line.split('"')[1] for line in stage_lines]
