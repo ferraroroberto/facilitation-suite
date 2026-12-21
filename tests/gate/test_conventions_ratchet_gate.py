@@ -38,7 +38,7 @@ def test_the_pre_ship_gate_runs_the_script_unrouted_after_dead_code() -> None:
     stage_lines = _stage_lines()
     stages = [line for line in stage_lines if "conventions_ratchet" in line]
     assert len(stages) == 1
-    assert 'scripts/conventions_ratchet.py"' in stages[0]
+    assert "-m fleet_ratchets.conventions_ratchet" in stages[0]
     # Called directly, so a nonzero exit (3 included) fails the stage; no path routing.
     assert "if " not in stages[0]
     names = [line.split('"')[1] for line in stage_lines]
@@ -56,7 +56,7 @@ def _convention_repo(tmp_path: Path, source: str) -> Path:
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "src").mkdir()
-    (_RATCHETS / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
+    (repo / "scripts" / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
     # the ratchet loads its sibling modules from beside itself
     for sibling_name in ("conventions_readers.py", "conventions_state.py", "ratchet_baseline.py"):
         sibling = SCRIPT.with_name(sibling_name)
@@ -70,7 +70,7 @@ def _convention_repo(tmp_path: Path, source: str) -> Path:
 
 def _run(repo: Path, *flags: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(_RATCHETS / "conventions_ratchet.py"), *flags],
+        [sys.executable, str(repo / "scripts" / "conventions_ratchet.py"), *flags],
         cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
         creationflags=NO_WINDOW, check=False,
     )

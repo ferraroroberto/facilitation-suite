@@ -171,10 +171,10 @@ def _repo(tmp_path: Path, stage: Stage) -> Path:
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "scripts" / f"{stage.key}.py").write_bytes(
-        (REPO_ROOT / "scripts" / f"{stage.key}.py").read_bytes()
+        (_RATCHETS / f"{stage.key}.py").read_bytes()
     )
     # every vendored ratchet loads its baseline helper from beside itself
-    (_RATCHETS / "ratchet_baseline.py").write_bytes(
+    (repo / "scripts" / "ratchet_baseline.py").write_bytes(
         (_RATCHETS / "ratchet_baseline.py").read_bytes()
     )
     (repo / ".fleet.toml").write_text(f"[{stage.key}]\nenabled = true\n", encoding="utf-8")
