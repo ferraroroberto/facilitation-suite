@@ -20,7 +20,7 @@ from tests.fixtures.demo import build_demo_session
 
 # A font every Windows PC has, so the change is visible; else a renamed copy of the vendored one.
 SYSTEM_FONT = Path("C:/Windows/Fonts/segoepr.ttf")
-VENDORED = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "fonts" / "PatrickHand-Regular.ttf"
+VENDORED = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "fonts" / "PatrickHand-Regular.ttf"
 
 
 # A read can land while the server's own atomic replace of session.yaml (`src/sessions/store.py`'s

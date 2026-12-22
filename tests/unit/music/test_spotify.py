@@ -388,7 +388,7 @@ def test_248_7_every_text_says_desktop_app_only() -> None:
     the owner's policy — the desktop app of this PC, never a web player."""
     import src.music.spotify as spotify
 
-    note = (Path(__file__).parents[1] / "app/webapp/static/js/views/settings.js").read_text(encoding="utf-8")
+    note = (Path(__file__).parents[3] / "app/webapp/static/js/views/settings.js").read_text(encoding="utf-8")
     assert "desktop app of this PC only, never a web player" in note
     assert "several_players" not in note
     assert "web player" not in MESSAGES[NO_DEVICE].lower()
@@ -507,7 +507,7 @@ def test_a_pasted_spotify_link_plays_by_hand(isolated_env: Path) -> None:
     from src.live.hub import LiveHub
     from src.music.service import MusicService
     from src.sessions.store import SessionStore
-    from tests.test_music import FakeBackend
+    from tests.unit.music.test_music import FakeBackend
 
     sid, _ = build_demo_session(isolated_env / "sessions" / "demo" / "paste", isolated_env / "sessions.local.yaml")
     hub = LiveHub(SessionStore(load_config()))
@@ -683,7 +683,7 @@ def test_next_and_previous_need_spotify_music_that_is_playing(isolated_env: Path
     from src.music.player_state import PlayerState
     from src.music.service import MusicService
     from src.sessions.store import SessionStore
-    from tests.test_music import FakeBackend
+    from tests.unit.music.test_music import FakeBackend
 
     sid, _ = build_demo_session(isolated_env / "sessions" / "demo" / "skip", isolated_env / "sessions.local.yaml")
     hub = LiveHub(SessionStore(load_config()))

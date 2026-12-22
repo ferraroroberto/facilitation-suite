@@ -13,7 +13,7 @@ storage dies with them), the context's routes, cookies and permission grants,
 and local storage on every origin the context holds any for (the app and the
 quiz player listener are two origins). A test that sets context-level state this
 reset does not undo (init scripts, extra headers, offline, geolocation, the page
-clock) must not share a context: ``tests/e2e_harness`` fails the file that does.
+clock) must not share a context: ``tests/unit/harness`` fails the file that does.
 
 Two live leases with the same arguments get two contexts; only one is kept when
 both come back. A reset that raises, or a context that closes for real, leaves

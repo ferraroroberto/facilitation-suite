@@ -9,11 +9,11 @@
 
 | Sub-feature | Surface name | Driving test node(s) |
 | --- | --- | --- |
-| detail | `results.detail` | `tests/e2e/test_story_12_results.py::test_results_after_the_session` |
-| phone | `results.phone` | `tests/e2e/test_story_12_results.py::test_results_after_the_session` |
-| reconcile-warning | `results.reconcile-warning` | `tests/e2e/test_story_12_results.py::test_results_after_the_session` |
+| detail | `results.detail` | `tests/e2e/sessions/test_story_12_results.py::test_results_after_the_session` |
+| phone | `results.phone` | `tests/e2e/sessions/test_story_12_results.py::test_results_after_the_session` |
+| reconcile-warning | `results.reconcile-warning` | `tests/e2e/sessions/test_story_12_results.py::test_results_after_the_session` |
 
-**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/test_story_12_results.py::test_results_after_the_session -q --browser chromium` (the suite boots its own disposable instance).
+**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/sessions/test_story_12_results.py::test_results_after_the_session -q --browser chromium` (the suite boots its own disposable instance).
 <!-- gen:end feature -->
 
 ## Gotchas

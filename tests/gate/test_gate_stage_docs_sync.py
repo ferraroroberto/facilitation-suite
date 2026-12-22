@@ -3,7 +3,7 @@
 named a stale ratchet count, or dropped a ratchet from its "stages in order" paragraph,
 every time a new ratchet landed in `.fleet.toml` without a matching doc edit. `.fleet.toml`
 is the ground truth -- it is what `scripts/verify-before-ship.ps1` actually runs, per
-`tests/test_ratchet_gates.py::test_the_ratchet_is_declared_and_its_script_is_vendored` --
+`tests/unit/gate/test_ratchet_gates.py::test_the_ratchet_is_declared_and_its_script_is_vendored` --
 so this test derives the ratchet set from there and fails the moment a doc falls behind it,
 instead of waiting for the next audit to notice by hand.
 """
