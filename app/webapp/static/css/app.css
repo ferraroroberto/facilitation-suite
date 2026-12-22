@@ -317,6 +317,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .stage-canvas.font-sample .st-pill { flex: none; white-space: nowrap; font-size: 18px; padding: 6px 16px; gap: 8px; }
 .stage-canvas.font-sample .st-pill svg { width: 18px; height: 18px; }
 .font-sample-words { font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 44px; color: var(--st-c3); white-space: nowrap; }
+@media (max-width: 520px) { .font-sample-words { font-size: 32px; } }
 .role-row { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: var(--space-sm); }
 .role-rows { display: grid; gap: var(--space-sm); }
 .ed-control .role-row { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr); }
