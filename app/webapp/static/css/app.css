@@ -305,7 +305,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 }
 .font-stroke input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .font-stroke output { width: 56px; text-align: right; }
-.font-color { width: 56px; height: 44px; padding: 2px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--input-bg); cursor: pointer; }
+.font-color { flex: none; width: 56px; height: 44px; padding: 2px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--input-bg); cursor: pointer; }
+.font-row .inline-controls:has([data-contrast]) { flex-wrap: wrap; }
+[data-contrast] { white-space: normal; }
 .font-size-input { width: 80px; }
 .font-note { margin: var(--space-sm) 0 0; }
 .font-group { margin: var(--space-md) 0 0; font-size: var(--font-label); font-weight: 600; color: var(--muted); }

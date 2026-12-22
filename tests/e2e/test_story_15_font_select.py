@@ -117,16 +117,22 @@ def _check_stale_read_ignored(page: Page, webapp, sid: str, card: Locator) -> No
 
 def _check_look_settings(page: Page, folder, card: Locator, sample: Locator, shots) -> None:
     """The title's colour and size, the session's own timer colours, and the word cloud's capitals."""
-    # #191: the title's colour and size; a pale colour is flagged against the grey stage
+    # #191: the title's colour and size; a pale colour is flagged against the grey stage,
+    # and the warning stays once the save redraws the card.
     card.locator("[data-title-color]").fill("#fafafa")
+    expect(card.locator("[data-title-color-reset]")).to_be_enabled()
     expect(card.locator("[data-contrast]")).to_contain_text("hard to read")
     card.locator("[data-title-color]").fill("#c62828")
-    expect(card.locator("[data-contrast]")).not_to_contain_text("hard to read")
     _until(lambda: (_saved(folder).get("font") or {}).get("title_color") == "#c62828")
+    expect(card.locator("[data-title-color]")).to_have_value("#c62828")
+    expect(card.locator("[data-title-color]")).not_to_have_attribute("data-dirty", "1")
+    expect(card.locator("[data-contrast]")).not_to_contain_text("hard to read")
+    expect(card.locator("[data-contrast]")).to_contain_text(":1 on the stage background")
     expect(sample).to_have_css("color", "rgb(198, 40, 40)")
     card.locator("[data-title-size]").fill("96")
     card.locator("[data-title-size]").press("Tab")
     _until(lambda: (_saved(folder).get("font") or {}).get("title_size") == 96)
+    expect(card.locator('[data-global-diff="size"]')).to_be_visible()
     # #211: this session's own timer colours (idle and running here); the sample pills follow at once
     card.locator("[data-timer-color=idle]").fill("#6a1b9a")
     card.locator("[data-timer-color=running]").fill("#1565c0")
@@ -137,10 +143,12 @@ def _check_look_settings(page: Page, folder, card: Locator, sample: Locator, sho
     # the stage background: a preset saves it and the sample turns dark with light ink; Theme puts it back
     card.get_by_role("button", name="Black", exact=True).click()
     _until(lambda: _saved(folder)["font"].get("bg") == "#000000")
+    expect(card.get_by_role("button", name="Black", exact=True)).to_have_attribute("aria-pressed", "true")
     expect(card.locator(".font-sample")).to_have_attribute("data-tone", "dark")
     expect(card.locator(".font-sample")).to_have_css("background-color", "rgb(0, 0, 0)")
     card.get_by_role("button", name="Theme", exact=True).click()
     _until(lambda: not _saved(folder)["font"].get("bg"))
+    expect(card.get_by_role("button", name="Theme", exact=True)).to_have_attribute("aria-pressed", "true")
     expect(card.locator(".font-sample")).not_to_have_attribute("data-tone", re.compile("."))
     page.wait_for_function("() => document.fonts.check('64px \"Session Font\"')")
     card.scroll_into_view_if_needed()

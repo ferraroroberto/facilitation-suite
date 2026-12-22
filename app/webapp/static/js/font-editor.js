@@ -79,6 +79,31 @@ function wireBackground(card, sample, save, onPaint) {
   card.querySelectorAll('[data-bg-preset]').forEach((b) => b.addEventListener('click', () => save(b.dataset.bgPreset)));
 }
 
+/** The title's colour and contrast readout: the sample follows as you pick, a change saves. */
+function wireTitleColour(card, sample, save, themeReady) {
+  const colorEl = card.querySelector('[data-title-color]');
+  const contrastEl = card.querySelector('[data-contrast]');
+  const paintContrast = () => {
+    const set = !card.querySelector('[data-title-color-reset]').disabled || colorEl.dataset.dirty === '1';
+    const ratio = set ? contrastRatio(colorEl.value, getComputedStyle(sample).backgroundColor) : null;
+    contrastEl.textContent = ratio ? `${ratio.toFixed(1)}:1 on the stage background${ratio < 3 ? ' — hard to read' : ''}` : '';
+    contrastEl.className = `small ${ratio && ratio < 3 ? 'chip warn' : 'muted'}`;
+  };
+  paintContrast();
+  // A caller that attaches `card` right after wiring, or loads a theme stylesheet asynchronously,
+  // needs a second pass once computed styles reflect the live stage background.
+  if (!sample.isConnected) queueMicrotask(() => { if (sample.isConnected) paintContrast(); });
+  if (themeReady) themeReady.then(() => { if (sample.isConnected) paintContrast(); });
+  colorEl.addEventListener('input', () => {
+    colorEl.dataset.dirty = '1';
+    sample.style.setProperty('--st-title-color', colorEl.value);
+    paintContrast();
+  });
+  colorEl.addEventListener('change', () => save(colorEl.value));
+  card.querySelector('[data-title-color-reset]').addEventListener('click', () => save(''));
+  return paintContrast;
+}
+
 /**
  * A session's title size, capitals or font against the global default (Settings → Stage
  * defaults): a chip and a reset when they differ, nothing when they match or when the
@@ -188,9 +213,10 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
  * opts: current() → the saved block (or null); save(next|null) → Promise<bool>
  * (null = the theme's lettering); redraw() after a saved change; pickFile() →
  * Promise<path|''> for "Font file…"; defaults, as given to fontEditorHtml, for
- * each "Reset to global".
+ * each "Reset to global"; themeReady, an optional Promise that resolves once
+ * an async theme stylesheet has loaded so contrast re-measures against it.
  */
-export function wireFontEditor(card, { current, save, redraw, pickFile, defaults = null }) {
+export function wireFontEditor(card, { current, save, redraw, pickFile, defaults = null, themeReady = null }) {
   const sample = card.querySelector('.font-sample');
   const range = card.querySelector('input[type=range]');
   const out = card.querySelector('output');
@@ -228,25 +254,10 @@ export function wireFontEditor(card, { current, save, redraw, pickFile, defaults
     }));
   });
   // the title's colour and size: the sample follows as you pick, a change saves
-  const colorEl = card.querySelector('[data-title-color]');
-  const sizeEl = card.querySelector('[data-title-size]');
-  const contrastEl = card.querySelector('[data-contrast]');
-  const paintContrast = () => {
-    const set = !card.querySelector('[data-title-color-reset]').disabled || colorEl.dataset.dirty === '1';
-    const ratio = set ? contrastRatio(colorEl.value, getComputedStyle(sample).backgroundColor) : null;
-    contrastEl.textContent = ratio ? `${ratio.toFixed(1)}:1 on the stage background${ratio < 3 ? ' — hard to read' : ''}` : '';
-    contrastEl.className = `small ${ratio && ratio < 3 ? 'chip warn' : 'muted'}`;
-  };
-  paintContrast();
-  colorEl.addEventListener('input', () => {
-    colorEl.dataset.dirty = '1';
-    sample.style.setProperty('--st-title-color', colorEl.value);
-    paintContrast();
-  });
-  colorEl.addEventListener('change', () => again(saveFont({ title_color: colorEl.value })));
-  card.querySelector('[data-title-color-reset]').addEventListener('click', () => again(saveFont({ title_color: '' })));
+  const paintContrast = wireTitleColour(card, sample, (title_color) => again(saveFont({ title_color })), themeReady);
   wireBackground(card, sample, (bg) => again(saveFont({ bg })), paintContrast);
   wireTimerColours(card, sample, (change) => again(saveFont(change)));
+  const sizeEl = card.querySelector('[data-title-size]');
   sizeEl.addEventListener('input', () => sample.style.setProperty('--st-title-size', `${Number(sizeEl.value) || 72}px`));
   sizeEl.addEventListener('change', async () => {
     const n = Math.round(Number(sizeEl.value)) || 0;

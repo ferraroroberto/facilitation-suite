@@ -331,7 +331,7 @@ async function renderDetail() {
 
   // One saver for every write of this session, so a readiness action never overlaps a field save in flight.
   const saveSession = sessionSaver(sid, s);
-  detailEl.appendChild(settingsCard(sid, s, data.look, saveSession, () => paintTitle(title, s)));
+  settingsCard(detailEl, sid, s, data.look, saveSession, () => paintTitle(title, s));
 
   // -- readiness
   const ready = document.createElement('div');
@@ -413,13 +413,29 @@ function settingsHtml(s, look) {
  */
 function sessionSaver(sid, s) {
   let queue = Promise.resolve();
-  return (change) => {
+  let pending = 0;
+  let redrawFn = null;
+  let scheduled = false;
+  const flushRedraw = () => {
+    scheduled = false;
+    if (pending !== 0 || !redrawFn) return;
+    const fn = redrawFn;
+    redrawFn = null;
+    fn();
+  };
+  const scheduleRedraw = () => {
+    if (pending !== 0 || !redrawFn || scheduled) return;
+    scheduled = true;
+    queueMicrotask(flushRedraw);
+  };
+  const save = (change) => {
     const before = {};
     Object.keys(change).forEach((k) => { before[k] = s[k]; });
     Object.assign(s, change);
     const session = Object.assign({}, s);
     if (!session.font) delete session.font;  // the theme's lettering: no font block in session.yaml
     if (!session.date) delete session.date;
+    pending += 1;
     const run = queue.then(async () => {
       try {
         await api(`/api/sessions/${sid}`, { method: 'PUT', body: { session } });
@@ -428,11 +444,20 @@ function sessionSaver(sid, s) {
         Object.assign(s, before);
         toast(e.message, 'error');
         return false;
+      } finally {
+        pending -= 1;
+        scheduleRedraw();
       }
     });
     queue = run;
     return run;
   };
+  // Hold a post-save redraw until queued edits drain so a first save never tears down the card mid-batch.
+  save.redrawWhenIdle = (fn) => {
+    redrawFn = fn;
+    scheduleRedraw();
+  };
+  return save;
 }
 
 /** The details fields: each reads, validates and saves on its own (blur, Enter or a select change). */
@@ -513,27 +538,31 @@ function wireDetails(card, sid, s, saveSession, onDetails) {
  * says whether it still uses them and can put them back. Global settings
  * stay on the Settings page.
  */
-function settingsCard(sid, s, look, saveSession, onDetails) {
-  applySessionTheme(sid, s.theme, JSON.stringify([s.theme, s.font || {}]));
+function settingsCard(host, sid, s, look, saveSession, onDetails) {
+  const themeReady = applySessionTheme(sid, s.theme, JSON.stringify([s.theme, s.font || {}]));
   const card = document.createElement('div');
   card.className = 'card session-settings-card';
   card.dataset.surface = 'sessions.settings';
   card.innerHTML = settingsHtml(s, look);
+  // Attached before wiring so paintContrast() reads the live stage background from computed style.
+  host.appendChild(card);
 
   wireDetails(card, sid, s, saveSession, onDetails);
 
   // -- the stage look
+  const redraw = () => saveSession.redrawWhenIdle(renderDetail);
   wireFontEditor(card, {
     current: () => s.font,
     save: (next) => saveSession({ font: next }),
-    redraw: renderDetail,
+    redraw,
     defaults: look.defaults,
+    themeReady,
     pickFile: async () => {
       try { return (await api('/api/pick', { method: 'POST', body: { kind: 'font' } })).path; } catch (e) { toast(e.message, 'error'); return ''; }
     },
   });
   card.querySelector('[data-theme-select]').addEventListener('change', async (e) => {
-    if (await saveSession({ theme: e.target.value })) renderDetail();
+    if (await saveSession({ theme: e.target.value })) redraw();
   });
   const reset = card.querySelector('[data-look-reset]');
   if (reset) {
