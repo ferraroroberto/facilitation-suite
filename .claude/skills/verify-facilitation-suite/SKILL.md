@@ -83,7 +83,7 @@ One feature file per view, each with the exact pytest node that drives it. Read 
 Drive every mapped node in one pass (the suite boots its own disposable instance; `FS_E2E_LIVE` stays unset):
 
 ```
-.\.venv\Scripts\python.exe -m pytest tests/e2e/test_smoke.py tests/e2e/test_story_02_sessions.py tests/e2e/test_story_04_plan.py tests/e2e/test_story_05_live.py tests/e2e/test_story_06_chat.py tests/e2e/test_story_07_capture.py tests/e2e/test_story_08_map.py tests/e2e/test_story_09_groups.py tests/e2e/test_story_10_obs.py tests/e2e/test_story_12_results.py tests/e2e/test_story_13_reimport.py tests/e2e/test_story_14_remote.py tests/e2e/test_story_15_font_select.py tests/e2e/test_story_16_quiz_player.py -q --browser chromium --junitxml <scratch>/maintain.xml
+.\.venv\Scripts\python.exe -m pytest tests/e2e/test_smoke.py tests/e2e/sessions/test_story_02_sessions.py tests/e2e/sessions/test_story_04_plan.py tests/e2e/stories/test_story_05_live.py tests/e2e/stories/test_story_06_chat.py tests/e2e/stories/test_story_07_capture.py tests/e2e/stories/test_story_08_map.py tests/e2e/stories/test_story_09_groups.py tests/e2e/stories/test_story_10_obs.py tests/e2e/sessions/test_story_12_results.py tests/e2e/sessions/test_story_13_reimport.py tests/e2e/stories/test_story_14_remote.py tests/e2e/stories/test_story_15_font_select.py tests/e2e/test_story_16_quiz_player.py -q --browser chromium --junitxml <scratch>/maintain.xml
 ```
 
 A node that cannot run (missing browser, boot failure) is a blocked drive, not a skipped one.

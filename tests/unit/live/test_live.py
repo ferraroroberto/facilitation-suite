@@ -392,7 +392,7 @@ def test_the_session_says_how_people_answer() -> None:
 
 def test_default_titles_match_the_stage_words() -> None:
     # src/live/plan.py and stage-words.js say the same default titles in each language.
-    js = (Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "js" / "stage-words.js").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "stage-words.js").read_text(encoding="utf-8")
     for lang, titles in DEFAULT_TITLES.items():
         block = js.split(f"  {lang}: {{", 1)[1].split("\n  },", 1)[0]
         for key, js_key in (("break", "break"), ("breakout", "breakout"), ("groups_reveal", "reveal"), ("room_join", "join"),

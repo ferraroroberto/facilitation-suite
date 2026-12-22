@@ -21,7 +21,7 @@ import pytest
 from src.no_window import NO_WINDOW
 from tests.e2e._port_pool import PORT_POOL_HEADLINE, is_port_pool_failure
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 _CONFTEST = """\
 from tests.e2e._port_pool import pytest_runtest_makereport  # noqa: F401

@@ -9,10 +9,10 @@
 
 | Sub-feature | Surface name | Driving test node(s) |
 | --- | --- | --- |
-| empty | `groups.empty` | `tests/e2e/test_story_09_groups.py::test_shuffle_breakout_rounds` |
-| rooms | `groups.rooms` | `tests/e2e/test_story_09_groups.py::test_shuffle_breakout_rounds` |
+| empty | `groups.empty` | `tests/e2e/stories/test_story_09_groups.py::test_shuffle_breakout_rounds` |
+| rooms | `groups.rooms` | `tests/e2e/stories/test_story_09_groups.py::test_shuffle_breakout_rounds` |
 
-**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/test_story_09_groups.py::test_shuffle_breakout_rounds -q --browser chromium` (the suite boots its own disposable instance).
+**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/stories/test_story_09_groups.py::test_shuffle_breakout_rounds -q --browser chromium` (the suite boots its own disposable instance).
 <!-- gen:end feature -->
 
 ## Gotchas

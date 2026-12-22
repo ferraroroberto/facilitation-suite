@@ -13,7 +13,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 SCAN_DIRS = ("src", "app")
 # Vendored components keep their upstream style byte-for-byte — never edited here.
 EXCLUDE_PARTS = ("_vendored",)

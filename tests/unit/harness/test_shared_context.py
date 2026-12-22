@@ -17,7 +17,7 @@ from typing import Any
 
 from tests.e2e._shared_context import STATS, SharedContexts, context_key, reset_context
 
-_E2E = Path(__file__).resolve().parents[1] / "e2e"
+_E2E = Path(__file__).resolve().parents[2] / "e2e"
 ORIGINS = ["http://app.test", "http://player.test"]
 
 

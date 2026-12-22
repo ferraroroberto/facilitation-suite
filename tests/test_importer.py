@@ -176,7 +176,7 @@ def test_import_api_end_to_end(client, tmp_path: Path) -> None:
     assert detail["readiness"][0]["state"] == "ok"
     assert detail["session"]["source"]["pptx"] == str(deck)
 
-    # a re-import waits for the review (tests/test_reimport.py): nothing changes yet
+    # a re-import waits for the review (tests/unit/importer/test_reimport.py): nothing changes yet
     client.app.state.importer._exporter = FakeExporter([d for d in DECK if d["id"] != 13])
     job = _wait(client, client.post(f"/api/sessions/{sid}/import", json={"pptx": str(deck)}).json()["id"])
     assert job["result"]["review"] is True and job["result"]["first_import"] is False

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-SETTINGS_JS = Path(__file__).resolve().parents[1] / "app" / "webapp" / "static" / "js" / "views" / "settings.js"
+SETTINGS_JS = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js" / "views" / "settings.js"
 
 # The rubric's glyph-icon class: arrows (U+2190-21FF), geometric shapes (U+25A0-25FF) and the vertical ellipsis.
 GLYPH_ICON = re.compile("[←-⇿■-◿⋮]")
