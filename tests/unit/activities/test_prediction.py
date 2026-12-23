@@ -101,7 +101,7 @@ def test_nothing_in_either_type_names_a_control_step() -> None:
 
 
 def test_the_phone_has_words_for_every_lane_reason_in_both_languages() -> None:
-    code = (ACTIVITIES_DIR.parent.parent / "app" / "webapp" / "player" / "static" / "play-words.js").read_text(encoding="utf-8")
+    code = (ACTIVITIES_DIR.parent.parent / "app" / "webapp" / "player" / "static" / "play" / "play-words.js").read_text(encoding="utf-8")
     mod = parser("lane_report")
     for key in mod.REASONS:
         assert code.count(f"      {key}: ") == 2, key

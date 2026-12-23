@@ -52,11 +52,11 @@ def test_a_constant_collection_is_defined_once() -> None:
 
 
 def test_the_player_scripts_share_one_escape_and_one_sleep() -> None:
-    scripts = sorted(PLAYER_STATIC.glob("*.js"))
+    scripts = sorted(p for p in PLAYER_STATIC.rglob("*.js") if "fleet" not in p.parts)
     for what, pattern in JS_HOMES.items():
         homes = [path.name for path in scripts if pattern.search(path.read_text(encoding="utf-8"))]
         assert homes == [SHARED.name], f"{what} belongs in {SHARED.name} only, found in {homes}"
-    for page in ("play.js", "form.js"):
+    for page in ("play/play.js", "form/form.js"):
         source = (PLAYER_STATIC / page).read_text(encoding="utf-8")
         assert re.search(r"^import \{ esc, sleep \} from '/play/static/shared\.js';$", source, re.M), page
 

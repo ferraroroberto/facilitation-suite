@@ -51,7 +51,7 @@ const MIN_FIT = 0.6; // fitTiles steps the answers down to 60 % of their size, n
 
 // Every word the audience reads on the stage, in the session's language (ctx.lang). The
 // presenter's controls stay in English. tests/quiz/test_quiz_language.py checks both languages have
-// every key this file uses (and the phone's table in app/webapp/player/static/play.js likewise).
+// every key this file uses (and the phone's table in app/webapp/player/static/play/play.js likewise).
 const WORDS = {
   en: {
     question: (i, n) => `Question ${i} of ${n}`,
