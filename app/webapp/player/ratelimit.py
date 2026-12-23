@@ -11,7 +11,7 @@ loopback, and uvicorn's ``proxy_headers`` trusts ``X-Forwarded-For`` from
 - **Tailscale Funnel** (the fallback): it replaces any value the client sent
   with the public client IP.
 
-Measured limits for each ingress: ``docs/running-a-quiz.md``.
+Measured limits for each ingress: ``docs/activities/running-a-quiz.md``.
 
 So one rule keys both on the real address; trusting ``CF-Connecting-IP`` on
 its own would add nothing through Cloudflare and be spoofable through Funnel.

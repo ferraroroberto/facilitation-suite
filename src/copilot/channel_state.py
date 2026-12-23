@@ -3,7 +3,7 @@
 ``CopilotService.channels[speaker]["state"]`` holds one ``ChannelState`` and moves only through
 ``advance``, which refuses a move the table below does not list. The presenter's card and header
 chip read the snapshot's derived flags (``starting``, ``recording``, ``failed``) instead of
-spelling the states (``state`` itself is still sent). State table and readers: ``docs/copilot.md``.
+spelling the states (``state`` itself is still sent). State table and readers: ``docs/integrations/copilot.md``.
 """
 
 from __future__ import annotations

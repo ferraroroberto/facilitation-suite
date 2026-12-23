@@ -5,7 +5,7 @@
 the table below does not list. The single-run guard and the job's wire form (``running``,
 ``failed``) read the state through ``is_running`` / ``is_failed``; the Results tab's recorder
 section reads those two fields instead of spelling the states. State table and readers:
-``docs/copilot.md``.
+``docs/integrations/copilot.md``.
 """
 
 from __future__ import annotations

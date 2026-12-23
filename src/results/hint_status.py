@@ -5,7 +5,7 @@ not). ``hint_status`` is the one function that reads such a record and says whic
 outcomes it is; the Conversation read-back (``src/results/conversation.py``) sends the derived
 ``failed`` and ``stale`` flags beside ``status``, so the card never compares the words itself.
 The outcome is final: a recorded hint is never rewritten, so ``TRANSITIONS`` lists no move and
-``advance`` refuses every one. Outcome table and readers: ``docs/results.md``.
+``advance`` refuses every one. Outcome table and readers: ``docs/activities/results.md``.
 """
 
 from __future__ import annotations

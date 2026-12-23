@@ -1,7 +1,7 @@
 // A results or session card's load state, declared once: loading, ready, empty or error.
 // The Analyze, Playbook and Conversation cards each read their data from the server and show it as
 // `data-state` on the card; `setCardState` is the only code that writes that attribute and `advance`
-// refuses a move the table does not list. State table and readers: docs/results.md.
+// refuses a move the table does not list. State table and readers: docs/activities/results.md.
 // No imports, so Node runs this file as it is (tests/webapp/test_card_state.py).
 
 export const CardState = Object.freeze({

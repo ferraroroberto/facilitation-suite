@@ -6,7 +6,7 @@ item is in. ``advance`` refuses a move the table below does not list; ``CaptureS
 before it opens or closes a window. The snapshot's capture block carries the derived flags
 (``idle``, ``live``, ``stopped``) so the presenter and the phone remote read those instead of
 spelling the states (``status`` itself is still sent, as the dot's CSS class). State table and
-readers: ``docs/live.md``.
+readers: ``docs/live/live.md``.
 """
 
 from __future__ import annotations

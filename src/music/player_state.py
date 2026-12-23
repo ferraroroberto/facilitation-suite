@@ -4,7 +4,7 @@
 a move the table below does not list. The service's guards and the snapshot's derived flags
 (``playing``, ``paused``, ``loaded``, ``engaged``) read the state through the helpers here; the
 presenter and the phone remote read those flags instead of spelling the states. State table and
-readers: ``docs/music.md``.
+readers: ``docs/integrations/music.md``.
 """
 
 from __future__ import annotations

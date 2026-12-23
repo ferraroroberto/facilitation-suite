@@ -6,7 +6,7 @@ The app writes the session itself, through its own API, into the session root
 from Settings, so the demo lands where any new session would. Run it again to
 reset the demo's plan; live data already in the folder stays. The plan is the
 synthetic ``tests/fixtures/demo-room-polls/session.yaml``. The owner test script
-that uses it is in ``docs/room-polls.md``.
+that uses it is in ``docs/activities/room-polls.md``.
 """
 
 from __future__ import annotations

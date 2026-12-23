@@ -3,7 +3,7 @@
 The plan itself is ``tests/fixtures/demo-room-polls/session.yaml`` (synthetic,
 activities only, so no deck is needed). Tests write it into a disposable
 session folder with :func:`build_room_polls_demo`; the owner creates it on a
-running app with ``python -m scripts.demos.room_polls_demo`` (``docs/room-polls.md``).
+running app with ``python -m scripts.demos.room_polls_demo`` (``docs/activities/room-polls.md``).
 """
 
 from __future__ import annotations
