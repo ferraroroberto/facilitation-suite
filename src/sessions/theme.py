@@ -3,7 +3,7 @@
 line thickness, capitals —, the text font, and which of the two each kind of
 text uses, with its capitals) as generated CSS, then its own ``theme.css``
 from the folder. A session naming a library theme (``library/<name>``,
-``src/library.py``) gets that theme's CSS first.
+``src/files/library.py``) gets that theme's CSS first.
 
 Each kind of text (``TEXT_ROLES``) reads four variables — ``--st-<role>-font``,
 ``-weight``, ``-stroke`` and ``-case`` — whose defaults are in
@@ -168,7 +168,7 @@ def lettering_css(font: Optional[StageFont], font_url: str, *, scope: str = ".st
 
 
 def theme_css(session: Session, folder: Path, font_url: str, library_css: str = "") -> str:
-    """The session's library theme (when it names one — ``src/library.py``), its font CSS,
+    """The session's library theme (when it names one — ``src/files/library.py``), its font CSS,
     then the folder's own ``theme.css`` (which wins)."""
     parts = [library_css, font_css(session, font_url)]
     own = folder / "theme.css"

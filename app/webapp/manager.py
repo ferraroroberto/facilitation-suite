@@ -10,7 +10,7 @@ The same shape as the sister trays:
   ``python -m app.webapp.serve`` from this venv, under the
   vendored ``cross_process_lock`` so two trays starting at once can't both
   spawn. Before the spawn it runs the cert
-  auto-renew (``src.certs.ensure_cert_fresh``), resolves where to listen with
+  auto-renew (``src.web.certs.ensure_cert_fresh``), resolves where to listen with
   ``app.webapp.bind.app_bind`` (the vendored ``src/remote_bind.py``) and passes its
   ``--host/--port/--ssl-*`` flags.
 - ``stop()``   — terminates only a process *this* manager spawned; an
@@ -38,11 +38,11 @@ from typing import Any
 from app.tray.single_instance import cross_process_lock
 from app.webapp.bind import app_bind, child_env, lan_address
 from app.webapp.event_loop import LOOP_FACTORY
-from src.certs import cert_hostname, ensure_cert_fresh
-from src.config import AppConfig, load_config
+from src.configuration.config import AppConfig, load_config
+from src.core.process_stop import stop_process
 from src.no_window import NO_WINDOW
-from src.process_stop import stop_process
 from src.remote_bind import STATE_TAILNET, Bind
+from src.web.certs import cert_hostname, ensure_cert_fresh
 
 logger = logging.getLogger(__name__)
 

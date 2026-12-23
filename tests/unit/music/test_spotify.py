@@ -11,7 +11,7 @@ from typing import Any, Optional
 import pytest
 import yaml
 
-from src.env_file import read_env, set_value
+from src.configuration.env_file import read_env, set_value
 from src.music.backend import MusicError, Track
 from src.music.library import spotify_check
 from src.music.spotify import (
@@ -502,7 +502,7 @@ def test_a_session_with_spotify_gets_the_spotify_check(client, isolated_env: Pat
 
 
 def test_a_pasted_spotify_link_plays_by_hand(isolated_env: Path) -> None:
-    from src.config import load_config
+    from src.configuration.config import load_config
     from src.live.actions import run_action
     from src.live.hub import LiveHub
     from src.music.service import MusicService
@@ -633,7 +633,7 @@ def test_a_read_in_flight_across_a_save_never_overwrites_the_saved_cache(
     not store them over the cache the save just primed — the next read would serve the old token."""
     import threading
 
-    from src import env_file
+    from src.configuration import env_file
 
     env = isolated_env / ".env"
     env.write_text("SPOTIFY_CLIENT_ID=test-client\n", encoding="utf-8")
@@ -677,7 +677,7 @@ def test_backend_skips_with_a_dip_in_the_volume() -> None:
 
 
 def test_next_and_previous_need_spotify_music_that_is_playing(isolated_env: Path) -> None:
-    from src.config import load_config
+    from src.configuration.config import load_config
     from src.live.actions import run_action
     from src.live.hub import LiveHub
     from src.music.player_state import PlayerState
@@ -750,7 +750,7 @@ def test_names_are_fetched_once_cached_on_disk_and_never_block(tmp_path: Path) -
 
 
 def test_the_service_labels_by_name_once_known_and_keeps_the_track(isolated_env: Path) -> None:
-    from src.config import load_config
+    from src.configuration.config import load_config
     from src.live.hub import LiveHub
     from src.music.service import MusicService
     from src.sessions.store import SessionStore

@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.build_info import resolve_git_sha
-from src.config import load_config
+from src.configuration.config import load_config
 from src.no_window import NO_WINDOW
 from src.safe_outbound import OutboundRefused, fetch
 

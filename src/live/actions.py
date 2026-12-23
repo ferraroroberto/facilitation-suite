@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from src.features import OFF_SENTENCE
+from src.configuration.features import OFF_SENTENCE
 from src.live.hub import LiveError, LiveHub
 
 
@@ -22,7 +22,7 @@ class Action:
     run: Callable[[LiveHub, Optional[str]], None]
     arg: Optional[str] = None  # the argument's name when the action takes one
     stream_deck: bool = True
-    feature: Optional[str] = None  # the feature block (src/features.py) the action belongs to, if any
+    feature: Optional[str] = None  # the feature block (src/configuration/features.py) the action belongs to, if any
 
 
 def _int(arg: Optional[str], name: str) -> int:

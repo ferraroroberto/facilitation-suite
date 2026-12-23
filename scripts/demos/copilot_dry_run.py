@@ -36,9 +36,9 @@ sys.path.insert(0, str(ROOT))
 
 from src.copilot.audio import read_pcm, write_wav  # noqa: E402 — needs the sys.path line above
 from src.copilot.vad import SAMPLE_BYTES, SAMPLE_RATE  # noqa: E402
-from src.jsonl import read_jsonl  # noqa: E402
+from src.files.jsonl import read_jsonl  # noqa: E402
+from src.files.write_target import outside_code  # noqa: E402
 from src.safe_outbound import fetch  # noqa: E402
-from src.write_target import outside_code  # noqa: E402
 from tests.conftest import SAMPLE_CONFIG  # noqa: E402
 from tests.e2e.conftest import boot_instance, stop_instance  # noqa: E402
 from tests.fixtures.demo import build_demo_session  # noqa: E402

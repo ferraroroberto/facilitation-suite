@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src.config import CopilotConfig
+from src.configuration.config import CopilotConfig
 from src.copilot.after_call import RECORDED_SUMMARY_FILE, RECORDED_TRANSCRIPT_FILE, AfterCall, AfterCallError
 from src.copilot.recorder_tracks import Track, find_tracks, live_window, pcm_blocks
 from src.no_window import NO_WINDOW

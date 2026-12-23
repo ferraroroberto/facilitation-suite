@@ -16,9 +16,9 @@ import pytest
 
 from scripts import standalone_restart
 from scripts.demos import room_polls_demo
-from src import tunnel
 from src.music.spotify import urllib_http
 from src.quiz import reach
+from src.web import tunnel
 
 
 class _Server:

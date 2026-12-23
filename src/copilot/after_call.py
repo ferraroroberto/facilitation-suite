@@ -32,8 +32,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.atomic_write import atomic_write_text
-from src.config import CopilotConfig
+from src.configuration.config import CopilotConfig
 from src.copilot.after_call_state import AfterCallState, advance, is_failed, is_running
 from src.copilot.audio import wav_bytes
 from src.copilot.hints import NOT_SPEECH, Answer, Line, ask_chain, model_chain
@@ -41,8 +40,9 @@ from src.copilot.hub_client import HubDown, HubFailure, HubTimeout, complete, tr
 from src.copilot.recorder_tracks import Track, TrackError, find_tracks, live_window, pcm_blocks
 from src.copilot.summary import SUMMARY_MAX_TOKENS, parse_summary, summary_messages
 from src.copilot.vad import SAMPLE_BYTES, SAMPLE_RATE, Chunk, Chunker
-from src.errors import DomainError
-from src.jsonl import read_jsonl
+from src.core.errors import DomainError
+from src.files.atomic_write import atomic_write_text
+from src.files.jsonl import read_jsonl
 from src.sessions.model import COPILOT_CONSENT, Session
 
 logger = logging.getLogger(__name__)

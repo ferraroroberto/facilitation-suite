@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
-from src.text import fold
+from src.core.text import fold
 
 NUMBER = re.compile(r"(?<![\d.,])-?\d+(?:[.,]\d+)?")
 

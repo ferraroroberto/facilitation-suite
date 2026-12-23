@@ -13,7 +13,7 @@ import re
 from typing import Any, Optional
 
 from src.activities.answers import LANES, one_vote_each
-from src.text import fold
+from src.core.text import fold
 
 ANSWERS = ("yes", "no", "unseen")
 MAX_LINE = 80  # "A did not see B did not see" is 27 characters

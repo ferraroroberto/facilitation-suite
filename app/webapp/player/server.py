@@ -2,7 +2,7 @@
 
 Served on ``127.0.0.1:<quiz.public_port>`` (default 8451) by
 ``app/webapp/player/listener.py`` and published by a Cloudflare named tunnel
-(``quiz.<domain>``, ``src/tunnel.py``; Tailscale Funnel is the fallback). It
+(``quiz.<domain>``, ``src/web/tunnel.py``; Tailscale Funnel is the fallback). It
 mounts **nothing** from the main :8449 app: no ``RemoteAuth`` bypass, no
 ``/api/*``, no ``/ws``, no presenter or stage, not the main ``/static`` (its
 own page chrome — the fleet tokens and a few vendored stylesheets — is copied
@@ -93,7 +93,7 @@ from app.webapp.errors import error_response
 from app.webapp.player import ratelimit
 from app.webapp.player.push import Conn, PlayerPush
 from app.webapp.security_headers import SecurityHeaders
-from src.errors import DomainError
+from src.core.errors import DomainError
 from src.forms.model import MAX_QUESTIONS, FormError
 from src.forms.service import FormsService
 from src.live.hub import now_ms

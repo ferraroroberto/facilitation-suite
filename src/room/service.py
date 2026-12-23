@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from src.jsonl import JsonlAppender, read_jsonl
+from src.files.jsonl import JsonlAppender, read_jsonl
 from src.live.hub import LiveHub, now_ms
 from src.room.model import (
     CLOSED,

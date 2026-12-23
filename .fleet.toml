@@ -50,7 +50,7 @@ geometry        = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931
 surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
 poll            = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "app/webapp/static/_vendored/poll" }
 # Not scaffold-owned: app/webapp/event_loop.py (selector loop) is another fleet
-# app's, code verbatim; src/certs.py and scripts/gen_tailscale_cert.py are
+# app's, code verbatim; src/web/certs.py and scripts/gen_tailscale_cert.py are
 # copy-to-adapt (project-scaffolding#232), so they carry no [vendored] entry.
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
@@ -376,8 +376,8 @@ derive = "connState"
 # retry while OneDrive holds the target open.
 [[conventions_ratchet.must_use]]
 call   = "os.replace"
-helper = ["src/atomic_write.py"]
-why    = "src/atomic_write.py is the one atomic file writer (unique temp, cleanup on failure, retry while held open)"
+helper = ["src/files/atomic_write.py"]
+why    = "src/files/atomic_write.py is the one atomic file writer (unique temp, cleanup on failure, retry while held open)"
 
 # [ci.nightly] -- this repo's settings for the Mac Mini nightly (project-scaffolding docs/mac-runner.md).
 # The unit leg drops `windows_only` tests (the Windows desktop reader, file-lock and OneDrive checks) and
@@ -526,7 +526,7 @@ path = "LICENSE"
 [runtime_write_ratchet]
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
-# `data_dir` is the declared data root; `outside_code` (src/write_target.py) refuses a target under a code folder at run time.
+# `data_dir` is the declared data root; `outside_code` (src/files/write_target.py) refuses a target under a code folder at run time.
 safe_calls = ["data_dir", "outside_code"]
 
 # [usage_track_ratchet] -- fleet_ratchets.usage_track_ratchet (with its reader
@@ -600,7 +600,7 @@ test_paths = ["tests/**"]
 [probe_fake_ratchet]
 enabled  = true
 baseline = ".ratchets/probe-fake.json"
-probes   = ["app/webapp/manager.py", "app/webapp/player/listener.py", "scripts/standalone_restart.py", "scripts/demos/quiz_bots.py", "src/tunnel.py", "src/chat/reader.py"]
+probes   = ["app/webapp/manager.py", "app/webapp/player/listener.py", "scripts/standalone_restart.py", "scripts/demos/quiz_bots.py", "src/web/tunnel.py", "src/chat/reader.py"]
 
 # [install_standard_ratchet] -- fleet_ratchets.install_standard_ratchet fails when the repo lacks a piece of
 # the fleet install standard: an installer module missing, undeclared or not at the scaffold's current
@@ -645,7 +645,7 @@ interval_s = 1
 why        = "while the OBS feature is on and OBS is not answering, reconnects with a 1-10 s backoff so a scene switch works as soon as OBS opens; while off it waits for the switch"
 
 [[request_budget.loops]]
-path       = "src/tunnel.py"
+path       = "src/web/tunnel.py"
 function   = "Tunnel.supervise"
 interval_s = 5
 why        = "follows webapp/tunnel_switch.json so App Launcher can open and close the quiz tunnel without a restart, and respawns a cloudflared that dies while switched on (30 s, doubling to 5 min); a local file read, never a request"

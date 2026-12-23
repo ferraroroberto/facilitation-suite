@@ -24,8 +24,8 @@ from urllib.parse import urlsplit
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
-from src.config import load_config
-from src.logger import configure_logging, log_path
+from src.configuration.config import load_config
+from src.core.logger import configure_logging, log_path
 from src.remote_bind import is_loopback
 
 logger = logging.getLogger(__name__)

@@ -11,9 +11,9 @@ from pydantic import BaseModel, Field
 from app.webapp.errors import require_local
 from app.webapp.feature_gate import require
 from app.webapp.route_pools import PROCESSES, SETTINGS_WRITES, run_on
-from src import settings as settings_file
 from src.chat.hub import ChatHub
 from src.chat.process import ReaderProcess
+from src.configuration import settings as settings_file
 from src.sessions.readiness import reader_test_hint
 
 logger = logging.getLogger(__name__)

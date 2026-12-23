@@ -30,7 +30,7 @@ from typing import Any, Optional
 
 import yaml
 
-from src.text import fold as fold_accents
+from src.core.text import fold as fold_accents
 
 logger = logging.getLogger(__name__)
 

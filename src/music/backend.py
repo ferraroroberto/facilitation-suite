@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
-from src.errors import DomainError
+from src.core.errors import DomainError
 
 
 class MusicError(DomainError):

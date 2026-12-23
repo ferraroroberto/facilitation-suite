@@ -21,7 +21,7 @@ import classify_e2e  # noqa: E402
 @pytest.mark.parametrize(
     "path",
     [
-        "src/tunnel.py",
+        "src/web/tunnel.py",
         "src/quiz/reach.py",
         "src/__init__.py",
         "src/obs/client.py",

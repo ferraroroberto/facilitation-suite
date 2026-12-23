@@ -31,7 +31,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Optional
 
-from src.write_target import outside_code
+from src.files.write_target import outside_code
 
 
 def _text(shape: Any) -> str:

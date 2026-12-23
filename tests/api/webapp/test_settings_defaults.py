@@ -10,8 +10,8 @@ from pathlib import Path
 import yaml
 from fastapi.testclient import TestClient
 
-from src import defaults
-from src.config import PROJECT_ROOT, load_config
+from src.configuration import defaults
+from src.configuration.config import PROJECT_ROOT, load_config
 from src.sessions.store import SESSION_FILE
 from tests.fixtures.demo import FONT, build_demo_session
 

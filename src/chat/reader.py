@@ -69,8 +69,8 @@ from urllib.parse import urlsplit
 import yaml
 
 from src.chat.parse import Row, new_rows, rows_from_names
-from src.config import load_config
-from src.logger import configure_logging, log_path
+from src.configuration.config import load_config
+from src.core.logger import configure_logging, log_path
 from src.remote_bind import is_loopback
 
 logger = logging.getLogger("chat_reader")

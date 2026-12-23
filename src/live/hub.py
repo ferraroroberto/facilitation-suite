@@ -30,7 +30,7 @@ item change, clock and timer event is appended to ``live/events.jsonl``
 (which drives the session PDF order). A failed write is logged,
 kept in memory and surfaced on the presenter as ``write_error``; the state is
 written again two seconds later, an append-only log (events, chat, quiz —
-``src/jsonl.py``) writes the kept records first with its next append, and the
+``src/files/jsonl.py``) writes the kept records first with its next append, and the
 warning goes once every file that failed has been written again (OneDrive
 holding the file open while it uploads is the usual cause).
 
@@ -58,16 +58,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.atomic_write import atomic_write_text
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.files.atomic_write import atomic_write_text
+from src.files.jsonl import JsonlAppender
+from src.files.write_target import outside_code
 from src.groups.roster import RosterError, load_groups
 from src.importer.review import read_meta
-from src.jsonl import JsonlAppender
 from src.live.plan import build_run
 from src.live.timer_mode import TimerMode, TimerState, restore_timer, timer_mode
 from src.sessions.model import Session
 from src.sessions.store import SessionError, SessionStore
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +166,7 @@ class LiveHub:
         self.space_handlers: list[Callable[[], bool]] = []
         # The camera zone of each OBS profile (Settings); the defaults until the server wires it.
         self.zones: Callable[[], dict[str, Any]] = lambda: {}
-        # Whether a feature block (src/features.py) is on; every block is until the server wires the config.
+        # Whether a feature block (src/configuration/features.py) is on; every block is until the server wires the config.
         self.feature_on: Callable[[str], bool] = lambda key: True
 
     # ------------------------------------------------------------------ setup

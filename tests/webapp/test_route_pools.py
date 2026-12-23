@@ -52,7 +52,7 @@ async def _until(check: Callable[[], bool], timeout: float = 3.0) -> None:
 def test_a_stalled_reach_check_leaves_other_requests_free(isolated_env, monkeypatch):
     from app.webapp.server import create_app
 
-    monkeypatch.setattr("src.features.enabled", lambda _cfg, _key: True)
+    monkeypatch.setattr("src.configuration.features.enabled", lambda _cfg, _key: True)
     app = create_app()
     stall = _Stall({"state": "unknown"})
     app.state.quiz_reach.check_now = stall

@@ -26,7 +26,7 @@ from src.no_window import NO_WINDOW
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CERT_DIR = PROJECT_ROOT / "webapp" / "certificates"
 CERT_FILE = CERT_DIR / "cert.pem"
 KEY_FILE = CERT_DIR / "key.pem"

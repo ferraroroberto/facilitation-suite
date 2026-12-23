@@ -17,20 +17,22 @@ from app.webapp.bind import lan_address, restart_needed, running_state
 from app.webapp.errors import AppError, is_local, require_local
 from app.webapp.feature_gate import remote_token, require
 from app.webapp.route_pools import OUTBOUND, PROCESSES, SETTINGS_WRITES, run_on
-from src import defaults, features, library, remote_bind
-from src import settings as settings_file
-from src.certs import cert_hostname
-from src.config import AppConfig, load_config, profiles
-from src.env_file import get_value
+from src import remote_bind
+from src.configuration import defaults, features
+from src.configuration import settings as settings_file
+from src.configuration.config import AppConfig, load_config, profiles
+from src.configuration.env_file import get_value
+from src.files import library
 from src.music.spotify import CLIENT_ID_KEY, REFRESH_KEY
 from src.obs.connection_state import is_connecting, is_off
 from src.sessions.model import StageFont
 from src.sessions.theme import FONT_TYPES, lettering_css, stage_font_file
+from src.web.certs import cert_hostname
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/settings")
-FeatureKey = Literal["chat_reader", "obs", "copilot", "music", "quiz_public", "remote"]  # src.features.KEYS
+FeatureKey = Literal["chat_reader", "obs", "copilot", "music", "quiz_public", "remote"]  # src.configuration.features.KEYS
 
 
 class ObsPatch(BaseModel):
@@ -46,7 +48,7 @@ class ProfilePatch(BaseModel):
 
 
 class AppearanceBody(BaseModel):
-    appearance: Literal["system", "light", "dark"]  # src.config.APPEARANCES
+    appearance: Literal["system", "light", "dark"]  # src.configuration.config.APPEARANCES
 
 
 class StageDefaultsPatch(BaseModel):

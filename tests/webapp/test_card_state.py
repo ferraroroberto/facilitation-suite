@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 from tests.webapp.node_probe import probe_module
 
 MODULE = PROJECT_ROOT / "app" / "webapp" / "static" / "js" / "card-state.js"

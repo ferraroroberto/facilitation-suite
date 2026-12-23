@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from src.write_target import outside_code
+from src.files.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

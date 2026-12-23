@@ -17,11 +17,11 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from src.config import load_config
-from src.errors import DomainError
+from src.configuration.config import load_config
+from src.core.errors import DomainError
+from src.core.logger import configure_logging
+from src.files.jsonl import read_jsonl
 from src.groups.roster import roster_state
-from src.jsonl import read_jsonl
-from src.logger import configure_logging
 from src.results.aliases import Excluded, read_aliases, seen_names, suggest
 from src.results.collect import load_results, participation, participation_table
 from src.sessions.playbook import PLAYBOOK_FILE

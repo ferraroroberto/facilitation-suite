@@ -21,9 +21,9 @@ from typing import Any, Optional
 
 import yaml
 
-from src.atomic_write import atomic_write_text
-from src.errors import DomainError
-from src.text import fold
+from src.core.errors import DomainError
+from src.core.text import fold
+from src.files.atomic_write import atomic_write_text
 
 logger = logging.getLogger(__name__)
 

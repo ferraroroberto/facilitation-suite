@@ -12,7 +12,7 @@ import yaml
 
 from src.activities.registry import parser, preview, result_for, value_for
 from src.chat.hub import ChatHub
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live import capture
 from src.live.actions import run_action
 from src.live.capture import CaptureService

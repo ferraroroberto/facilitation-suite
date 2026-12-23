@@ -31,7 +31,7 @@ from typing import IO, Any, Optional, cast
 
 from src.copilot.audio import read_pcm
 from src.copilot.vad import SAMPLE_BYTES, SAMPLE_RATE
-from src.errors import DomainError
+from src.core.errors import DomainError
 from src.no_window import NO_WINDOW
 
 logger = logging.getLogger(__name__)

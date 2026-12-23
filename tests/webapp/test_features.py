@@ -1,4 +1,4 @@
-"""Available features (``src/features.py``): every block is on by default, the choice is saved per machine in
+"""Available features (``src/configuration/features.py``): every block is on by default, the choice is saved per machine in
 ``config.json``, an older config's ``obs.enabled`` / ``reader.enabled`` still reads as that block's choice, and a
 block switched off hides its parts, refuses its API and stops its background work at once."""
 
@@ -13,8 +13,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.routers.settings import FeatureKey
-from src import config as config_mod
-from src import features
+from src.configuration import config as config_mod
+from src.configuration import features
 from tests.conftest import paired_remote
 from tests.fixtures.demo import build_demo_session
 
@@ -184,7 +184,7 @@ def test_the_tray_starts_no_tunnel_while_the_public_quiz_link_is_off(tmp_path: P
     monkeypatch.setattr(tray_mod, "WATCHDOG_LOG", tmp_path / "watchdog.log")
     on = tray_mod.TrayApp(config_mod.AppConfig(), instance=SimpleNamespace())
     off = tray_mod.TrayApp(config_mod.AppConfig(features={**features.DEFAULTS, "quiz_public": False}), instance=SimpleNamespace())
-    from src import tunnel_switch
+    from src.web import tunnel_switch
 
     monkeypatch.setattr(tunnel_switch, "tunnel_wanted", lambda: True)
     assert on.tunnel_wanted() is True and off.tunnel_wanted() is False

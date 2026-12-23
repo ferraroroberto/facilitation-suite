@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import subprocess
 
-from src.process_stop import stop_process
+from src.core.process_stop import stop_process
 
 
 class FakeProc:

@@ -14,9 +14,9 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from app.webapp.errors import AppError, require_local
-from src import defaults, features
-from src import library as stage_library
+from src.configuration import defaults, features
 from src.copilot.retention import purge_recordings
+from src.files import library as stage_library
 from src.importer.review import read_meta
 from src.music import library
 from src.quiz.importer import import_kahoot

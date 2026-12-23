@@ -20,12 +20,12 @@ stopped live again (``LiveHub.resume_last``; off with ``live.resume_on_start``).
 
 The lifespan also runs the **quiz player listener** — a second, separate app on
 ``127.0.0.1:<quiz.public_port>`` (``app/webapp/player/``), the only surface the
-Cloudflare tunnel publishes (``src/tunnel.py``, run by the tray). It shares this
+Cloudflare tunnel publishes (``src/web/tunnel.py``, run by the tray). It shares this
 loop and the one ``QuizService``, never this app's routes. A second listener serves *this*
 app in plain HTTP on ``127.0.0.1:<local_port>`` (``app/webapp/local_listener.py``): what the
 tray opens on this PC, with no certificate and no tailnet hop.
 
-Static assets carry one fleet hash (``?v=``, ``src/static_versioning.py``) and are cached for good
+Static assets carry one fleet hash (``?v=``, ``src/web/static_versioning.py``) and are cached for good
 under it (``app/webapp/assets.py``); the pages stay ``no-cache``, so a restart with changed assets
 moves every URL and a stale asset cannot be served.
 
@@ -85,17 +85,17 @@ from app.webapp.routers import (
     wrapup,
 )
 from app.webapp.security_headers import SecurityHeaders
-from src import features
 from src.activities.registry import ACTIVITIES_DIR
 from src.build_info import build_identity
-from src.certs import cert_paths
 from src.chat.hub import ChatHub
 from src.chat.process import ReaderProcess
 from src.compression import StreamSafeGZipMiddleware
-from src.config import data_dir, load_config, profiles
+from src.configuration import features
+from src.configuration.config import data_dir, load_config, profiles
 from src.copilot.after_call import AfterCall
 from src.copilot.service import CopilotService
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.core.logger import configure_logging
 from src.forms.model import FORM_TYPE
 from src.forms.service import FormsService
 from src.health_routes import health_router
@@ -103,7 +103,6 @@ from src.importer.service import Importer
 from src.live.actions import Action, register
 from src.live.capture import CaptureService
 from src.live.hub import LiveError, LiveHub
-from src.logger import configure_logging
 from src.music.service import MusicService
 from src.music.spotify_login import Login as SpotifyLogin
 from src.obs.service import ObsService
@@ -121,8 +120,9 @@ from src.runtime_data import runtime_data_dir, runtime_db_path
 from src.schema_routes import SchemaDatabase
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.sessions.store import SessionStore
-from src.static_versioning import AssetVersions
 from src.usage_log import usage_router
+from src.web.certs import cert_paths
+from src.web.static_versioning import AssetVersions
 
 logger = logging.getLogger(__name__)
 

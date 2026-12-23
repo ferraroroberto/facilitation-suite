@@ -28,7 +28,7 @@ PHONE = {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobil
 # top = safe area (0 in emulation) + 4px · sides = --gap · bottom = 21 + 61 + 21 + --gap
 PHONE_PADDING = ["0px", "12px", "118px", "12px"]
 WIDTHS = "els => els.map(e => [e.textContent, e.clientWidth, e.scrollWidth])"
-# the longest reason src/features.py gives, with a path that has to wrap
+# the longest reason src/configuration/features.py gives, with a path that has to wrap
 LONG_REASON = "no webapp/cloudflared.yml (copy webapp/cloudflared.sample.yml)"
 UNPAINTED = "el => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderTopWidth]; }"
 APP_PADDING = """() => {

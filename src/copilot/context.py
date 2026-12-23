@@ -15,12 +15,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from src.config import CopilotConfig
+from src.configuration.config import CopilotConfig
 from src.copilot.audio import WavRecorder
 from src.copilot.hints import model_chain
 from src.copilot.summary import RateLimit
 from src.copilot.vad import Chunker
-from src.jsonl import JsonlAppender
+from src.files.jsonl import JsonlAppender
 from src.live.hub import LiveHub
 
 logger = logging.getLogger(__name__)

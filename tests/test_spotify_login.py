@@ -13,7 +13,7 @@ from typing import Any, Optional
 import pytest
 from fastapi.testclient import TestClient
 
-from src.env_file import get_value, read_env, set_value
+from src.configuration.env_file import get_value, read_env, set_value
 from src.music import spotify_login
 from src.music.spotify import REFRESH_KEY, TOKEN_URL
 

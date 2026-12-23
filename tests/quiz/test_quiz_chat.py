@@ -12,7 +12,7 @@ import yaml
 
 from src.chat.hub import ChatHub
 from src.chat.reader import SIM_PEOPLE, load_script
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live.actions import catalog, run_action
 from src.live.capture import CaptureService
 from src.live.hub import LiveError, LiveHub

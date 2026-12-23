@@ -102,15 +102,15 @@ from websockets.asyncio.client import connect as ws_connect
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from src import tunnel  # noqa: E402 — needs the sys.path line above
 from src.activities.registry import options_with_defaults  # noqa: E402
-from src.config import load_config  # noqa: E402
-from src.jsonl import read_jsonl  # noqa: E402
+from src.configuration.config import load_config  # noqa: E402
+from src.files.jsonl import read_jsonl  # noqa: E402
 from src.no_window import NO_WINDOW  # noqa: E402
 from src.quiz.engine import points  # noqa: E402
 from src.quiz.model import QuizQuestion, question_from_item  # noqa: E402
 from src.quiz.reach import resolve_public  # noqa: E402
 from src.quiz.service import QUESTION, QUIZ_FILE, replay  # noqa: E402
+from src.web import tunnel  # noqa: E402 — needs the sys.path line above
 from tests.e2e.conftest import boot_instance, stop_instance  # noqa: E402
 from tests.fixtures.demo import build_demo_session  # noqa: E402
 from tests.fixtures.quiz_plan import add_quiz_section  # noqa: E402

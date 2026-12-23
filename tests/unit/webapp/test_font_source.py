@@ -10,7 +10,7 @@ import subprocess
 
 import pytest
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 from src.no_window import NO_WINDOW
 
 MODULE = PROJECT_ROOT / "app" / "webapp" / "static" / "js" / "font-source.js"

@@ -3,7 +3,7 @@
 # Copy to webapp/cloudflared.yml (gitignored: it holds the tunnel id) and fill
 # in the id and your hostname. When webapp/cloudflared.yml exists the tray runs
 #   cloudflared tunnel --config webapp/cloudflared.yml --metrics 127.0.0.1:8452 run
-# as its own child (src/tunnel.py); without it the tray logs a warning and the
+# as its own child (src/web/tunnel.py); without it the tray logs a warning and the
 # quiz player is not published.
 #
 # One-time setup (README "Quiz player (public)"):

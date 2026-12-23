@@ -13,7 +13,7 @@ import re
 from typing import Any, Optional
 
 from src.activities.answers import names_with, one_vote_each
-from src.text import fold
+from src.core.text import fold
 
 MAX_CHOICES = 20  # A to T, so "y" stays free to mean "and" in a Spanish chat line
 CONNECTORS = {"and", "y"}

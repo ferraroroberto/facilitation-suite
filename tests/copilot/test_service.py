@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from src.config import CopilotConfig, load_config
+from src.configuration.config import CopilotConfig, load_config
 from src.copilot.audio import read_pcm, write_wav
 from src.copilot.context import Run
 from src.copilot.hints import Line
 from src.copilot.service import CopilotError, CopilotService
-from src.jsonl import read_jsonl
+from src.files.jsonl import read_jsonl
 from src.live.actions import ACTIONS, Action, run_action
 from src.live.hub import LiveHub, now_ms
 from src.sessions.store import SessionStore

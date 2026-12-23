@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from src import config as config_mod
+from src.configuration import config as config_mod
 from tests.conftest import paired_remote
 
 

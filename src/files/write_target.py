@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 
 #: The ratchet's code folders (the scaffold default), the places runtime output must never land.
 CODE_FOLDERS = ("src", "app", "scripts", "hooks", "skills")

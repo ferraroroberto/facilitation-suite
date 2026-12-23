@@ -8,7 +8,7 @@ from typing import Any, Optional
 
 import pytest
 
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live.hub import LiveHub, now_ms
 from src.live.timer_mode import MEANINGS, InconsistentTimer, TimerMode, TimerState, restore_timer, timer_mode
 from src.sessions.store import SessionStore

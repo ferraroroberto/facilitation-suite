@@ -127,7 +127,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.activities.registry import options_with_defaults
-from src.jsonl import JsonlAppender, read_jsonl
+from src.files.jsonl import JsonlAppender, read_jsonl
 from src.live.actions import Action, register
 from src.live.hub import LiveError, LiveHub, now_ms
 from src.live.push_latch import PushLatch

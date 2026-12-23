@@ -23,12 +23,12 @@ from pydantic import BaseModel, Field
 from app.webapp.errors import AppError, require_local
 from app.webapp.route_pools import SESSION_WORK, run_on
 from src.activities.rebuild import backups
-from src.atomic_write import atomic_write_text
-from src.config import data_dir
-from src.errors import DomainError
+from src.configuration.config import data_dir
+from src.core.errors import DomainError
+from src.core.logger import relay
+from src.files.atomic_write import atomic_write_text
+from src.files.jsonl import read_jsonl
 from src.groups.roster import roster_state
-from src.jsonl import read_jsonl
-from src.logger import relay
 from src.no_window import NO_WINDOW
 from src.results.aliases import Excluded, read_aliases, seen_names, suggest, write_aliases
 from src.results.analysis import analysis_facts

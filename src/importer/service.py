@@ -42,13 +42,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.files.write_target import outside_code
 from src.importer.analyze import detect_profile, dhash, text_hash
 from src.importer.job_state import ImportState, advance, is_active, is_succeeded
 from src.importer.mentimeter import classify_mentimeter
 from src.no_window import NO_WINDOW
 from src.sessions.model import Item, Section, Session, Source, ensure_ids
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

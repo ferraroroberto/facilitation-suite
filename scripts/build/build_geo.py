@@ -32,8 +32,8 @@ from pathlib import Path
 
 from babel import Locale
 
+from src.core.text import fold
 from src.safe_outbound import fetch as safe_fetch
-from src.text import fold
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "src" / "activities" / "map"

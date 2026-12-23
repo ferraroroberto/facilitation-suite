@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.config import load_config
+from src.configuration.config import load_config
 from src.sessions.model import ITEM_ID, Session, dump_session, new_id, parse_session
 from src.sessions.offline import check_folder
 from src.sessions.store import SessionError, SessionStore

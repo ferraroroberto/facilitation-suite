@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import Request
 
 from app.webapp.errors import AppError
-from src import features
+from src.configuration import features
 
 
 def require(key: str) -> Callable[[Request], None]:

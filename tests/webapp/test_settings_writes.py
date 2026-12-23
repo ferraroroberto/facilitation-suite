@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import settings as settings_file
+from src.configuration import settings as settings_file
 
 # Long enough for a second, unqueued save to reach its own read; a queued one never does,
 # so this is also what each case costs when the saves are serialised.

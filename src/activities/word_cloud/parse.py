@@ -46,7 +46,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Optional
 
-from src.text import fold
+from src.core.text import fold
 
 HERE = Path(__file__).resolve().parent
 FILLER = re.compile(r"^(?:(?:ja|je|ji|ha|he|jo)+h?|lol+|xd+|jaj+|hah+|mm+|eh+|ok+|okay)$")

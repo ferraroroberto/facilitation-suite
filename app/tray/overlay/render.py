@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from PIL import Image, ImageDraw, ImageFont
 
-from src.config import OVERLAY_SHAPES, OverlayConfig
+from src.configuration.config import OVERLAY_SHAPES, OverlayConfig
 
 logger = logging.getLogger(__name__)
 

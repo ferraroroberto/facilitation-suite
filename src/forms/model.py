@@ -30,7 +30,7 @@ from datetime import UTC, datetime
 from typing import Any, Optional
 
 from src.activities.answers import NPS_GROUPS, clean_choice_keys
-from src.errors import DomainError
+from src.core.errors import DomainError
 
 FORM_TYPE = "form"
 QUESTION_TYPES = ("text", "number", "scale", "stars", "nps", "choice")

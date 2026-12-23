@@ -16,7 +16,6 @@ from typing import Any, Optional
 
 import pytest
 
-from src import tunnel
 from src.quiz import reach
 from src.quiz.reach import (
     LISTENER_DOWN,
@@ -32,6 +31,7 @@ from src.quiz.reach import (
     check,
 )
 from src.sessions import readiness
+from src.web import tunnel
 
 REAL_RESOLVE = reach.resolve_public  # the module's own (isolated_env replaces the attribute in every test)
 URL = "https://quiz.example.test:10000"

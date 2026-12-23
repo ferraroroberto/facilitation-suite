@@ -21,9 +21,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from src.config import PROJECT_ROOT, AppConfig, session_root
-from src.errors import DomainError
-from src.files import copy_into
+from src.configuration.config import PROJECT_ROOT, AppConfig, session_root
+from src.core.errors import DomainError
+from src.files.files import copy_into
 from src.sessions.theme import FONT_TYPES
 
 logger = logging.getLogger(__name__)

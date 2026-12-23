@@ -35,8 +35,8 @@ from collections.abc import Iterable
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from src.config import data_dir
-from src.write_target import outside_code
+from src.configuration.config import data_dir
+from src.files.write_target import outside_code
 
 _FMT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
 _DATEFMT = "%Y-%m-%d %H:%M:%S"

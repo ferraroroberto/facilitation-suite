@@ -13,8 +13,8 @@ import logging
 import sys
 from pathlib import Path
 
-from src.logger import configure_logging
-from src.write_target import outside_code
+from src.core.logger import configure_logging
+from src.files.write_target import outside_code
 
 logger = logging.getLogger("freeze")
 

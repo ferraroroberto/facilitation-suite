@@ -14,10 +14,10 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from src.config import CopilotConfig, load_config
+from src.configuration.config import CopilotConfig, load_config
 from src.copilot.retention import DAY_S, purge_recordings
 from src.copilot.service import CopilotError, CopilotService
-from src.jsonl import read_jsonl
+from src.files.jsonl import read_jsonl
 from src.live.actions import ACTIONS, Action, run_action
 from src.live.hub import LiveHub
 from src.sessions import readiness

@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.webapp.errors import AppError, require_local
-from src.atomic_write import atomic_write_text
+from src.files.atomic_write import atomic_write_text
 from src.importer import review as rv
 from src.importer.service import INCOMING, Importer, deck_status
 from src.music.library import AUDIO_TYPES

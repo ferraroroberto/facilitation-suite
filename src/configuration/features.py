@@ -102,7 +102,7 @@ def _missing(key: str, cfg: Any) -> Optional[str]:
 def _quiz_public_missing(cfg: Any) -> Optional[str]:
     if not cfg.quiz.public_port:
         return "quiz.public_port is 0 in config.json"
-    from src import tunnel
+    from src.web import tunnel
 
     if not Path(tunnel.config_path()).is_file():
         return "no webapp/cloudflared.yml (copy webapp/cloudflared.sample.yml)"

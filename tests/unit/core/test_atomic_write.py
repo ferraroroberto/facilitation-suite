@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from src import atomic_write
-from src.atomic_write import atomic_write_text
+from src.files import atomic_write
+from src.files.atomic_write import atomic_write_text
 
 
 @pytest.fixture
@@ -74,7 +74,7 @@ def test_a_failed_write_keeps_the_old_content_and_no_temp(folder: Path) -> None:
 
 
 def test_a_path_under_a_code_folder_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.write_target import CODE_FOLDERS, PROJECT_ROOT
+    from src.files.write_target import CODE_FOLDERS, PROJECT_ROOT
 
     target = PROJECT_ROOT / CODE_FOLDERS[0] / "never_written.txt"
     with pytest.raises(ValueError, match="code folder"):

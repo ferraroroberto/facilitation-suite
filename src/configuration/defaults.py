@@ -22,7 +22,7 @@ from typing import Any, Optional
 
 from pydantic import ValidationError
 
-from src.config import AppConfig
+from src.configuration.config import AppConfig
 from src.sessions.model import Session, StageFont
 
 logger = logging.getLogger(__name__)

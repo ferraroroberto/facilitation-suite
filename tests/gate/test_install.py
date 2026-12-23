@@ -14,8 +14,9 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from src import defaults, features, installer
-from src.config import CONFIG_SAMPLE_PATH, AppConfig, _build, profiles
+from src import installer
+from src.configuration import defaults, features
+from src.configuration.config import CONFIG_SAMPLE_PATH, AppConfig, _build, profiles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TRACKED_INPUTS = (".fleet.toml", "requirements.txt", "config/config.sample.json", ".env.example")

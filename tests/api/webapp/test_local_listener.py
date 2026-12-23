@@ -119,7 +119,7 @@ def test_port_zero_turns_the_listener_off(client) -> None:
 
 
 def test_local_port_defaults_and_sample() -> None:
-    from src.config import CONFIG_SAMPLE_PATH, AppConfig
+    from src.configuration.config import CONFIG_SAMPLE_PATH, AppConfig
 
     assert AppConfig().local_port == 8456
     assert json.loads(CONFIG_SAMPLE_PATH.read_text(encoding="utf-8"))["local_port"] == 8456

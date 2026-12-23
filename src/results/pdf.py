@@ -28,9 +28,9 @@ from html import escape
 from pathlib import Path
 from typing import Any, Optional
 
-from src.logger import configure_logging
+from src.core.logger import configure_logging
+from src.files.write_target import outside_code
 from src.results.collect import participation_table
-from src.write_target import outside_code
 
 logger = logging.getLogger("session_pdf")
 

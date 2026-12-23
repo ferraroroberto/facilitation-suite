@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 from tests.webapp.node_probe import probe_module
 
 STATIC = PROJECT_ROOT / "app" / "webapp" / "player" / "static"

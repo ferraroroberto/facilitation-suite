@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.activities.registry import options_with_defaults
-from src.jsonl import read_jsonl
+from src.files.jsonl import read_jsonl
 from src.quiz.engine import Game, points
 from src.quiz.service import LOBBY, QUIZ_FILE, Scope, replay, scopes_of
 
