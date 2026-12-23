@@ -41,7 +41,7 @@ cd facilitation-suite
 Each session is a folder of its own, kept outside the repo. Set `session_root` in `config/config.json` to the folder new sessions go under, for example a OneDrive folder; use forward slashes in the path. Left empty, it is `facilitation-sessions` in your user folder. Every other key: [configuration.md](setup/configuration.md).
 
 ```powershell
-& .\.venv\Scripts\python.exe -c "from src.config import load_config, session_root; print(session_root(load_config()))"
+& .\.venv\Scripts\python.exe -c "from src.configuration.config import load_config, session_root; print(session_root(load_config()))"
 ```
 
 - **Check:** it prints the folder you chose (or the default one).
@@ -58,7 +58,7 @@ Skip this step without Spotify. Item music from audio files needs no secret. Wit
 The OBS password is a secret too: type it in the app at step 7. This command prints the names of the `.env` keys that have a value, never the values:
 
 ```powershell
-& .\.venv\Scripts\python.exe -c "from src.env_file import read_env; print(sorted(k for k, v in read_env().items() if v))"
+& .\.venv\Scripts\python.exe -c "from src.configuration.env_file import read_env; print(sorted(k for k, v in read_env().items() if v))"
 ```
 
 - **Check:** after the login the list holds `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN`; without Spotify it is `[]`.

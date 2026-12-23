@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from src.config import PROJECT_ROOT
-from src.write_target import CODE_FOLDERS, outside_code
+from src.configuration.config import PROJECT_ROOT
+from src.files.write_target import CODE_FOLDERS, outside_code
 
 
 @pytest.mark.parametrize("folder", CODE_FOLDERS)

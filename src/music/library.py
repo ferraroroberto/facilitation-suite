@@ -13,7 +13,7 @@ import logging
 from pathlib import Path
 from typing import Any, Optional
 
-from src.files import copy_into
+from src.files.files import copy_into
 from src.music.backend import MusicError
 from src.sessions.model import Session
 from src.sessions.offline import OfflineReport

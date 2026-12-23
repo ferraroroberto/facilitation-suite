@@ -9,7 +9,7 @@ flowchart LR
   tray["tray.bat → app/tray/tray.py"] --> server
   setup["setup.bat → src/installer.py (vendored)<br/>[install] in .fleet.toml · .venv, requirements, Chromium, config top-up<br/>-MigrateFrom / -Replace / -InPlace: installer_migrate, installer_declaration, installer_inplace · docs/install.md"] -.->|installs and checks| server
   tray -.->|"Open → http://127.0.0.1:8456 (this PC)"| localapp
-  tray -.->|"spawns + cycles (when webapp/cloudflared.yml exists)"| cloudflared["src/tunnel.py → cloudflared<br/>named tunnel facilitation-quiz · /ready on 127.0.0.1:8452"]
+  tray -.->|"spawns + cycles (when webapp/cloudflared.yml exists)"| cloudflared["src/web/tunnel.py → cloudflared<br/>named tunnel facilitation-quiz · /ready on 127.0.0.1:8452"]
   phones["players' phones (public internet, not the tailnet)"] -->|HTTPS · WS| cfedge["Cloudflare edge<br/>quiz.example.com · no Access policy"]
   cfedge -->|tunnel| cloudflared
   cloudflared -->|"http://127.0.0.1:8451"| playerapp
@@ -99,14 +99,14 @@ flowchart LR
   musiclib --> audiofiles
   appv --> settingsr["routers/settings.py<br/>Appearance · Available features · Stage defaults · Music · Live tools · About"]
   settingsr -->|PUT /api/settings/features| featwire["app/webapp/features_wiring.py<br/>stops a block's work · live snapshot features_off"]
-  featwire --> features["src/features.py<br/>blocks a PC switches off: chat reader · OBS · copilot · music · public quiz link · phone remote<br/>config.json features (legacy obs/reader enabled)"]
+  featwire --> features["src/configuration/features.py<br/>blocks a PC switches off: chat reader · OBS · copilot · music · public quiz link · phone remote<br/>config.json features (legacy obs/reader enabled)"]
   featgate["app/webapp/feature_gate.py<br/>404 while a block is off · remote token"] --> features
   hub -.->|feature_on| features
   tray -.->|tunnel only while public quiz link is on| features
-  settingsr --> settingsf["src/settings.py → config/config.json"]
+  settingsr --> settingsf["src/configuration/settings.py → config/config.json"]
   settingsr -->|Connect Spotify, this PC| spotlogin
-  settingsr --> defaultsm["src/defaults.py<br/>what new sessions start from · Reset to default"]
-  settingsr --> stagelib["src/library.py<br/>stage library: session_root/_library fonts · themes"]
+  settingsr --> defaultsm["src/configuration/defaults.py<br/>what new sessions start from · Reset to default"]
+  settingsr --> stagelib["src/files/library.py<br/>stage library: session_root/_library fonts · themes"]
   sessr -->|new session · look/reset| defaultsm
   settingsr --> obs
   deck["Stream Deck · fleet plugin (fleet-config#1006)"] -->|POST /api/actions/id| actionsr["routers/actions.py<br/>one URL per button"]
@@ -190,9 +190,9 @@ flowchart LR
   appv --> actr
   presenter --> pages
   stage --> pages
-  pages --> cfg["src/config.py<br/>config.json · env overrides"]
+  pages --> cfg["src/configuration/config.py<br/>config.json · env overrides"]
   pages --> build["src/build_info.py"]
-  pages --> assets["app/webapp/assets.py + src/static_versioning.py<br/>fleet hash ?v= on every .js/.css URL · immutable under it · pages no-cache"]
+  pages --> assets["app/webapp/assets.py + src/web/static_versioning.py<br/>fleet hash ?v= on every .js/.css URL · immutable under it · pages no-cache"]
   hub -->|item change · clocks · plan notes| copilot["src/copilot/service.py<br/>CopilotService · on/off by hand · capture · transcription · own threads · state on every snapshot"]
   acts -->|copilot_toggle| copilot
   mic["your mic (WASAPI input)"] -->|me| capture2["src/copilot/capture.py<br/>miniaudio · 16 kHz mono · loopback of the call's output"]

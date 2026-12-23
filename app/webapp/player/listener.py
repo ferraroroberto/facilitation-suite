@@ -7,7 +7,7 @@ tray stay as they are.
 
 - **Loopback only, always.** Whatever ``config.host`` says, this binds
   ``127.0.0.1``: the only way in from outside is the local ``cloudflared``
-  (the Cloudflare tunnel, ``src/tunnel.py``) or, as the fallback, Tailscale Funnel.
+  (the Cloudflare tunnel, ``src/web/tunnel.py``) or, as the fallback, Tailscale Funnel.
 - **Optional.** A busy port logs one distinct ❌ line and the main app keeps
   serving — the deck must never die because of the quiz. We bind the socket
   ourselves (uvicorn's own bind failure calls ``sys.exit``) with

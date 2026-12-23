@@ -16,8 +16,8 @@ from app.tray.overlay.screens import list_screens
 from app.webapp.errors import require_local
 from app.webapp.feature_gate import require
 from app.webapp.route_pools import PROCESSES, SETTINGS_WRITES, run_on
-from src import settings as settings_file
-from src.config import OVERLAY_MODES, OVERLAY_POSITIONS, OVERLAY_SHAPES
+from src.configuration import settings as settings_file
+from src.configuration.config import OVERLAY_MODES, OVERLAY_POSITIONS, OVERLAY_SHAPES
 from src.copilot.service import CopilotService
 from src.sessions.model import INTERVIEWEE_CHARS
 
@@ -33,7 +33,7 @@ def _copilot(request: Request) -> CopilotService:
 
 class OverlayPatch(BaseModel):
     enabled: Optional[bool] = None
-    mode: Optional[Literal["full", "cue"]] = None  # src.config.OVERLAY_MODES
+    mode: Optional[Literal["full", "cue"]] = None  # src.configuration.config.OVERLAY_MODES
     screen: Optional[str] = Field(None, max_length=64)
     position: Optional[Literal["top-left", "top-center", "top-right", "center",
                                "bottom-left", "bottom-center", "bottom-right"]] = None  # OVERLAY_POSITIONS

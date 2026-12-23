@@ -12,10 +12,10 @@ from typing import Any, Optional
 
 import pytest
 
-from src import settings as settings_file
 from src.chat import process, reader
 from src.chat.process import ReaderProcess
-from src.config import load_config
+from src.configuration import settings as settings_file
+from src.configuration.config import load_config
 from tests.conftest import paired_remote
 
 

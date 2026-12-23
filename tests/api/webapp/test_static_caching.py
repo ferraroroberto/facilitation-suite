@@ -112,7 +112,7 @@ def test_the_activity_plugins_are_stamped_and_immutable_too(client: TestClient) 
 
 
 def test_a_changed_asset_gets_a_new_url(tmp_path: Path) -> None:
-    from src.static_versioning import AssetVersions
+    from src.web.static_versioning import AssetVersions
 
     static = tmp_path / "static"
     (static / "js").mkdir(parents=True)
@@ -134,7 +134,7 @@ def test_a_changed_asset_gets_a_new_url(tmp_path: Path) -> None:
 
 
 def test_fleet_hash_of_moves_on_any_one_asset_and_ignores_order() -> None:
-    from src.static_versioning import fleet_hash_of
+    from src.web.static_versioning import fleet_hash_of
 
     base = {"/static/js/a.js": "aaaaaaaa", "/static/js/b.js": "bbbbbbbb"}
     assert fleet_hash_of({}) == ""
@@ -147,7 +147,7 @@ def test_fleet_hash_of_moves_on_any_one_asset_and_ignores_order() -> None:
 
 
 def test_stamping_is_idempotent_and_leaves_unknown_files_alone(tmp_path: Path) -> None:
-    from src.static_versioning import AssetVersions
+    from src.web.static_versioning import AssetVersions
 
     static = tmp_path / "static"
     static.mkdir()

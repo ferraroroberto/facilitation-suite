@@ -6,7 +6,7 @@ maps the public hostname (``quiz.<domain>``) to the player listener on
 ``cloudflared tunnel --config webapp/cloudflared.yml --metrics 127.0.0.1:8452 run``
 as an **owned-and-cycled** child (project-scaffolding ``docs/windows-tray.md``),
 **off by default**: it runs only while ``webapp/tunnel_switch.json`` is on
-(``src/tunnel_switch.py``, written by App Launcher's Settings > Security) and the
+(``src/web/tunnel_switch.py``, written by App Launcher's Settings > Security) and the
 public quiz link is on, and the supervisor checks both every few seconds:
 
 - switched off, the running cloudflared is stopped; switched on, it is started;
@@ -39,15 +39,15 @@ from typing import Any, Optional
 
 import yaml
 
-from src import tunnel_switch
+from src.core.process_stop import stop_process
+from src.files.write_target import outside_code
 from src.no_window import NO_WINDOW
-from src.process_stop import stop_process
 from src.safe_outbound import OutboundRefused, fetch
-from src.write_target import outside_code
+from src.web import tunnel_switch
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = PROJECT_ROOT / "webapp" / "cloudflared.yml"
 METRICS_HOST = "127.0.0.1"
 METRICS_PORT = 8452  # next to the player listener's 8451; 8450 is another local service's

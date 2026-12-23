@@ -26,8 +26,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
+from src.files.write_target import outside_code
 from src.results.collect import participation_table
-from src.write_target import outside_code
 
 BAD_SHEET_CHARS = re.compile(r"[\[\]:*?/\\]")
 BOLD = Font(bold=True)

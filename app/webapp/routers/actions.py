@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Request
 
-from src.errors import DomainError
+from src.core.errors import DomainError
 from src.live.actions import catalog, run_action
 
 logger = logging.getLogger(__name__)

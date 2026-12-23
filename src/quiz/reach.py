@@ -8,7 +8,7 @@ One check, six distinct states (``unknown`` is never folded into ``ok``):
   ``http://127.0.0.1:<public_port>/play/api/ping`` on this PC.
 - ``tunnel_down`` — ``quiz.public_url``'s host is one the Cloudflare tunnel
   config (``webapp/cloudflared.yml``) publishes, and cloudflared is not running
-  or holds no edge connection (its ``/ready`` on ``127.0.0.1:8452``; ``src/tunnel.py``).
+  or holds no edge connection (its ``/ready`` on ``127.0.0.1:8452``; ``src/web/tunnel.py``).
 - ``public_unreachable`` — public DNS does not know the host (the DNS record is
   missing or not propagated yet), or the public edge it points at does not
   answer the ping (refused, timed out, a TLS error, a non-200 such as the
@@ -49,7 +49,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 from urllib.parse import urlsplit
 
-import src.tunnel as src_tunnel
+import src.web.tunnel as src_tunnel
 from src.request_timing import TimedExecutor
 from src.safe_outbound import OutboundRefused, fetch
 
@@ -245,7 +245,7 @@ def check(public_url: str, public_port: int, *,
     """The public link's state now (blocking — run it in a thread; see the module docstring).
 
     ``local``, ``tunnel``, ``resolve`` and ``edge`` default to this module's
-    ``ping_local``, ``src.tunnel.problem``, ``resolve_public`` and ``ping_edge``,
+    ``ping_local``, ``src.web.tunnel.problem``, ``resolve_public`` and ``ping_edge``,
     looked up at call time (the test suite replaces the network ones so no test
     leaves this PC).
     """

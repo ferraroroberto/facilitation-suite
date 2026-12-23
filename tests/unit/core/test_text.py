@@ -1,4 +1,4 @@
-from src.text import fold
+from src.core.text import fold
 
 
 def test_fold_drops_case_and_accents_and_groups_sharp_s() -> None:

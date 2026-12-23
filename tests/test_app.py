@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from src import config as config_mod
-from src import logger as logger_mod
+from src.configuration import config as config_mod
+from src.core import logger as logger_mod
 from src.no_window import NO_WINDOW
 
 
@@ -154,8 +154,8 @@ def test_launcher_webapp_serves_the_resolved_bind(tmp_path: Path, monkeypatch: p
     from app.webapp import bind as bind_mod
     from app.webapp import serve
     from scripts import launcher
-    from src import certs
     from src.remote_bind import Bind
+    from src.web import certs
 
     _config(tmp_path, monkeypatch)
     seen: dict = {}
@@ -201,7 +201,7 @@ def test_log_follows_fs_data_dir(tmp_path: Path) -> None:
     """A second instance (a test run, a scratch server) must not write into the tray's log (#26)."""
     marker = f"log-probe-{uuid.uuid4().hex}"
     data = tmp_path / "data"
-    script = ("import logging; from src.logger import configure_logging; "
+    script = ("import logging; from src.core.logger import configure_logging; "
               f"configure_logging(); logging.getLogger('probe').info({marker!r})")
     env = dict(os.environ, FS_DATA_DIR=str(data), PYTHONUTF8="1")
     subprocess.run([sys.executable, "-c", script], cwd=config_mod.PROJECT_ROOT, env=env, check=True,
@@ -241,7 +241,7 @@ if role == "tray":
     sys.exit(launcher.main(["scripts/launcher.py", "tray"]))
 elif role == "webapp":
     import app.webapp.serve as serve
-    import src.certs as certs
+    import src.web.certs as certs
     serve.run = fill
     certs.ensure_cert_fresh = lambda *args, **kwargs: None
     from scripts import launcher
@@ -301,7 +301,7 @@ def test_tray_webapp_and_helper_each_rotate_without_dropping_lines(tmp_path: Pat
 
 def test_a_helpers_stderr_is_relayed_at_its_own_level(isolated_env: Path, caplog: pytest.LogCaptureFixture) -> None:
     """A ``to_file=False`` helper opens no log file; its parent re-logs its stderr, levels kept (#37)."""
-    script = ("import logging; from src.logger import configure_logging; configure_logging(to_file=False); "
+    script = ("import logging; from src.core.logger import configure_logging; configure_logging(to_file=False); "
               "logging.getLogger('freeze').error('❌ boom'); logging.getLogger('freeze').info('✅ frozen')")
     proc = subprocess.run([sys.executable, "-c", script], cwd=config_mod.PROJECT_ROOT, capture_output=True,
                           text=True, encoding="utf-8", timeout=60, creationflags=NO_WINDOW)

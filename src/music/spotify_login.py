@@ -27,8 +27,8 @@ import webbrowser
 from collections.abc import Callable
 from typing import Any, Optional
 
-from src.env_file import get_value, set_value
-from src.errors import DomainError
+from src.configuration.env_file import get_value, set_value
+from src.core.errors import DomainError
 from src.music.login_state import LoginState, advance, is_done, is_failed, is_waiting
 from src.music.spotify import CLIENT_ID_KEY, REFRESH_KEY, SCOPES, TOKEN_URL, Http, parse_json, urllib_http
 

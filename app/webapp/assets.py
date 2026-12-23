@@ -1,6 +1,6 @@
 """Serving the hash-stamped static assets: cached for good under their own URL, never stale.
 
-``.js``/``.css`` go out with their module imports stamped (``src/static_versioning.py``). A request whose
+``.js``/``.css`` go out with their module imports stamped (``src/web/static_versioning.py``). A request whose
 ``?v=`` is this process's fleet hash names exactly these bytes, so it is ``immutable`` for a year; any
 other URL for the same file (unstamped, or a stale hash from an old page) is ``no-cache`` + an ETag, so it
 can only ever revalidate. The pages themselves stay ``no-cache`` (``routers/pages.py``): a cached page
@@ -19,7 +19,7 @@ from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from src.static_versioning import AssetVersions
+from src.web.static_versioning import AssetVersions
 
 LONG_CACHE = "public, max-age=31536000, immutable"
 DAY_CACHE = "public, max-age=86400"

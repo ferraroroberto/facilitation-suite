@@ -14,7 +14,7 @@ from ctypes import wintypes
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from src.config import OVERLAY_POSITIONS
+from src.configuration.config import OVERLAY_POSITIONS
 
 
 @dataclass(frozen=True)

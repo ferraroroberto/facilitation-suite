@@ -23,12 +23,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.atomic_write import atomic_write_text
-from src.config import CopilotConfig
+from src.configuration.config import CopilotConfig
 from src.copilot.after_call_state import AfterCallState, advance, is_failed, is_running
 from src.copilot.hints import HintFormatError, ask_chain
 from src.copilot.hub_client import complete
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.files.atomic_write import atomic_write_text
 from src.results.dump import REPORT_DIR, dump
 
 logger = logging.getLogger(__name__)

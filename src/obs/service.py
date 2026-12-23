@@ -23,8 +23,8 @@ import threading
 from collections.abc import Callable
 from typing import Any, Optional
 
-from src import features
-from src.config import AppConfig, profiles
+from src.configuration import features
+from src.configuration.config import AppConfig, profiles
 from src.obs.connection_state import ObsState, advance, is_connected, is_connecting, is_off
 
 logger = logging.getLogger(__name__)

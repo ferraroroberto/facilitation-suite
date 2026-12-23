@@ -18,8 +18,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from src.atomic_write import atomic_write_text
-from src.config import env_path
+from src.configuration.config import env_path
+from src.files.atomic_write import atomic_write_text
 
 # The mirror image of ``replace_held``'s write retry: a read can land in the instant a save's
 # ``os.replace`` is itself in flight (Windows briefly refuses either side of that race, not just

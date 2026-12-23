@@ -12,7 +12,7 @@ reclaim-then-start owned by the shared ``tray_lifecycle.ps1``). Menu:
     Quit              — stop the webapp and the tunnel, and exit
 
 When ``webapp/cloudflared.yml`` exists the tray also runs the quiz player's
-Cloudflare tunnel (``src/tunnel.py``): an owned-and-cycled child that dies with
+Cloudflare tunnel (``src/web/tunnel.py``): an owned-and-cycled child that dies with
 the tray on ``tray.bat --restart`` and is started again if it exits.
 
 Self-heal (vendored ``app/tray/watchdog.py``):
@@ -44,11 +44,12 @@ from app.tray.watchdog import (
     retry_with_backoff,
 )
 from app.webapp.manager import WebappManager, WebappManagerConfig
-from src import features, tunnel_switch
-from src.config import AppConfig
-from src.logger import log_path
+from src.configuration import features
+from src.configuration.config import AppConfig
+from src.core.logger import log_path
 from src.no_window import NO_WINDOW
-from src.tunnel import Tunnel
+from src.web import tunnel_switch
+from src.web.tunnel import Tunnel
 
 logger = logging.getLogger(__name__)
 

@@ -14,8 +14,8 @@ from PIL import Image
 
 from src.activities import rebuild, replay
 from src.activities.registry import counted_for, parser
-from src.errors import DomainError
-from src.jsonl import read_jsonl
+from src.core.errors import DomainError
+from src.files.jsonl import read_jsonl
 from src.sessions.model import dump_session, parse_session
 from tests.fixtures.demo import build_demo_session, write_demo_run
 

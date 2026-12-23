@@ -45,7 +45,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from src.config import COPILOT_CAPTURE, CopilotConfig
+from src.configuration.config import COPILOT_CAPTURE, CopilotConfig
 from src.copilot.audio import WavRecorder, wav_bytes
 from src.copilot.capture import CaptureError, DeviceSource, FileSource
 from src.copilot.channel_state import ChannelState, advance, is_failed, is_recording, is_starting
@@ -56,8 +56,8 @@ from src.copilot.hub_client import HubDown, HubFailure, transcribe
 from src.copilot.retention import purge_recordings
 from src.copilot.summary_pipeline import SummaryPipeline
 from src.copilot.vad import Chunk, Chunker, frame_dbfs
-from src.errors import DomainError
-from src.jsonl import JsonlAppender
+from src.core.errors import DomainError
+from src.files.jsonl import JsonlAppender
 from src.live.hub import LiveHub, now_ms
 from src.sessions.model import COPILOT_CONSENT, COPILOT_MODES, INTERVIEWEE_CHARS, Session
 from src.sessions.store import SessionError

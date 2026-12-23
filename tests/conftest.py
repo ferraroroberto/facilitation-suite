@@ -48,8 +48,8 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
         monkeypatch.delenv(key, raising=False)
     # The public quiz-link check never leaves this PC in a test: no public DNS, no edge, and
     # never this checkout's real tunnel config.
-    from src import tunnel
     from src.quiz import reach
+    from src.web import tunnel
 
     def offline(*_: object) -> None:
         raise reach.DnsError("tests are offline")

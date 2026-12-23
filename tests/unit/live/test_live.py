@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from src.config import load_config
-from src.jsonl import read_jsonl
+from src.configuration.config import load_config
+from src.files.jsonl import read_jsonl
 from src.live.actions import run_action
 from src.live.hub import LiveError, LiveHub, now_ms
 from src.live.plan import DEFAULT_TITLES, build_run, one_line

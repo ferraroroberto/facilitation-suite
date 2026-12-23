@@ -30,8 +30,8 @@ from typing import Any, Optional
 from src.copilot.after_call import read_recorded, read_recorded_summary
 from src.copilot.context import HINTS_FILE
 from src.copilot.service import TRANSCRIPT_FILE
+from src.files.jsonl import read_jsonl
 from src.importer.review import read_meta
-from src.jsonl import read_jsonl
 from src.live.plan import build_run, one_line
 from src.results.hint_status import HintStatus, hint_status, is_failed, is_stale
 from src.sessions.model import Session

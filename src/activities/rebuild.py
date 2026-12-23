@@ -31,12 +31,12 @@ from typing import Any, Optional
 
 from src.activities.replay import replay_records
 from src.activities.replay_render import render_all
-from src.atomic_write import atomic_write_text, replace_held
-from src.config import data_dir
-from src.errors import DomainError
+from src.configuration.config import data_dir
+from src.core.errors import DomainError
+from src.files.atomic_write import atomic_write_text, replace_held
+from src.files.write_target import outside_code
 from src.live.capture import CAPTURES_FILE
 from src.live.plan import one_line
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

@@ -14,7 +14,7 @@ import os
 
 from app.webapp.feature_gate import remote_token
 from src import remote_bind
-from src.config import AppConfig
+from src.configuration.config import AppConfig
 
 BIND_STATE_ENV = "FS_BIND_STATE"
 UNKNOWN = "unknown"  # the server was not started through the bind rule (a test or a hand launch)

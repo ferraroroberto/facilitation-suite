@@ -21,8 +21,8 @@ if str(HERE) not in sys.path:
 
 
 def main(argv: list[str]) -> int:
-    from src.config import load_config
-    from src.logger import configure_logging, log_path
+    from src.configuration.config import load_config
+    from src.core.logger import configure_logging, log_path
 
     command = argv[1] if len(argv) > 1 else "tray"
     # One writer per log file: the tray and the webapp child it spawns never share one.
@@ -40,7 +40,7 @@ def main(argv: list[str]) -> int:
         from app.webapp.bind import app_bind, child_env
         from app.webapp.event_loop import selector_loop_factory
         from app.webapp.serve import run
-        from src.certs import ensure_cert_fresh
+        from src.web.certs import ensure_cert_fresh
 
         ensure_cert_fresh()  # renew a Tailscale leaf expiring soon, before the bind
         bind = app_bind(config)

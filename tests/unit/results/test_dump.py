@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.jsonl import read_jsonl
+from src.files.jsonl import read_jsonl
 from src.results.aliases import Aliases, write_aliases
 from src.results.collect import load_results, participation
 from src.results.dump import dump, main

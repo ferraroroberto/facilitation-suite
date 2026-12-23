@@ -16,10 +16,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Optional
 
-from src.logger import log_path
+from src.core.logger import log_path
+from src.core.process_stop import stop_process
+from src.files.write_target import outside_code
 from src.no_window import NO_WINDOW
-from src.process_stop import stop_process
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

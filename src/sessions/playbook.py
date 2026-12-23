@@ -18,8 +18,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-from src.errors import DomainError
-from src.write_target import outside_code
+from src.core.errors import DomainError
+from src.files.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

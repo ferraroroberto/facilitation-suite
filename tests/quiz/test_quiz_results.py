@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from openpyxl import load_workbook
 
-from src.jsonl import read_jsonl
+from src.files.jsonl import read_jsonl
 from src.live.plan import build_run
 from src.quiz.engine import CHAT, PHONE, Game, points
 from src.quiz.results import quiz_results

@@ -22,10 +22,10 @@ from pathlib import Path
 from typing import Optional
 
 from src.chat.reader import SOURCES
-from src.config import data_dir
+from src.configuration.config import data_dir
+from src.core.process_stop import stop_process
+from src.files.write_target import outside_code
 from src.no_window import NO_WINDOW
-from src.process_stop import stop_process
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

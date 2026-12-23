@@ -7,7 +7,7 @@ from typing import Optional
 
 import pytest
 
-from src import tunnel as tunnel_mod
+from src.web import tunnel as tunnel_mod
 
 
 class _FakeProc:

@@ -16,8 +16,8 @@ from app.webapp.auth import require_authenticated_socket
 from app.webapp.errors import AppError
 from app.webapp.route_pools import SESSION_WORK, run_on
 from src.activities.registry import ACTIVITIES_DIR, editors
-from src.errors import DomainError
-from src.library import library_theme_css
+from src.core.errors import DomainError
+from src.files.library import library_theme_css
 from src.live.actions import run_action
 from src.live.hub import LiveHub
 from src.sessions.model import ITEM_ID

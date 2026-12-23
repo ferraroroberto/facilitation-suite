@@ -14,7 +14,7 @@ import pytest
 
 from app.tray import tray as tray_mod
 from app.tray.watchdog import DEFAULT_STARTUP_WINDOW_S, RespawnGuard
-from src.config import AppConfig
+from src.configuration.config import AppConfig
 
 
 class FakeClock:

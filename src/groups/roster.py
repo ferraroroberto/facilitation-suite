@@ -28,11 +28,11 @@ from typing import Any, Optional
 import yaml
 from openpyxl import load_workbook
 
-from src.atomic_write import atomic_write_text
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.core.text import fold
+from src.files.atomic_write import atomic_write_text
+from src.files.write_target import outside_code
 from src.groups.shuffle import _assign_ids, build_groups
-from src.text import fold
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

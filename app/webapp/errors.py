@@ -11,9 +11,9 @@ from urllib.parse import urlsplit
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
-from src.certs import cert_hostname
-from src.errors import DomainError
+from src.core.errors import DomainError
 from src.local_caller import forwarded_by_proxy, is_local_caller
+from src.web.certs import cert_hostname
 
 
 class AppError(DomainError):

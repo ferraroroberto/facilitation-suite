@@ -10,8 +10,8 @@ from typing import Any, Optional
 import pytest
 import yaml
 
-from src.config import load_config
-from src.jsonl import read_jsonl
+from src.configuration.config import load_config
+from src.files.jsonl import read_jsonl
 from src.live.actions import run_action
 from src.live.hub import LiveError, LiveHub
 from src.quiz.engine import GRACE_MS, Game, clean_name, points

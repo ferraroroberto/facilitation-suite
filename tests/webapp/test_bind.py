@@ -8,7 +8,7 @@ import pytest
 
 from app.webapp import bind as bind_mod
 from src import remote_bind
-from src.config import AppConfig, RemoteConfig
+from src.configuration.config import AppConfig, RemoteConfig
 
 
 def _cfg(*, token: str = "", remote_access: bool = True, remote_feature: bool = True) -> AppConfig:

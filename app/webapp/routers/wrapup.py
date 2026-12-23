@@ -18,7 +18,7 @@ from fastapi import APIRouter, Request
 from app.webapp.route_pools import SESSION_WORK, run_on
 from app.webapp.routers import results
 from src.activities import rebuild
-from src.errors import DomainError
+from src.core.errors import DomainError
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/sessions/{sid}")

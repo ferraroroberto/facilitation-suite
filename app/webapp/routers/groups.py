@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from app.webapp.errors import AppError, require_local
 from app.webapp.route_pools import SESSION_WORK, run_on
-from src.atomic_write import atomic_write_text
+from src.files.atomic_write import atomic_write_text
 from src.groups import roster as rs
 from src.sessions.store import SessionStore
 

@@ -100,7 +100,7 @@ def test_settings_cannot_be_changed_remotely(isolated_env: Path) -> None:
 
 def test_corner_zone_follows_the_default_unless_customised() -> None:
     """#190: the zone shipped before the fix (inset, 40 px low) is not a customisation; any other is."""
-    from src.config import DEFAULT_PROFILES, LEGACY_PIP_ZONE, AppConfig, profiles
+    from src.configuration.config import DEFAULT_PROFILES, LEGACY_PIP_ZONE, AppConfig, profiles
 
     def zone(saved: object) -> object:
         return profiles(AppConfig(profiles={"camera_pip": {"scene": "x", "zone": saved}}))["camera_pip"]["zone"]

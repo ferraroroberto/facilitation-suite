@@ -27,9 +27,9 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.config import env_path  # noqa: E402
-from src.env_file import get_value, set_value  # noqa: E402
-from src.logger import configure_logging  # noqa: E402
+from src.configuration.config import env_path  # noqa: E402
+from src.configuration.env_file import get_value, set_value  # noqa: E402
+from src.core.logger import configure_logging  # noqa: E402
 from src.music.spotify import CLIENT_ID_KEY, REFRESH_KEY, SpotifyClient, SpotifyError  # noqa: E402
 from src.music.spotify_login import (  # noqa: E402
     DEFAULT_PORT,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live.hub import LiveHub
 from src.quiz.service import QuizService
 from src.sessions.store import SessionStore

@@ -26,16 +26,16 @@ from typing import Any
 
 import yaml
 
-from src.config import CONFIG_SAMPLE_PATH, PROJECT_ROOT, AppConfig, load_config
-from src.library import THEME_PREFIX, library_theme_css, themes_dir
+from src.configuration.config import CONFIG_SAMPLE_PATH, PROJECT_ROOT, AppConfig, load_config
+from src.core.process_stop import stop_process
+from src.files.library import THEME_PREFIX, library_theme_css, themes_dir
+from src.files.write_target import outside_code
 from src.live.capture import CAPTURES_FILE
 from src.live.freeze import render
 from src.no_window import NO_WINDOW
-from src.process_stop import stop_process
 from src.safe_outbound import OutboundRefused, fetch
 from src.sessions.model import parse_session
 from src.sessions.store import SESSION_FILE
-from src.write_target import outside_code
 
 logger = logging.getLogger("replay")
 

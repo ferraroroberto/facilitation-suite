@@ -94,3 +94,7 @@ def test_killing_the_server_on_macos_and_linux_fails_loudly(
     with pytest.raises(FileNotFoundError):
         server.kill()
     assert calls == [] and (tmp_path / "server.log").exists()  # never reported as dead
+
+
+def test_the_live_player_hosts_include_the_tunnel_file(bots) -> None:
+    assert "quiz.example.test" in bots.live_player_hosts()

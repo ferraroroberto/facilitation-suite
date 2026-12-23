@@ -22,11 +22,12 @@ from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from src import features, remote_bind
+from src import remote_bind
+from src.configuration import features
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = PROJECT_ROOT / "config"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 CONFIG_SAMPLE_PATH = CONFIG_DIR / "config.sample.json"
@@ -45,7 +46,7 @@ SERVERS = ("hypercorn", "uvicorn")
 class ObsConfig:
     """obs-websocket v5 (built into OBS 28+). ``password`` is a secret: it lives
     in the gitignored config only and is never logged. Whether OBS is used at all is the
-    ``obs`` feature (``src/features.py``)."""
+    ``obs`` feature (``src/configuration/features.py``)."""
 
     host: str = "127.0.0.1"
     port: int = 4455
@@ -59,7 +60,7 @@ class ReaderConfig:
     ``"teams"`` (a window whose title carries ``teams_title``) or ``"meet"``
     (a window whose title names ``meet_title``, showing the chat panel named
     ``meet_panel`` — Meet's English labels; another UI language needs its own). Whether it
-    runs at all is the ``chat_reader`` feature (``src/features.py``); ``start_on_live`` starts it
+    runs at all is the ``chat_reader`` feature (``src/configuration/features.py``); ``start_on_live`` starts it
     when a session goes live (off only in the test harnesses, which must not spawn a real reader)."""
 
     start_on_live: bool = True
@@ -215,9 +216,9 @@ class AppConfig:
     copilot: CopilotConfig = field(default_factory=CopilotConfig)
     profiles: dict[str, Any] = field(default_factory=dict)
     # What every new session starts from — the stage theme and lettering, the music
-    # fades; parsed and checked by src/defaults.py.
+    # fades; parsed and checked by src/configuration/defaults.py.
     defaults: dict[str, Any] = field(default_factory=dict)
-    # Every block's on/off from src/features.py, resolved at load (legacy obs/reader switches included).
+    # Every block's on/off from src/configuration/features.py, resolved at load (legacy obs/reader switches included).
     features: dict[str, bool] = field(default_factory=lambda: dict(features.DEFAULTS))
     source: str = "defaults"
 

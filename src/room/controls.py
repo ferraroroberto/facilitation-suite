@@ -30,7 +30,7 @@ from typing import Any, Optional
 
 from src.activities.answers import clean_choice_keys
 from src.activities.registry import options_with_defaults, parser
-from src.errors import DomainError
+from src.core.errors import DomainError
 
 PHONE_CONTROLS = {
     "word_cloud": "text", "cards": "text", "feed": "text",

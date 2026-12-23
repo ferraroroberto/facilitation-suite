@@ -1,4 +1,4 @@
-"""The feature blocks (``src/features.py``) wired into the running server.
+"""The feature blocks (``src/configuration/features.py``) wired into the running server.
 
 Every service asks the live hub's ``feature_on`` before it does a block's work, the live snapshot carries the blocks
 switched off (every page hides their parts), and ``apply`` stops a block's running work the moment Settings switches
@@ -13,7 +13,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI
 
 from app.webapp.route_pools import PROCESSES, run_on
-from src import features
+from src.configuration import features
 
 logger = logging.getLogger(__name__)
 

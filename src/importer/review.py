@@ -40,11 +40,11 @@ import shutil
 from pathlib import Path
 from typing import Any, Optional
 
-from src.errors import DomainError
+from src.core.errors import DomainError
+from src.files.write_target import outside_code
 from src.importer.analyze import hamming
 from src.importer.service import INCOMING, files_of, placeholder_item, slide_item
 from src.sessions.model import Item, Section, Session
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

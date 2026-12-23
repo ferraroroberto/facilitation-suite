@@ -17,7 +17,7 @@ import pytest
 from src.chat.hub import ChatHub
 from src.chat.parse import Row, new_rows, parse_row
 from src.chat.reader import Poster, Reader, message_names
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live.actions import run_action
 from src.live.capture import CaptureService
 from src.live.hub import LiveHub, now_ms

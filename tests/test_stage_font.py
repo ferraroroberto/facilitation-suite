@@ -164,7 +164,7 @@ def test_item_lettering_keeps_only_known_kinds_and_saves_quietly() -> None:
 
 def test_title_colour_and_size_are_checked_and_become_theme_variables() -> None:
     """#191: font.title_color / title_size — a #rrggbb colour and a size in stage px."""
-    from src.defaults import normal_font
+    from src.configuration.defaults import normal_font
     from src.sessions.theme import lettering_css
 
     s = parse_session({"title": "x", "font": {"title_color": " #C62828 ", "title_size": 96}})
@@ -186,7 +186,7 @@ def test_title_colour_and_size_are_checked_and_become_theme_variables() -> None:
 
 def test_timer_colours_are_checked_and_become_theme_variables() -> None:
     """#211: font.timer_idle / _running / _paused / _done — a #rrggbb colour each, with an ink that reads on it."""
-    from src.defaults import normal_font
+    from src.configuration.defaults import normal_font
     from src.sessions.theme import TIMER_DEFAULTS, lettering_css, timer_ink
 
     s = parse_session({"title": "x", "font": {"timer_running": " #1565C0 ", "timer_paused": "#fafafa"}})
@@ -264,7 +264,7 @@ def test_a_slide_size_reaches_only_slides_drawn_in_the_stage_lettering() -> None
 
 def test_stage_background_is_checked_and_becomes_a_theme_variable() -> None:
     """font.bg — a #rrggbb colour on the session and on an item; empty follows the theme's."""
-    from src.defaults import normal_font
+    from src.configuration.defaults import normal_font
     from src.live.plan import build_run
     from src.sessions.theme import THEME_BG, lettering_css
 

@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from src.errors import DomainError
+from src.core.errors import DomainError
 
 TIME_LIMITS: tuple[int, ...] = (5, 10, 20, 30, 60, 90, 120, 240)
 DEFAULT_TIME_LIMIT = 20

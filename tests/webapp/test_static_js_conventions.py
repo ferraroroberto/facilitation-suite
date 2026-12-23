@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 
 JS_DIR = PROJECT_ROOT / "app" / "webapp" / "static" / "js"
 STATE_OWNER = "card-state.js"

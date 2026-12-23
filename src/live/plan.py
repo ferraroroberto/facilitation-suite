@@ -14,7 +14,7 @@ import re
 from typing import Any, Optional
 
 from src.activities.registry import editors
-from src.config import DEFAULT_PROFILES
+from src.configuration.config import DEFAULT_PROFILES
 from src.sessions.model import THEME_FONT, Session
 
 # Camera zones as fractions of the 1920×1080 canvas (x0, y0, x1, y1): the

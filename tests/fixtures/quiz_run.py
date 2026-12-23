@@ -84,8 +84,8 @@ LATENCY_MS = 300  # a phone's answer reaches the server this long after the tap
 def generate(folder: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Play the quiz on the demo session written into ``folder`` (the env vars must point at a
     config whose ledger lists it); returns (``quiz.jsonl`` records, the quiz's events)."""
-    from src.config import load_config
-    from src.jsonl import read_jsonl
+    from src.configuration.config import load_config
+    from src.files.jsonl import read_jsonl
     from src.live.hub import LiveHub
     from src.quiz.service import QUIZ_FILE, QuizService
     from src.sessions.store import SESSION_FILE, SessionStore, session_id
@@ -173,7 +173,7 @@ def _lines(rows: list[dict[str, Any]]) -> str:
 
 def write_quiz_run(folder: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Add the committed quiz run to a finished demo run in ``folder`` (see the module docstring)."""
-    from src.jsonl import read_jsonl
+    from src.files.jsonl import read_jsonl
 
     add_quiz_section(folder)
     records, quiz_events = read_jsonl(QUIZ_JSONL), read_jsonl(QUIZ_EVENTS)

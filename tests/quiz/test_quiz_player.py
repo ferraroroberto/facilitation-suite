@@ -25,8 +25,8 @@ from app.webapp.player import ratelimit
 from app.webapp.player import server as player_app
 from app.webapp.player.server import STATIC_DIR as PLAYER_STATIC
 from app.webapp.player.server import create_player_app
-from src.config import load_config
-from src.jsonl import read_jsonl
+from src.configuration.config import load_config
+from src.files.jsonl import read_jsonl
 from src.live.hub import LiveHub
 from src.quiz.service import QUIZ_FILE, QuizService
 from src.sessions.store import SessionStore

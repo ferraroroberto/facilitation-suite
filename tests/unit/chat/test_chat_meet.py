@@ -15,7 +15,7 @@ from src.chat.meet import candidates, rows_from_tree, to_hhmm
 from src.chat.parse import Row
 from src.chat.reader import Reader
 from src.chat.teams import UNode
-from src.config import load_config
+from src.configuration.config import load_config
 from tests.fixtures.meet_chat import PANEL, meet_tree
 
 # ------------------------------------------------------------------- parsing

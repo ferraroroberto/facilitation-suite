@@ -1,7 +1,7 @@
 """Shared file-staging helper: copy a user-picked file into an app-owned folder.
 
 Both the session's music import (``src/music/library.py``) and the facilitator's
-stage library (``src/library.py``) need the same thing: copy a file the facilitator
+stage library (``src/files/library.py``) need the same thing: copy a file the facilitator
 picked on this PC into a folder the app manages, reusing it when the same bytes are
 already there, else disambiguating with ``-2``, ``-3``... so an earlier file is never
 replaced.
@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Optional
 
-from src.write_target import outside_code
+from src.files.write_target import outside_code
 
 
 def copy_into(folder: Path, source: Path, stem: str, suffix: Optional[str] = None) -> tuple[Path, bool]:

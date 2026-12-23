@@ -12,11 +12,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Optional
 
-from src.atomic_write import atomic_write_text
 from src.copilot.context import PROBLEM_TEXT, CopilotContext, Run
 from src.copilot.hints import Answer, Line, ask_chain
 from src.copilot.hub_client import complete
 from src.copilot.summary import SUMMARY_FILE, SUMMARY_MAX_TOKENS, RateLimit, parse_summary, summary_messages
+from src.files.atomic_write import atomic_write_text
 
 logger = logging.getLogger(__name__)
 

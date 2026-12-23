@@ -17,7 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from src.write_target import outside_code
+from src.files.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

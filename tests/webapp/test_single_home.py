@@ -10,7 +10,7 @@ import ast
 import re
 from collections import defaultdict
 
-from src.config import PROJECT_ROOT
+from src.configuration.config import PROJECT_ROOT
 from tests.webapp.node_probe import probe_module
 
 PLAYER_STATIC = PROJECT_ROOT / "app" / "webapp" / "player" / "static"

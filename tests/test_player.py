@@ -128,7 +128,7 @@ def test_port_zero_turns_the_listener_off(client, caplog) -> None:
 
 
 def test_quiz_config_defaults_and_sample() -> None:
-    from src.config import CONFIG_SAMPLE_PATH, AppConfig
+    from src.configuration.config import CONFIG_SAMPLE_PATH, AppConfig
 
     assert AppConfig().quiz.public_port == 8451
     assert AppConfig().quiz.public_url == ""

@@ -9,7 +9,7 @@
 - A session's **id** is a short hash of its folder path, so URLs and logs
   never carry a personal path.
 
-Writes are atomic (``src/atomic_write.py``) because the folder is synced by
+Writes are atomic (``src/files/atomic_write.py``) because the folder is synced by
 OneDrive while the app runs.
 """
 
@@ -28,11 +28,11 @@ from typing import Any, Optional
 
 import yaml
 
-from src.atomic_write import atomic_write_text
-from src.config import AppConfig, ledger_path, session_root
-from src.errors import DomainError
+from src.configuration.config import AppConfig, ledger_path, session_root
+from src.core.errors import DomainError
+from src.files.atomic_write import atomic_write_text
+from src.files.write_target import outside_code
 from src.sessions.model import COPILOT_CONSENT, Session, StageFont, dump_session, parse_session
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 

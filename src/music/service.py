@@ -68,7 +68,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Optional
 
-from src.config import data_dir
+from src.configuration.config import data_dir
 from src.live.actions import Action, register
 from src.live.hub import LiveHub, now_ms
 from src.live.timer_mode import TimerMode, timer_mode

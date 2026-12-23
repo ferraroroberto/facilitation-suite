@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 import yaml
 
-from src.config import load_config
+from src.configuration.config import load_config
 from src.live.actions import run_action
 from src.live.hub import LiveHub
 from src.music.backend import MusicError, Track

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from src.config import load_config
-from src.jsonl import read_jsonl
+from src.configuration.config import load_config
+from src.files.jsonl import read_jsonl
 from src.live.hub import LiveHub
 from src.room.model import Room, replay
 from src.room.service import ROOM_FILE, RoomService

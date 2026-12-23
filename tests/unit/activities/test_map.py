@@ -8,7 +8,7 @@ import pytest
 
 from src.activities.registry import result_for
 from src.chat.hub import ChatHub
-from src.config import load_config
+from src.configuration.config import load_config
 from src.geo.gazetteer import gazetteer
 from src.live.capture import CaptureService
 from src.live.hub import LiveHub, now_ms

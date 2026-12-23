@@ -41,7 +41,7 @@ account is connected and kept in a machine-local cache file; until then, or when
 will not say (a private playlist), by its kind and the first 6 characters of its id.
 
 The cached status, "configured" answer and access token each remember the
-``.env`` generation they were computed from (``src.env_file.generation``): a
+``.env`` generation they were computed from (``src.configuration.env_file.generation``): a
 save (a new login, a rotated token) makes them stale at once, even when a
 check that started before the save finishes after it.
 """
@@ -60,11 +60,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
 
-from src.env_file import generation as env_generation
-from src.env_file import get_value, set_value
+from src.configuration.env_file import generation as env_generation
+from src.configuration.env_file import get_value, set_value
+from src.files.write_target import outside_code
 from src.music.backend import EventSink, MusicError, Track
 from src.safe_outbound import OutboundRefused, fetch
-from src.write_target import outside_code
 
 logger = logging.getLogger(__name__)
 
