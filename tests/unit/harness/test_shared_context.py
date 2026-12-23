@@ -191,7 +191,7 @@ _CONTEXT_STATE = re.compile(
 def test_no_story_sets_context_level_state_the_reset_cannot_undo() -> None:
     offenders = [
         f"{path.name}: {match.group(0)}"
-        for path in sorted(_E2E.glob("test_*.py"))
+        for path in sorted(_E2E.rglob("test_*.py"))
         for match in _CONTEXT_STATE.finditer(path.read_text(encoding="utf-8"))
     ]
 
