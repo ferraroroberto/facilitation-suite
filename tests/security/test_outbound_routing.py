@@ -14,7 +14,8 @@ from typing import Any
 
 import pytest
 
-from scripts import room_polls_demo, standalone_restart
+from scripts import standalone_restart
+from scripts.demos import room_polls_demo
 from src import tunnel
 from src.music.spotify import urllib_http
 from src.quiz import reach

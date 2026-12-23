@@ -74,7 +74,7 @@ flowchart LR
   replay -.->|--render: disposable server| freeze
   parsers -->|map| geo["src/geo/gazetteer.py<br/>offline GeoNames · aliases · suggest"]
   geo --> geodata[("src/activities/map/cities.tsv.gz · countries.json · world.svg")]
-  buildgeo["scripts/build_geo.py (network, once)"] -.-> geodata
+  buildgeo["scripts/build/build_geo.py (network, once)"] -.-> geodata
   appv --> groupsr["routers/groups.py<br/>roster · presence · shuffle · Zoom CSV · reveal"]
   groupsr --> roster["src/groups/roster.py<br/>roster.xlsx · groups.yaml · Zoom text/CSV"]
   roster --> shuffle["src/groups/shuffle.py<br/>build_groups (ported verbatim)"]
@@ -170,7 +170,7 @@ flowchart LR
   quizr -->|"GET / POST /api/quiz/reach"| reach["src/quiz/reach.py<br/>QuizReach · public link check in a worker thread<br/>tunnel /ready → public DNS (1.1.1.1 · 8.8.8.8) → edge ping · readiness + presenter chip"]
   reach -.->|"GET /ready"| cloudflared
   reach -.->|HTTPS ping via the edge| cfedge
-  bots["scripts/quiz_bots.py<br/>N bots · a disposable instance · restart mid-question"] -.->|player API · host's next| playerapp
+  bots["scripts/demos/quiz_bots.py<br/>N bots · a disposable instance · restart mid-question"] -.->|player API · host's next| playerapp
   chathub -->|new messages| quizchat["src/quiz/chat.py<br/>ChatAnswers · A–D in the chat → chat players"]
   quizchat --> quizsvc
   quizsvc -->|change_listeners · phase changes| quizcues["src/quiz/cues.py<br/>QuizCues · audio/quiz-lobby·countdown·reveal·podium"]

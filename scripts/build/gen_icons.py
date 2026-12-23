@@ -12,7 +12,7 @@ icon-512.png,icon-512-maskable.png}``, ``assets/tray/facilitation-suite.ico`` an
 imports ``resvg-py``.
 
 Usage:
-    .venv/Scripts/python.exe scripts/gen_icons.py
+    .venv/Scripts/python.exe scripts/build/gen_icons.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import os
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 STATIC_ICONS_DIR = PROJECT_ROOT / "app" / "webapp" / "static" / "icons"
 MASTER_SVG = PROJECT_ROOT / "brand" / "presentation.svg"
 

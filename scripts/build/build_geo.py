@@ -1,6 +1,6 @@
 """Build the map's offline data into ``src/activities/map/`` (committed output).
 
-    .venv/Scripts/python.exe -m scripts.build_geo
+    .venv/Scripts/python.exe -m scripts.build.build_geo
 
 - ``cities.tsv.gz`` — GeoNames ``cities15000`` (every city over 15 000
   people; CC BY 4.0, https://www.geonames.org — attribution in the README
@@ -35,7 +35,7 @@ from babel import Locale
 from src.safe_outbound import fetch as safe_fetch
 from src.text import fold
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "src" / "activities" / "map"
 CITIES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
 COUNTRIES_URL = "https://download.geonames.org/export/dump/countryInfo.txt"

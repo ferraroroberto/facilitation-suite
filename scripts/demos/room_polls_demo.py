@@ -1,6 +1,6 @@
 """Create (or reset) the Room Polls demo session on a running app, then check the public link.
 
-    python -m scripts.room_polls_demo [--base https://127.0.0.1:8449] [--no-reach]
+    python -m scripts.demos.room_polls_demo [--base https://127.0.0.1:8449] [--no-reach]
 
 The app writes the session itself, through its own API, into the session root
 from Settings, so the demo lands where any new session would. Run it again to
@@ -22,7 +22,7 @@ import yaml
 
 from src.safe_outbound import fetch
 
-DEMO_FILE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "demo-room-polls" / "session.yaml"
+DEMO_FILE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "demo-room-polls" / "session.yaml"
 TITLE = "Room Polls demo"
 TIMEOUT_S = 30  # the public-link check alone can take several seconds
 

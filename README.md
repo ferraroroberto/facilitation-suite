@@ -70,7 +70,7 @@ Where each folder's code goes: [docs/layout.md](docs/layout.md).
 
 The stages, in order, and what each one checks: [docs/verification.md](docs/verification.md) — the one place that lists them, so this page never drifts from the script.
 
-Developer-only tools have needs of their own that running the app does not: the gate needs Node for its duplicate-block check, and `scripts/gen_icons.py` needs a project-scaffolding checkout.
+Developer-only tools have needs of their own that running the app does not: the gate needs Node for its duplicate-block check, and `scripts/build/gen_icons.py` needs a project-scaffolding checkout.
 
 ## Privacy
 
@@ -78,7 +78,7 @@ The repository is public and holds no personal data: sessions, rosters, decks an
 
 ## Credits
 
-- Cities and countries on the map: [GeoNames](https://www.geonames.org) (`cities15000`, `countryInfo`), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data is compacted by `scripts/build_geo.py`.
+- Cities and countries on the map: [GeoNames](https://www.geonames.org) (`cities15000`, `countryInfo`), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data is compacted by `scripts/build/build_geo.py`.
 - Country outlines: [world-atlas](https://github.com/topojson/world-atlas) from [Natural Earth](https://www.naturalearthdata.com), public domain.
 - Country names in Spanish and English: [Unicode CLDR](https://cldr.unicode.org) through `babel` (build time only).
 - Stage lettering: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand), SIL Open Font License (`app/webapp/static/fonts/OFL-PatrickHand.txt`).

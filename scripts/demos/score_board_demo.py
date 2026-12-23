@@ -1,6 +1,6 @@
 """A simulated room for the score board: 20 phones send their score lines over 7 steps.
 
-    python -m scripts.score_board_demo [--base http://127.0.0.1:8456] [--player http://127.0.0.1:8451] [--pause 3]
+    python -m scripts.demos.score_board_demo [--base http://127.0.0.1:8456] [--player http://127.0.0.1:8451] [--pause 3]
 
 Open the stage (``<base>/stage``) first and watch it. The script writes its own
 session through the app's API, **makes it the live session**, starts it over,
@@ -20,7 +20,7 @@ import time
 import uuid
 from typing import Any, Optional
 
-from scripts.room_polls_demo import _call, ensure_session
+from scripts.demos.room_polls_demo import _call, ensure_session
 from tests.fixtures import score_board_room as room
 
 FOLDER = "score-board-demo"

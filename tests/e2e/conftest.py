@@ -82,7 +82,7 @@ def boot_instance(root: Path, *, port: int = 0, player_port: int = 0,
                   **config: object) -> tuple[subprocess.Popen, Instance]:
     """Start a disposable server under ``root``; returns (process, instance).
 
-    Free ports unless ``port`` / ``player_port`` are given (``scripts/quiz_bots.py``
+    Free ports unless ``port`` / ``player_port`` are given (``scripts/demos/quiz_bots.py``
     restarts an instance on the same ports, as a crash-and-restart would).
     """
     root.mkdir(parents=True, exist_ok=True)

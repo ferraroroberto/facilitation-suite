@@ -7,7 +7,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from scripts import room_polls_demo
+from scripts.demos import room_polls_demo
 from src.forms.model import questions
 from src.live.plan import build_run
 from src.room.controls import control_of

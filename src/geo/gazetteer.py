@@ -1,6 +1,6 @@
 """Offline geocoding for the magic map — no network, ever.
 
-Data (built by ``scripts/build_geo.py``, committed under
+Data (built by ``scripts/build/build_geo.py``, committed under
 ``src/activities/map/``): GeoNames ``cities15000`` (CC BY 4.0), country names
 in English and Spanish, and ``aliases.yaml`` (``CDMX``, ``NYC``, ``EEUU``…).
 

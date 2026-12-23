@@ -18,7 +18,7 @@ from pathlib import Path
 
 from src.no_window import NO_WINDOW
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 NOT_CONFIRMED = 3
 

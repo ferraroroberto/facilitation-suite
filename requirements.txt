@@ -33,10 +33,10 @@ pytest-playwright>=0.5
 # Also the unused-import / unused-variable pass of the gate's static ratchet
 # (fleet_ratchets.static_ratchet selects F401,F841 and the B/S bug and security families itself).
 ruff>=0.17.1
-# Brand-icon generation only (scripts/gen_icons.py -> project-scaffolding's
+# Brand-icon generation only (scripts/build/gen_icons.py -> project-scaffolding's
 # brand_gen). The generated PNG/ICO assets are committed.
 resvg-py>=0.1
-# Map data build only (scripts/build_geo.py -> country names from Unicode CLDR).
+# Map data build only (scripts/build/build_geo.py -> country names from Unicode CLDR).
 # The generated files under src/activities/map/ are committed.
 babel>=2.14
 

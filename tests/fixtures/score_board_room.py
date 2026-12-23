@@ -1,7 +1,7 @@
 """A synthetic room for the score board: its session plan and 20 phones' score lines over 7 steps.
 
 The numbers are made up and deterministic, so a test and the simulated-room
-script (``scripts/score_board_demo.py``) can say what the board must show:
+script (``scripts/demos/score_board_demo.py``) can say what the board must show:
 :func:`expected` works it out from the same figures the lines are written from.
 """
 

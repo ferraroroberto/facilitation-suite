@@ -1,13 +1,13 @@
 r"""The gate's comment-ratchet stage: run the vendored script, map its verdict.
 
-    & .\.venv\Scripts\python.exe -m scripts.comment_ratchet_gate
+    & .\.venv\Scripts\python.exe -m scripts.gates.comment_ratchet_gate
 
 The script exits 0 (pass, or the stage is not enabled), 1 (a file's `#NNN`
 comment-reference count rose, or the baseline is missing), 2 (bad
 `[comment_ratchet]` table or baseline) or 3 (a file could not be scanned: an
 unterminated string/comment/template/here-string, a Python file `tokenize`
 rejects, or undecodable bytes). The exit-code mapping, with 3 as NOT CONFIRMED,
-lives in `scripts/ratchet_gate.py`.
+lives in `scripts/gates/ratchet_gate.py`.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import fleet_ratchets
 
-from scripts import ratchet_gate
+from scripts.gates import ratchet_gate
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 

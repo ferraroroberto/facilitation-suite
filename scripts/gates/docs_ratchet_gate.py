@@ -1,11 +1,11 @@
 r"""The gate's docs-ratchet stage: run the vendored script and map its verdict.
 
-    & .\.venv\Scripts\python.exe -m scripts.docs_ratchet_gate
+    & .\.venv\Scripts\python.exe -m scripts.gates.docs_ratchet_gate
 
 The script exits 0 (pass), 1 (a history marker or the README size rose), 2 (bad
 table or baseline) or 3 (the docs could not be read: git unusable, a non-UTF-8
 file, a fence or comment that never closes). The exit-code mapping, with 3 as
-NOT CONFIRMED, lives in `scripts/ratchet_gate.py`.
+NOT CONFIRMED, lives in `scripts/gates/ratchet_gate.py`.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import fleet_ratchets
 
-from scripts import ratchet_gate
+from scripts.gates import ratchet_gate
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
