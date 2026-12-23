@@ -714,7 +714,7 @@ reason = "checked by hand: all three tracks are on the projector stage, which fo
 # new emoji anywhere in the app, or a move of that line, raises the finding again.
 [[design.accepted]]
 check  = "icon-set"
-detail = "icon-set: emoji-glyphs (2 site(s)) alongside an adopted lucide-sprite — mixed icon set: app/webapp/player/static/play-words.js:8, app/webapp/player/static/play-words.js:8"
+detail = "icon-set: emoji-glyphs (2 site(s)) alongside an adopted lucide-sprite — mixed icon set: app/webapp/player/static/play/play-words.js:8, app/webapp/player/static/play/play-words.js:8"
 reason = "the check and cross marks are the score line a person pastes, quoted in the error that says how it must read; the parser accepts only those marks, so they are input syntax, not drawn icons"
 
 [design.review]

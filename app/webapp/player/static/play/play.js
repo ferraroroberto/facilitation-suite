@@ -11,8 +11,8 @@
 import { ConnState, connState } from '/play/static/conn-state.js';
 import { headingKind } from '/play/static/heading.js';
 import { startPoll, singleFlight } from '/play/static/fleet/poll.js';
-import { drawLanes, lanesShown } from '/play/static/play-lanes.js';
-import { TEXT } from '/play/static/play-words.js';
+import { drawLanes, lanesShown } from '/play/static/play/play-lanes.js';
+import { TEXT } from '/play/static/play/play-words.js';
 import { esc, sleep } from '/play/static/shared.js';
 
 const STORE = 'facilitation-suite.play';

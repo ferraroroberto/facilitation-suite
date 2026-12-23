@@ -488,9 +488,9 @@ def test_the_page_and_its_fleet_copies(game) -> None:
     phone = Phone(base)
     with urllib.request.urlopen(base + "/play?pin=123456", timeout=5) as r:
         html = r.read().decode("utf-8")
-    assert "<title>Join</title>" in html and "/play/static/play.js" in html
+    assert "<title>Join</title>" in html and "/play/static/play/play.js" in html
     assert not re.search(r'(?:href|src)="/(?!play/)', html)  # nothing from the main app, not even its /static
-    for name in ("play.js", "play.css", "fleet/tokens.css", "fleet/button.css", "fleet/poll.js"):
+    for name in ("play/play.js", "styles/play.css", "fleet/tokens.css", "fleet/button.css", "fleet/poll.js"):
         with urllib.request.urlopen(f"{base}/play/static/{name}", timeout=5) as r:
             assert r.status == 200 and r.headers["Cache-Control"] == "no-cache", name
     assert phone.call("GET", "/play/static/../server.py")[0] == 404
@@ -542,7 +542,7 @@ def test_player_requests_stay_out_of_the_access_log(game) -> None:
 
 def test_every_public_answer_carries_the_hardening_headers(client) -> None:
     player = TestClient(create_player_app(client.app.state.quiz), client=("203.0.113.7", 5000))
-    for answer in (player.get("/play"), player.get("/play/static/play.js"), player.get("/play/api/ping"),
+    for answer in (player.get("/play"), player.get("/play/static/play/play.js"), player.get("/play/api/ping"),
                    player.get("/nowhere"), player.post("/play/api/join", json={})):
         assert answer.headers["x-content-type-options"] == "nosniff", answer.url
         assert answer.headers["x-frame-options"] == "DENY", answer.url
