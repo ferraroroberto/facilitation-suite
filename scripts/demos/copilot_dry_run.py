@@ -1,6 +1,6 @@
 """A dry run of the live copilot against the real hub, on a DISPOSABLE instance, with synthetic voices.
 
-    & .\\.venv\\Scripts\\python.exe scripts\\copilot_dry_run.py [--minutes 10] [--item-every 100] [--out report.json]
+    & .\\.venv\\Scripts\\python.exe scripts\\demos\\copilot_dry_run.py [--minutes 10] [--item-every 100] [--out report.json]
 
 1. It writes a two-voice workshop conversation with Windows' own speech voices (SAPI, no audio
    device needed, no recording of anyone): ``me.wav`` is the facilitator, ``them.wav`` the
@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.copilot.audio import read_pcm, write_wav  # noqa: E402 — needs the sys.path line above

@@ -55,7 +55,7 @@ poll            = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90a
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs fleet_ratchets.static_ratchet through
-# scripts/static_ratchet_gate.py: a duplicate block (jscpd via npx, Python and JS) or an
+# scripts/gates/static_ratchet_gate.py: a duplicate block (jscpd via npx, Python and JS) or an
 # unused import/variable (ruff F401,F841), or a ruff bug (B) / security (S) finding (S113 strict),
 # that is not in .ratchets/static.json fails.
 # Needs Node and ruff in the gate's venv; a detector that cannot run exits 3, which fails
@@ -188,7 +188,7 @@ baseline = ".ratchets/static.json"
 exclude  = ["**/_vendored/**"]
 
 # [docs_ratchet] -- the scaffold's baseline-and-ratchet docs check. The gate runs
-# fleet_ratchets.docs_ratchet through scripts/docs_ratchet_gate.py: README.md may not pass
+# fleet_ratchets.docs_ratchet through scripts/gates/docs_ratchet_gate.py: README.md may not pass
 # 40 KiB (or its baselined size), and README.md or docs/**/*.md may not gain a history
 # marker (an issue reference, a dated heading, a changelog heading) beyond
 # .ratchets/docs.json. Docs state the present-tense why; history lives in git,
@@ -199,7 +199,7 @@ enabled  = true
 baseline = ".ratchets/docs.json"
 
 # [comment_ratchet] -- the scaffold's baseline-and-ratchet comment check (fleet-config#1517).
-# The gate runs fleet_ratchets.comment_ratchet through scripts/comment_ratchet_gate.py: a file
+# The gate runs fleet_ratchets.comment_ratchet through scripts/gates/comment_ratchet_gate.py: a file
 # whose count of `#NNN` issue references inside comments rises beyond
 # .ratchets/comment.json fails. A comment states the present-tense why; history
 # lives in git, PRs and issues. Whole tree, never routed; exit 3 (a file could not be
@@ -600,7 +600,7 @@ test_paths = ["tests/**"]
 [probe_fake_ratchet]
 enabled  = true
 baseline = ".ratchets/probe-fake.json"
-probes   = ["app/webapp/manager.py", "app/webapp/player/listener.py", "scripts/standalone_restart.py", "scripts/quiz_bots.py", "src/tunnel.py", "src/chat/reader.py"]
+probes   = ["app/webapp/manager.py", "app/webapp/player/listener.py", "scripts/standalone_restart.py", "scripts/demos/quiz_bots.py", "src/tunnel.py", "src/chat/reader.py"]
 
 # [install_standard_ratchet] -- fleet_ratchets.install_standard_ratchet fails when the repo lacks a piece of
 # the fleet install standard: an installer module missing, undeclared or not at the scaffold's current

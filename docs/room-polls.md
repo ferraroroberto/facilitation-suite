@@ -13,13 +13,13 @@ Room Polls lets people in the room answer on their phones (QR code or link, then
 | Polls | word cloud, choice, multi choice, scale 0–10, stars, NPS, number (minutes), free text (feed) |
 | Feedback | a private form with five questions: NPS, stars, multiple choice, scale, text |
 
-`python -m scripts.room_polls_demo` creates it on a running app, through that app's own API, in the session root from Settings (workshop folder `demo`, session folder `room-polls-demo`). Run again, it finds the same session and puts the plan back as the file has it; live data already in its folder stays. It prints the session id and the presenter URL, then checks the public join link (`POST /api/quiz/reach`) and prints `REACH=<state>`, exiting 2 unless the state is `ok`. `--base` points it at another app (default `https://127.0.0.1:8449`), `--no-reach` skips the check.
+`python -m scripts.demos.room_polls_demo` creates it on a running app, through that app's own API, in the session root from Settings (workshop folder `demo`, session folder `room-polls-demo`). Run again, it finds the same session and puts the plan back as the file has it; live data already in its folder stays. It prints the session id and the presenter URL, then checks the public join link (`POST /api/quiz/reach`) and prints `REACH=<state>`, exiting 2 unless the state is `ok`. `--base` points it at another app (default `https://127.0.0.1:8449`), `--no-reach` skips the check.
 
 ## The owner test script
 
 On the PC, with the tray running:
 
-1. `.\.venv\Scripts\python.exe -m scripts.room_polls_demo` — expect `REACH=ok`. Anything else names why phones cannot join yet ([Running a quiz](running-a-quiz.md) explains each state); fix that first.
+1. `.\.venv\Scripts\python.exe -m scripts.demos.room_polls_demo` — expect `REACH=ok`. Anything else names why phones cannot join yet ([Running a quiz](running-a-quiz.md) explains each state); fix that first.
 2. Open the presenter URL it printed, and `/stage` on the display. Go live. The Join slide shows the QR code, the link and the PIN.
 3. Scan the QR code with the phone on mobile data (not the office Wi-Fi), skip the name, and join. The Join slide's count goes up.
 4. Next to the quiz lobby: the phone asks for a nickname (the quiz needs one). Answer both questions, then follow the reveal, the leaderboard and the podium.

@@ -47,7 +47,7 @@ data does)::
     #   - hostname: quiz-bots.<domain>
     #     service: http://127.0.0.1:18461
     # then tray.bat --restart
-    .venv/Scripts/python.exe scripts/quiz_bots.py --player-port 18461 \\
+    .venv/Scripts/python.exe scripts/demos/quiz_bots.py --player-port 18461 \\
         --player-base https://quiz-bots.<domain>/play --public-dns
 
 Keep ONE connector: Cloudflare spreads a tunnel's requests over all its running
@@ -67,7 +67,7 @@ API's per-IP rate limits (``app/webapp/player/ratelimit.py``) are sized for.
 
 Usage (from the repo root)::
 
-    .venv/Scripts/python.exe scripts/quiz_bots.py [--bots 60] [--questions 10] [--seed 7]
+    .venv/Scripts/python.exe scripts/demos/quiz_bots.py [--bots 60] [--questions 10] [--seed 7]
         [--drop 0.15] [--poll-share 0.3] [--restart-mid-question [--restart-at 5]]
 
 Exit code 0 when every check passed, 1 otherwise.
@@ -99,7 +99,7 @@ import httpx2
 import websockets
 from websockets.asyncio.client import connect as ws_connect
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src import tunnel  # noqa: E402 — needs the sys.path line above

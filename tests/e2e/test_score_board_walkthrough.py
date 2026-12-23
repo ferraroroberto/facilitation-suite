@@ -19,7 +19,7 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, Page, expect
 
-from scripts import score_board_demo as demo
+from scripts.demos import score_board_demo as demo
 from tests.fixtures import score_board_room as room
 
 REPO = Path(__file__).resolve().parents[2]

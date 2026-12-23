@@ -7,7 +7,7 @@ The output is committed; the pages router inlines it into every page at the
 ``<!--SPRITE-->`` marker (iOS Safari does not resolve external ``<use>``).
 
 Usage:
-    .venv/Scripts/python.exe scripts/build_sprite.py
+    .venv/Scripts/python.exe scripts/build/build_sprite.py
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))  # run as a file, `src` is not on the path
 
 from src.safe_outbound import fetch  # noqa: E402 — needs the sys.path line above
@@ -71,7 +71,7 @@ def _from_lucide(name: str) -> str:
 def main() -> int:
     vendored = {m.group(1): m.group(2) for m in SYMBOL_RE.finditer(VENDORED.read_text(encoding="utf-8"))}
     parts = [
-        "<!-- facilitation-suite Lucide sprite (built by scripts/build_sprite.py — do not hand-edit).\n"
+        "<!-- facilitation-suite Lucide sprite (built by scripts/build/build_sprite.py — do not hand-edit).\n"
         "     Glyphs from the vendored _vendored/icons/icons-sprite.html where present, else\n"
         "     pasted verbatim from lucide-static v1.21.0 (ISC). Inline on purpose: iOS Safari\n"
         "     does not resolve external <use> references. -->\n",

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import temp_leak_check
+from scripts.gates import temp_leak_check
 from tests.fixtures.scratch import remove_tree, scratch_dir
 
 

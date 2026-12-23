@@ -117,7 +117,7 @@
                                fail-safe to full. Boots its own disposable webapp;
                                never the live :8449.
      14. temp leak check    - stages 12-13 run with TEMP/TMP pointed at a folder of
-                               this run's own; scripts/temp_leak_check.py fails on any
+                               this run's own; scripts/gates/temp_leak_check.py fails on any
                                entry a test left in it (a tool's own cache such as
                                pytest-of-* excepted); exit 3 is NOT CONFIRMED and fails
 
@@ -213,11 +213,11 @@ Invoke-Stage "byte-compile"            { & $py -m compileall -q app src scripts 
 Invoke-Stage "ruff"                    { & $py -m ruff check . }
 # The wrapper maps the script's exit 3 to NOT CONFIRMED (tests/test_static_ratchet_gate.py
 # pins it); call it, never fleet_ratchets.static_ratchet directly.
-Invoke-Stage "static ratchet"          { & $py -m scripts.static_ratchet_gate }
+Invoke-Stage "static ratchet"          { & $py -m scripts.gates.static_ratchet_gate }
 # Same shape: the wrapper maps exit 3 to NOT CONFIRMED (tests/unit/gate/test_ratchet_gates.py).
-Invoke-Stage "docs ratchet"            { & $py -m scripts.docs_ratchet_gate }
+Invoke-Stage "docs ratchet"            { & $py -m scripts.gates.docs_ratchet_gate }
 # Same shape: the wrapper maps exit 3 to NOT CONFIRMED (tests/unit/gate/test_ratchet_gates.py).
-Invoke-Stage "comment ratchet"         { & $py -m scripts.comment_ratchet_gate }
+Invoke-Stage "comment ratchet"         { & $py -m scripts.gates.comment_ratchet_gate }
 # Called directly: Invoke-Stage fails on any nonzero exit, so the script's exit 3
 # (NOT CONFIRMED) fails the gate like exit 1 and 2; no wrapper maps it.
 Invoke-Stage "structure ratchet"       { & $py -m fleet_ratchets.structure_ratchet }
@@ -320,7 +320,7 @@ try {
         }
     }
 
-    Invoke-Stage "temp leak check" { & $py "scripts/temp_leak_check.py" $gateTemp }
+    Invoke-Stage "temp leak check" { & $py "scripts/gates/temp_leak_check.py" $gateTemp }
 } finally {
     $env:TEMP = $realTemp; $env:TMP = $realTmp
     # A browser or app child that has just ended can still hold a handle for a moment.

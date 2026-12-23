@@ -22,7 +22,7 @@ from types import ModuleType
 import fleet_ratchets
 import pytest
 
-from scripts import comment_ratchet_gate, docs_ratchet_gate, static_ratchet_gate
+from scripts.gates import comment_ratchet_gate, docs_ratchet_gate, static_ratchet_gate
 from src.no_window import NO_WINDOW
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
@@ -149,7 +149,7 @@ def test_the_pre_ship_gate_calls_the_wrapper_not_the_script(stage: Stage) -> Non
     ]
     mine = [line for line in stage_lines if stage.key in line]
     assert len(mine) == 1
-    assert f"-m scripts.{stage.key}_gate" in mine[0]
+    assert f"-m scripts.gates.{stage.key}_gate" in mine[0]
     assert f"{stage.key}.py" not in mine[0]
     names = [line.split('"')[1] for line in stage_lines]
     assert names.index(stage.after) < names.index(stage.name) < names.index(stage.before)

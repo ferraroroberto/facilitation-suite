@@ -23,7 +23,7 @@ def bots(isolated_env: Path):  # noqa: ANN201 — the script module
     (isolated_env / "cloudflared.yml").write_text(
         "ingress:\n  - hostname: quiz.example.test\n    service: http://127.0.0.1:8451\n"
         "  - service: http_status:404\n", encoding="utf-8")
-    return importlib.import_module("scripts.quiz_bots")
+    return importlib.import_module("scripts.demos.quiz_bots")
 
 
 @pytest.mark.parametrize("base", ["https://quiz.example.test/play", "https://QUIZ.example.test",

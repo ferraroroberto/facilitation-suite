@@ -1,12 +1,12 @@
 r"""The gate's static-ratchet stage: run the vendored script, map its exit code.
 
-    & .\.venv\Scripts\python.exe -m scripts.static_ratchet_gate
+    & .\.venv\Scripts\python.exe -m scripts.gates.static_ratchet_gate
 
 `scripts/static_ratchet.py` (vendored, never edited here) exits 0 on a pass,
 1 on a new finding, 2 on a bad table or baseline and 3 when a detector could
 not run (no `npx`, no network on the first `npx`, ruff missing, a timeout).
 Exit 3 means nothing was checked, so it must fail the gate as its own state and
-never read as a pass or a skip. That mapping lives in `scripts/ratchet_gate.py`;
+never read as a pass or a skip. That mapping lives in `scripts/gates/ratchet_gate.py`;
 `verify-before-ship.ps1` calls the wrapper, never the script.
 
 Exit 0 only when the script exited 0; every other outcome exits 1 with its
@@ -20,8 +20,8 @@ from pathlib import Path
 
 import fleet_ratchets
 
-from scripts import ratchet_gate
-from scripts.ratchet_gate import NOT_CONFIRMED
+from scripts.gates import ratchet_gate
+from scripts.gates.ratchet_gate import NOT_CONFIRMED
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
