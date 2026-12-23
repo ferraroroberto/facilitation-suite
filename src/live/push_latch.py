@@ -3,7 +3,7 @@
 A burst of chat messages, joins or answers would push a full snapshot to every view per event.
 ``PushLatch`` lets the first event schedule one push ``PUSH_EVERY_S`` later and drops the events
 that arrive while it waits. It moves only through ``advance``, which refuses a move the table below
-does not list, so a push can never be scheduled twice. State table and readers: ``docs/live.md``.
+does not list, so a push can never be scheduled twice. State table and readers: ``docs/live/live.md``.
 """
 
 from __future__ import annotations

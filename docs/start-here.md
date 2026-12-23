@@ -38,7 +38,7 @@ cd facilitation-suite
 
 ## 3. Set where sessions are kept (human)
 
-Each session is a folder of its own, kept outside the repo. Set `session_root` in `config/config.json` to the folder new sessions go under, for example a OneDrive folder; use forward slashes in the path. Left empty, it is `facilitation-sessions` in your user folder. Every other key: [configuration.md](configuration.md).
+Each session is a folder of its own, kept outside the repo. Set `session_root` in `config/config.json` to the folder new sessions go under, for example a OneDrive folder; use forward slashes in the path. Left empty, it is `facilitation-sessions` in your user folder. Every other key: [configuration.md](setup/configuration.md).
 
 ```powershell
 & .\.venv\Scripts\python.exe -c "from src.config import load_config, session_root; print(session_root(load_config()))"
@@ -49,7 +49,7 @@ Each session is a folder of its own, kept outside the repo. Set `session_root` i
 
 ## 4. Secrets (human, only for Spotify music)
 
-Skip this step without Spotify. Item music from audio files needs no secret. With Spotify, create the developer app, put its client id in `.env` as `SPOTIFY_CLIENT_ID` and log in, following [Spotify setup](music.md#spotify-setup-once):
+Skip this step without Spotify. Item music from audio files needs no secret. With Spotify, create the developer app, put its client id in `.env` as `SPOTIFY_CLIENT_ID` and log in, following [Spotify setup](integrations/music.md#spotify-setup-once):
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\spotify_login.py
@@ -62,7 +62,7 @@ The OBS password is a secret too: type it in the app at step 7. This command pri
 ```
 
 - **Check:** after the login the list holds `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN`; without Spotify it is `[]`.
-- **If it fails:** `No SPOTIFY_CLIENT_ID` from the login means the client id is not in `.env`. A rejected redirect means the developer app lacks the redirect URI that [Spotify setup](music.md#spotify-setup-once) gives.
+- **If it fails:** `No SPOTIFY_CLIENT_ID` from the login means the client id is not in `.env`. A rejected redirect means the developer app lacks the redirect URI that [Spotify setup](integrations/music.md#spotify-setup-once) gives.
 
 ## 5. Start the app
 
@@ -78,7 +78,7 @@ git rev-parse --short HEAD
 ```
 
 - **Check:** the first command prints JSON whose `git_sha` is what the second prints. `http://127.0.0.1:8456/` opens the app (also the tray's **Open**).
-- **If it fails:** read `data/logs/tray.log` and `data/logs/facilitation-suite.log`. A busy port (8449 or 8456) is the usual cause: another copy of the app is running, or another program holds the port ([configuration.md](configuration.md) says how to change it). `.\tray.bat --restart` starts the app again.
+- **If it fails:** read `data/logs/tray.log` and `data/logs/facilitation-suite.log`. A busy port (8449 or 8456) is the usual cause: another copy of the app is running, or another program holds the port ([configuration.md](setup/configuration.md) says how to change it). `.\tray.bat --restart` starts the app again.
 
 ## 6. Create the first session (human)
 
@@ -86,14 +86,14 @@ git rev-parse --short HEAD
 Start-Process http://127.0.0.1:8456/
 ```
 
-In the **Sessions** tab, create a session, then import your PowerPoint ([import.md](import.md)) and build the plan ([planning.md](planning.md)).
+In the **Sessions** tab, create a session, then import your PowerPoint ([import.md](integrations/import.md)) and build the plan ([planning.md](setup/planning.md)).
 
 - **Check:** the session is listed in the Sessions tab, and its folder under the one from step 3 holds `session.yaml`.
 - **If it fails:** the app shows why in a message. A folder it cannot write means `session_root` is wrong (step 3, then `.\tray.bat --restart`). A failed import usually means PowerPoint desktop is missing: `.\setup.bat -WhatIf` lists it.
 
 ## 7. Optional: OBS scene switching (human)
 
-In OBS, turn on the WebSocket server (Tools → WebSocket Server Settings). Then enter the password and pick each camera layout's scene in the app's Settings ([obs.md](obs.md)).
+In OBS, turn on the WebSocket server (Tools → WebSocket Server Settings). Then enter the password and pick each camera layout's scene in the app's Settings ([obs.md](integrations/obs.md)).
 
 ```powershell
 Start-Process http://127.0.0.1:8456/#settings/live
@@ -109,7 +109,7 @@ Start-Process http://127.0.0.1:8456/presenter
 Start-Process http://127.0.0.1:8456/stage
 ```
 
-Put the presenter on the second monitor and the stage full-screen (F11) on the display OBS captures. In Zoom, pop out the meeting chat (Chat → … → Pop out); for Teams or Meet see [chat-reader.md](chat-reader.md). Then use **Test** in the session's readiness checklist, in the Sessions tab.
+Put the presenter on the second monitor and the stage full-screen (F11) on the display OBS captures. In Zoom, pop out the meeting chat (Chat → … → Pop out); for Teams or Meet see [chat-reader.md](live/chat-reader.md). Then use **Test** in the session's readiness checklist, in the Sessions tab.
 
 - **Check:** the presenter's chat chip says *reading*.
 - **If it fails:** *pop out the chat* means the chat window was not found; for *error* or *no answer* read `data/logs/chat-reader.log`.
@@ -123,10 +123,10 @@ The phone remote works without this step: with no certificate here the app makes
 .\tray.bat --restart
 ```
 
-Then pair the phone from **Settings → Phone remote** ([phone-remote.md](phone-remote.md)).
+Then pair the phone from **Settings → Phone remote** ([phone-remote.md](live/phone-remote.md)).
 
 - **Check:** `.\setup.bat -WhatIf` lists *HTTPS certificate* as `available`, and the phone opens the remote.
-- **If it fails:** the script's message says what Tailscale refused. See [HTTPS](operations.md#https) for which address each device uses.
+- **If it fails:** the script's message says what Tailscale refused. See [HTTPS](live/operations.md#https) for which address each device uses.
 
 ## 10. Optional: the public quiz (human)
 
@@ -136,7 +136,7 @@ Needs a Cloudflare account with a domain. Log in once:
 cloudflared tunnel login
 ```
 
-Then follow the one-time setup in [quiz-player.md](quiz-player.md): the tunnel, its DNS name, `webapp/cloudflared.yml` and `quiz.public_url`, ending with `.\tray.bat --restart`.
+Then follow the one-time setup in [quiz-player.md](activities/quiz-player.md): the tunnel, its DNS name, `webapp/cloudflared.yml` and `quiz.public_url`, ending with `.\tray.bat --restart`.
 
 - **Check:** `curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:8452/ready` prints `200`.
 - **If it fails:** `503` means the tunnel has no connection to Cloudflare yet; no answer means the tray did not start it. Read `data/logs/cloudflared.log` and `data/logs/tray.log`.
@@ -145,7 +145,7 @@ Then follow the one-time setup in [quiz-player.md](quiz-player.md): the tunnel, 
 
 - How the app works behind the screens: [quick-reference.md](quick-reference.md).
 - Start at log on, update, migrate, uninstall: [install.md](install.md).
-- Switch off a feature block this PC cannot or will not run: [Available features](settings.md#available-features).
+- Switch off a feature block this PC cannot or will not run: [Available features](setup/settings.md#available-features).
 
 ## For an agent
 

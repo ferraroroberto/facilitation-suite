@@ -254,7 +254,7 @@ Invoke-Stage "security ratchet"   { & $py -m fleet_ratchets.security_ratchet }
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
 # Both pytest stages run with TEMP/TMP pointed at a folder of this run's own, so what a test leaves
-# behind is the only thing in it: the stage after them fails on any entry (docs/verification.md).
+# behind is the only thing in it: the stage after them fails on any entry (docs/setup/verification.md).
 $realTemp = $env:TEMP; $realTmp = $env:TMP
 $gateTemp = Join-Path ([IO.Path]::GetTempPath()) "fs-gate-temp-$PID"
 New-Item -ItemType Directory -Path $gateTemp | Out-Null

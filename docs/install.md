@@ -10,7 +10,7 @@ You need:
 
 - Windows 10 or 11, `git`, and Python 3.12 or newer (the `py` launcher, or `python` on `PATH`). `setup.bat` builds `.venv` with the newest Python the `py` launcher finds, and stops before installing anything when that one (or an existing `.venv`) is older than 3.12.
 - PowerPoint desktop (slide import).
-- Zoom desktop, or Microsoft Teams or Google Meet in the browser (the chat the activities read: [The chat reader](chat-reader.md)).
+- Zoom desktop, or Microsoft Teams or Google Meet in the browser (the chat the activities read: [The chat reader](live/chat-reader.md)).
 - Optional: OBS Studio 28+ with obs-websocket enabled (scene switching), Tailscale (the phone remote over HTTPS), cloudflared (the public quiz), a Spotify Premium account (item music from Spotify).
 
 ```powershell
@@ -30,21 +30,21 @@ cd facilitation-suite
 
 `.\setup.bat -WhatIf` lists every change it would make and makes none.
 
-Then set `session_root` (the folder new sessions go under) in `config/config.json` and, with OBS, its password there or in the app's Settings ([Configuration](configuration.md)). Keep session folders outside the app folder.
+Then set `session_root` (the folder new sessions go under) in `config/config.json` and, with OBS, its password there or in the app's Settings ([Configuration](setup/configuration.md)). Keep session folders outside the app folder.
 
 The optional features that may read `off`:
 
 - **Sessions ledger:** `off` until you add your first session; the app creates it then.
-- **Tailscale certificate** (optional; the phone remote works without it on a self-signed certificate that the browser asks once to proceed): `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.\tray.bat --restart` ([HTTPS](operations.md#https)).
-- **Quiz tunnel config** (public quiz only): the one-time setup in [Quiz player](quiz-player.md).
+- **Tailscale certificate** (optional; the phone remote works without it on a self-signed certificate that the browser asks once to proceed): `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`, then `.\tray.bat --restart` ([HTTPS](live/operations.md#https)).
+- **Quiz tunnel config** (public quiz only): the one-time setup in [Quiz player](activities/quiz-player.md).
 - **Tailscale and cloudflared** (the same two optional parts): install the one you want.
 
 Two things the checklist does not cover:
 
-- **Spotify** (optional): `.env` is created empty; fill it as in [Spotify setup](music.md#spotify-setup-once).
+- **Spotify** (optional): `.env` is created empty; fill it as in [Spotify setup](integrations/music.md#spotify-setup-once).
 - **Start at log on:** this app registers nothing itself, so `.\setup.bat -Startup` only reports that. Press <kbd>Win</kbd>+<kbd>R</kbd>, run `shell:startup` and put a shortcut to `tray.bat` in that folder.
 
-A block this PC cannot or will not run can be switched off in [Settings → Available features](settings.md#available-features).
+A block this PC cannot or will not run can be switched off in [Settings → Available features](setup/settings.md#available-features).
 
 ### Uninstall
 
@@ -69,7 +69,7 @@ git pull --ff-only
 .\tray.bat --restart
 ```
 
-The app can do the pull and restart itself: it checks once at start and offers **Pull and restart**, and Settings → About → **Update automatically** pulls at start so only the restart is left ([Settings](settings.md#update-automatically)). It never restarts without a tap, and a new requirement still needs `setup.bat`.
+The app can do the pull and restart itself: it checks once at start and offers **Pull and restart**, and Settings → About → **Update automatically** pulls at start so only the restart is left ([Settings](setup/settings.md#update-automatically)). It never restarts without a tap, and a new requirement still needs `setup.bat`.
 
 Every file a run writes is gitignored and no tracked file is rewritten at runtime, so the pull always fast-forwards. `setup.bat` on a configured PC is safe, and it is how a new requirement or setting arrives:
 
@@ -120,7 +120,7 @@ cd <NEW FOLDER>
 Only you can do these steps:
 
 - **Move what Git keeps locally**, if you work in this clone: local branches, stashes and ignored files not listed above stay in the old copy, and a linked worktree stops working once its main folder is renamed. Finish or remove worktrees before you start.
-- **On another PC**, copy the old folder over first and use `-MigrateFrom`. What lives outside the app folder does not travel with it: bring the session folders and their `_library`, the tunnel credentials under `%USERPROFILE%\.cloudflared\` and, if you want its history, the usage log. The HTTPS certificate names the old PC, so issue a new one ([HTTPS](operations.md#https)).
+- **On another PC**, copy the old folder over first and use `-MigrateFrom`. What lives outside the app folder does not travel with it: bring the session folders and their `_library`, the tunnel credentials under `%USERPROFILE%\.cloudflared\` and, if you want its history, the usage log. The HTTPS certificate names the old PC, so issue a new one ([HTTPS](live/operations.md#https)).
 - **A usage log still at `data/usage.sqlite3`** in the old folder is not copied. Copy it to the runtime-data folder only if no `usage.sqlite3` is there.
 - **Repoint** whatever stores the old path, after a `-MigrateFrom` into another folder (the `shell:startup` shortcut to `tray.bat`, a launcher's app entry): the run lists what still points at it.
 - **Check it:** your sessions are listed and open, and Settings shows your values. Try what you use: the phone remote, the quiz link, music.

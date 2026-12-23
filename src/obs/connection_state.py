@@ -4,7 +4,7 @@
 the table below does not list. Every reader (the presenter chip, the stage's click-to-restore, the
 Settings card, the readiness check, the Test connection wait) asks ``is_connected`` /
 ``is_connecting`` / ``is_off`` or reads the derived ``connected`` / ``connecting`` / ``off`` fields
-of the snapshot instead of spelling the states. State table and readers: ``docs/obs.md``.
+of the snapshot instead of spelling the states. State table and readers: ``docs/integrations/obs.md``.
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # A synthetic Room Polls demo session: every phone-answerable feature in one plan.
-# Create it on a running app with: python -m scripts.demos.room_polls_demo (see docs/room-polls.md).
+# Create it on a running app with: python -m scripts.demos.room_polls_demo (see docs/activities/room-polls.md).
 schema: 1
 title: Room Polls demo
 duration_minutes: 45

@@ -4,7 +4,7 @@
 move the table below does not list. The service's busy guard and the job's wire form
 (``active``, ``succeeded``) read the state through ``is_active`` / ``is_succeeded``; the import
 dialog reads those two fields instead of spelling the states. State table and readers:
-``docs/import.md``.
+``docs/integrations/import.md``.
 """
 
 from __future__ import annotations

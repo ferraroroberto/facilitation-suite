@@ -1,4 +1,4 @@
-"""The gate's stage list is written out in `.fleet.toml`, `docs/verification.md` and
+"""The gate's stage list is written out in `.fleet.toml`, `docs/setup/verification.md` and
 `CLAUDE.md`, and each one has drifted from the others before (issue #556): a doc page
 named a stale ratchet count, or dropped a ratchet from its "stages in order" paragraph,
 every time a new ratchet landed in `.fleet.toml` without a matching doc edit. `.fleet.toml`
@@ -58,13 +58,13 @@ def test_claude_md_states_the_true_baseline_count() -> None:
 
 
 def test_every_fleet_toml_ratchet_is_named_in_verification_md() -> None:
-    verification_md = _normalized((REPO_ROOT / "docs" / "verification.md").read_text(encoding="utf-8"))
+    verification_md = _normalized((REPO_ROOT / "docs" / "setup" / "verification.md").read_text(encoding="utf-8"))
     missing = [
         key for key in _ratchet_keys()
         if _normalized(f"{_slug(key)} ratchet") not in verification_md
     ]
     assert not missing, (
-        f"docs/verification.md's stage-order paragraph is missing: {missing} -- it is the "
+        f"docs/setup/verification.md's stage-order paragraph is missing: {missing} -- it is the "
         "one canonical stage list (README.md and CLAUDE.md point at it instead of "
         "re-enumerating), so every ratchet in .fleet.toml must be named here."
     )
@@ -72,12 +72,12 @@ def test_every_fleet_toml_ratchet_is_named_in_verification_md() -> None:
 
 def test_readme_does_not_re_enumerate_the_stage_list() -> None:
     """README.md used to spell out the whole stage chain inline and silently fell behind
-    docs/verification.md's. It now just points there -- if a future edit reintroduces a
+    docs/setup/verification.md's. It now just points there -- if a future edit reintroduces a
     full arrow-chained list, this catches it before it can drift again."""
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     verify_section = readme.split("## Verify", 1)[-1]
     assert verify_section.lower().count("ratchet") <= 1, (
         "README.md's Verify section looks like it re-enumerates the gate's stages; point it "
-        "at docs/verification.md instead of listing them here too."
+        "at docs/setup/verification.md instead of listing them here too."
     )
-    assert "docs/verification.md" in verify_section
+    assert "docs/setup/verification.md" in verify_section

@@ -4,7 +4,7 @@ An item's timer is a ``TimerState`` in ``LiveHub.timers``; an item that never st
 entry. ``timer_mode`` is the only code that maps those facts to a mode. The hub's guards, the
 music restore and the snapshot's ``mode`` field all call it, and the JS views read that field
 through ``timerMode`` in ``live.js``; none of them re-derive the mode from ``running_since`` or
-``done``. State table and readers: ``docs/timer-state.md``.
+``done``. State table and readers: ``docs/live/timer-state.md``.
 """
 
 from __future__ import annotations

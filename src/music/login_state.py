@@ -3,7 +3,7 @@
 ``Login.state`` holds one ``LoginState`` and moves only through ``advance``, which refuses a move
 the table below does not list. Settings → Music reads the snapshot's derived flags (``waiting``,
 ``done``, ``failed``) instead of spelling the states (``state`` itself is still sent). State table
-and readers: ``docs/music.md``.
+and readers: ``docs/integrations/music.md``.
 """
 
 from __future__ import annotations

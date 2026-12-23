@@ -1,4 +1,4 @@
-"""The item timer's mode: one derive function, read the same way everywhere (docs/timer-state.md)."""
+"""The item timer's mode: one derive function, read the same way everywhere (docs/live/timer-state.md)."""
 
 from __future__ import annotations
 
