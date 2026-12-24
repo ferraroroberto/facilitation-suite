@@ -3,7 +3,7 @@
 
 .stage-host { position: relative; overflow: hidden; }
 .stage-frame { position: absolute; inset: 0; }
-.stage-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+.stage-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; --st-guide-line: #8a8a8a; --st-guide-ink: #6b6b6b; }
 .stage-canvas .icon { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .stage-canvas .st-item { position: absolute; inset: 0; }
 .stage-canvas [hidden] { display: none !important; }
@@ -15,9 +15,9 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 4px dashed #8a8a8a;
+  border: 4px dashed var(--st-guide-line);
   border-radius: 24px;
-  color: #6b6b6b;
+  color: var(--st-guide-ink);
   font-size: 32px;
   font-weight: 600;
 }
@@ -26,7 +26,7 @@
 /* The /stage window itself: the whole viewport, the theme's background in
    the letterbox (stage.js copies the canvas's --st-bg onto <body>; #f2f2f2 is
    only the colour before the theme has loaded), no cursor once the mouse rests. */
-.stage-page { margin: 0; height: 100vh; overflow: hidden; background: #f2f2f2; }
+.stage-page { --st-letterbox: #f2f2f2; margin: 0; height: 100vh; overflow: hidden; background: var(--st-letterbox); }
 .stage-page .stage-host { width: 100vw; height: 100vh; }
 .stage-page.idle { cursor: none; }
 

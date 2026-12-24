@@ -3,7 +3,7 @@
 .stage-canvas .ch-row { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 24px; }
 .stage-canvas .ch-key {
   width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 44px; font-weight: 700; color: #ffffff;
+  font-size: 44px; font-weight: 700; color: var(--st-white);
   background: color-mix(in srgb, var(--st-c3) 45%, #ffffff);
 }
 .stage-canvas .ch-row.lead .ch-key { background: var(--st-c3); }

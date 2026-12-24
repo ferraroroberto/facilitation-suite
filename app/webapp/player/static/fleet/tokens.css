@@ -30,6 +30,9 @@
   --tile-yellow: #bf8700;
   --input-bg: var(--card-off);
   --toggle-knob: #ffffff;
+  /* The default stage theme's canvas and ink, behind a stage preview in either theme. */
+  --stage-bg: #f2f2f2;
+  --stage-ink: #1f1f1f;
   --close-bg: transparent;
   --shadow: 0 10px 34px rgba(0, 0, 0, 0.5); /* the toast's glass shadow: the nav bar's, as design.md Elevation says */
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);

@@ -8,7 +8,7 @@
 .stage-canvas .nps-bar { display: flex; height: 90px; border-radius: 45px; overflow: hidden; gap: 4px; }
 .stage-canvas .nps-seg {
   flex: 1 1 0; min-width: 0; display: grid; place-items: center;
-  font-size: 36px; font-weight: 700; color: #ffffff; overflow: hidden; white-space: nowrap;
+  font-size: 36px; font-weight: 700; color: var(--st-white); overflow: hidden; white-space: nowrap;
   transition: flex-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .stage-canvas [data-g="detractors"] i, .stage-canvas .nps-seg[data-g="detractors"] { background: var(--st-c1); }

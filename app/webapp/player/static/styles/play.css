@@ -8,6 +8,7 @@
   --answer-2: #0969da;
   --answer-3: #9a6700;
   --answer-4: #1a7f37;
+  --answer-ink: #ffffff;
 }
 
 * { box-sizing: border-box; }
@@ -120,7 +121,7 @@ body {
   padding: var(--space-sm);
   border: 0;
   border-radius: var(--radius);
-  color: #fff;
+  color: var(--answer-ink);
   font: inherit;
   font-weight: 600;
   line-height: 1.25;
@@ -146,7 +147,7 @@ body {
 .play-badge {
   display: inline-grid; place-items: center;
   width: 72px; height: 72px; margin-bottom: var(--space-sm);
-  border-radius: var(--radius); color: #fff; background: var(--card-off);
+  border-radius: var(--radius); color: var(--answer-ink); background: var(--card-off);
 }
 .play-badge svg { width: 36px; height: 36px; fill: currentColor; }
 

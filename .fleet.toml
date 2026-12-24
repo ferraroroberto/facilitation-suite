@@ -766,6 +766,14 @@ exclude  = ["LICENSE"]
 [design_lint_ratchet]
 enabled = true
 
+# The stage follows the session theme, not the fleet design: its lettering is a
+# vendored font so the stage works offline. `detail` pins the entry to that one
+# @font-face, so any further web font is reported again.
+[[design.accepted]]
+check  = "font-stack"
+detail = "1 web font(s) or non-system font family(s) (design.md Typography): app/webapp/static/css/fonts.css:3 @font-face"
+reason = "the stage's vendored Patrick Hand lettering (SIL OFL), used by the session theme only"
+
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's
 # bandit codes, Semgrep with the registry packs and the package's security_rules.yaml,

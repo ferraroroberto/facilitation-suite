@@ -8,7 +8,7 @@
 .stage-canvas .pr-row { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 24px; }
 .stage-canvas .pr-key {
   width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 44px; font-weight: 700; color: #ffffff; background: var(--st-c3);
+  font-size: 44px; font-weight: 700; color: var(--st-white); background: var(--st-c3);
 }
 .stage-canvas .pr-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .stage-canvas .pr-label { font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 40px; line-height: 1.1; overflow-wrap: anywhere; }
