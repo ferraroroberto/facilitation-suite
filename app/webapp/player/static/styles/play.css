@@ -51,8 +51,6 @@ body {
 .play-conn[data-conn="online"]::before { background: var(--success); }
 .play-conn[data-conn="polling"]::before { background: var(--attention); }
 .play-conn[data-conn="offline"]::before { background: var(--danger); }
-.play-icon-btn { display: inline-grid; place-items: center; width: var(--control-h); padding: 0; }
-.play-icon-btn .icon { width: var(--icon-title); height: var(--icon-title); }
 [data-theme="light"] .i-sun, [data-theme="dark"] .i-moon { display: none; }
 
 /* One screen at a time: <main data-screen="…"> shows the section with the same data-for. */
@@ -181,6 +179,8 @@ body {
 /* Stars: five star buttons, every star up to the chosen one filled. */
 .play-scale[data-stars] { grid-template-columns: repeat(5, 1fr); }
 .play-scale[data-stars] .play-scale-btn { display: grid; place-items: center; color: var(--muted); }
+/* A star is a glyph on nothing until it is picked: no fill or border at rest. */
+.play-scale[data-stars] .play-scale-btn:not([data-on]) { border-color: transparent; background: transparent; }
 .play-scale[data-stars] .icon { width: var(--icon-feature); height: var(--icon-feature); fill: none; }
 .play-scale[data-stars] .play-scale-btn[data-on] { border-color: var(--accent); color: var(--accent); }
 .play-scale[data-stars] .play-scale-btn[data-on] .icon { fill: currentColor; }

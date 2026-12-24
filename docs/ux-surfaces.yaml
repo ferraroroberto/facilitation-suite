@@ -377,6 +377,15 @@ surfaces:
     links:
       - to: sessions.new-session
         via: New session
+  - id: sessions.phone-empty
+    area: sessions
+    title: Sessions on a phone, empty ledger
+    root:
+      none: a state of `sessions.tab` at phone width
+    reach:
+      - the app opened on a phone with no sessions
+    holds:
+      - the empty state and the bottom tab bar, with no sideways scroll
   - id: sessions.row-menu
     area: sessions
     title: Session row menu
@@ -1324,6 +1333,15 @@ surfaces:
       - to: results.exports
       - to: results.conversation
       - to: sessions.analyze
+  - id: results.phone
+    area: results
+    title: Result detail on a phone
+    root:
+      none: a state of `results.detail` at phone width
+    reach:
+      - a result opened on a phone
+    holds:
+      - the same detail in one column; a long answer wraps inside its row
   - id: results.quiz
     area: results
     title: Quiz result
