@@ -37,7 +37,7 @@
   box-sizing: border-box;
   padding: 14px;
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--st-white);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
   display: grid;
   place-items: center;
@@ -150,7 +150,7 @@
   padding: 18px 30px;
   border-radius: 20px;
   background: var(--qz);
-  color: #ffffff;
+  color: var(--st-white);
   font-family: var(--st-font);
   -webkit-text-stroke: var(--st-font-stroke) currentColor;
   paint-order: stroke fill;
@@ -176,9 +176,9 @@
   gap: 8px;
   padding: 4px 20px 4px 14px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--st-white);
   border: 4px solid var(--st-ink);
-  color: #1f1f1f;
+  color: var(--st-black-ink);
   font-family: var(--st-ui-font);
   -webkit-text-stroke: 0;
   font-size: 30px;
@@ -221,7 +221,7 @@
   padding-bottom: 12px;
   border-radius: 16px 16px 0 0;
   background: var(--qz);
-  color: #ffffff;
+  color: var(--st-white);
   font-size: 46px;
   overflow: hidden;
   transform-origin: bottom;
@@ -308,7 +308,7 @@
   padding-top: 18px;
   border-radius: 20px 20px 0 0;
   background: var(--block);
-  color: #ffffff;
+  color: var(--st-white);
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-size: 120px;
   font-weight: 800;

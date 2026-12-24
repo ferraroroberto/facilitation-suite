@@ -13,6 +13,12 @@
   --st-bg: #f2f2f2;
   --st-ink: #1f1f1f;
   --st-muted: #5e5e5e;
+  /* Fixed colours: the same on a light and a dark background. White paper and ink on a
+     strong fill, the dark ink on that paper, the blackout, and the map's land. */
+  --st-white: #ffffff;
+  --st-black-ink: #1f1f1f;
+  --st-black: #000000;
+  --st-land: #d9d9d9;
   --st-font: "Patrick Hand", system-ui, sans-serif;
   /* Extra line thickness for text in --st-font: a stroke painted under the
      fill, so each line grows by half of it on either side. session.yaml →
@@ -219,7 +225,7 @@
   border: 2px solid var(--st-chip-line);
 }
 .stage-canvas .st-join[hidden] { display: none; }
-.stage-canvas .st-join-qr { width: 150px; height: 150px; display: block; border-radius: 10px; background: #ffffff; }
+.stage-canvas .st-join-qr { width: 150px; height: 150px; display: block; border-radius: 10px; background: var(--st-white); }
 .stage-canvas .st-join-text { display: flex; flex-direction: column; gap: 4px; font-family: var(--st-hint-font); line-height: 1.15; }
 .stage-canvas .st-join-label { font-size: 24px; color: var(--st-muted); }
 .stage-canvas .st-join-url { font-size: 28px; font-weight: 700; }
@@ -274,4 +280,4 @@
 .stage-canvas .st-break-clock.paused { color: color-mix(in srgb, var(--st-timer-paused) 68%, #000000); }
 .stage-canvas .st-break-clock.done { color: var(--st-timer-done); }
 
-.stage-canvas .st-blackout { position: absolute; inset: 0; background: #000000; }
+.stage-canvas .st-blackout { position: absolute; inset: 0; background: var(--st-black); }

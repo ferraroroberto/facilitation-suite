@@ -445,9 +445,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
-  background: #f2f2f2;
+  background: var(--stage-bg);
   overflow: hidden;
-  color: #1f1f1f;
+  color: var(--stage-ink);
 }
 .preview-text p { margin: 4px 0 0; }
 

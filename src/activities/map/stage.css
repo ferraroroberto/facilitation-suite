@@ -2,7 +2,7 @@
 .stage-canvas .mp { position: absolute; inset: 0; display: flex; gap: 32px; }
 .stage-canvas .mp-area { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 18px; }
 .stage-canvas .mp-land { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage-canvas .mp-land path { fill: #d9d9d9; stroke: var(--st-bg); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.stage-canvas .mp-land path { fill: var(--st-land); stroke: var(--st-bg); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .stage-canvas .mp-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage-canvas .mp-links rect { fill: none; stroke: var(--st-ink); stroke-width: 3; stroke-dasharray: 8 6; }
 .stage-canvas .mp-links line { stroke: var(--st-ink); stroke-width: 2.5; stroke-dasharray: 6 6; }
@@ -35,7 +35,7 @@
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-c1) 22%, transparent), 0 0 0 3px #ffffff inset;
 }
 .stage-canvas .mp-pin.many .mp-dot { width: 40px; height: 40px; margin: -6px; }
-.stage-canvas .mp-dot b { color: #ffffff; font-size: 18px; }
+.stage-canvas .mp-dot b { color: var(--st-white); font-size: 18px; }
 .stage-canvas .mp-label {
   padding: 3px 12px;
   border-radius: 9999px;
