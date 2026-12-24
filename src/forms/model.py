@@ -23,7 +23,6 @@ the stage or a phone other than the one that sent it.
 
 from __future__ import annotations
 
-import csv
 import io
 import math
 from datetime import UTC, datetime

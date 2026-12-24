@@ -787,7 +787,7 @@ reason = "the stage's vendored Patrick Hand lettering (SIL OFL), used by the ses
 [security_ratchet]
 enabled  = true
 baseline = ".ratchets/security.json"
-tools    = ["ruff", "semgrep", "pip-audit", "gitleaks"]
+tools    = ["ruff", "semgrep", "pip-audit", "gitleaks"]
 # A recorded synthetic quiz: the random join keys in it read as secrets, and JSON lines take no marker.
 exclude  = ["tests/fixtures/quiz.jsonl"]
 require_contract = true
