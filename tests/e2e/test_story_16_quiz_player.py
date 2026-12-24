@@ -164,6 +164,7 @@ def _join_players(page: Page, base: str, webapp, pin: str, ana: Page, bo: Page, 
     # a stage (re)opened on a lobby that already has players shows every name, not "+3 more" (#111)
     stage.reload()
     expect(stage.locator(".qz-player:visible")).to_have_text(["Ana", "Bo", "Cy"])
+    surface(ana, "player.wait")
 
 
 def _check_first_question(page: Page, base: str, ana: Page, bo: Page, stage: Page) -> None:
@@ -206,6 +207,7 @@ def _answer_and_reveal(page: Page, base: str, ana: Page, bo: Page) -> None:
     bo.locator('.tile[data-choice="1"]').click()  # wrong
     for phone in (ana, bo):
         expect(phone.locator("[data-answer-status]")).to_contain_text("Locked in")
+    surface(ana, "player.locked")
     for sent in (dropped, slowed):
         assert len(sent) == 2 and sent[0] == sent[1], sent
     ana.reload()  # the same player, still locked in
@@ -217,6 +219,7 @@ def _answer_and_reveal(page: Page, base: str, ana: Page, bo: Page) -> None:
     expect(ana.locator("[data-result]")).to_contain_text("Correct")
     expect(ana.locator("[data-result-detail]")).to_contain_text("points · #1")
     expect(bo.locator("[data-result]")).to_contain_text("Not this time")
+    surface(ana, "player.result")
     for phone in (ana, bo):  # the right answer's text, next to the result
         expect(phone.locator("[data-right] .play-right-text")).to_have_text([LONG_ANSWERS["answer_2"]])
     quiz = page.request.get(f"{base}/api/live").json()["state"]["quiz"]

@@ -69,6 +69,46 @@ def assert_settings_hints_fit(phone_page: Page, base_url: str) -> None:
     phone_page.unroute(base_url + "/api/settings")
 
 
+def _check_music_chip_and_picker(page: Page, webapp, errors: list[str]) -> None:
+    """The presenter's music chip opens Settings → Music; with nothing live the presenter offers the session picker."""
+    # #110: the presenter's music chip opens Settings → Music in the app's window (no Spotify login here)
+    folder = webapp.root / "sessions" / "demo" / "smoke-music"
+    sid, _ = build_demo_session(folder, webapp.root / "sessions.local.yaml")
+    raw = yaml.safe_load((folder / "session.yaml").read_text(encoding="utf-8"))
+    raw["sections"][0]["items"][0]["music"] = {"source": "file", "path": "audio/synthetic.mp3", "start": "manual"}
+    (folder / "session.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    assert page.request.post(webapp.base_url + "/api/live/activate", data={"session": sid}).ok
+    page.goto(f"{webapp.base_url}/presenter?session={sid}")
+    chip = page.locator('.p-chips a.chip[href="/#settings/music"]')
+    expect(chip).to_contain_text("Music · idle")
+    surface(page, "presenter.music")
+    with page.context.expect_page() as opened:
+        chip.click()
+    app_tab = opened.value
+    expect(app_tab.locator("[data-section=music]")).to_be_in_viewport()
+    expect(app_tab.locator("[data-value=spotify]")).to_have_text("Not set up")
+    app_tab.locator("[data-value=spotify]").click()  # the row opens its sheet
+    expect(app_tab.locator("[data-connect]")).to_be_disabled()  # no client id in .env
+    surface(app_tab, "settings.spotify")
+    app_tab.close()
+    assert page.request.post(webapp.base_url + "/api/live/deactivate").ok
+    page.goto(f"{webapp.base_url}/presenter")  # nothing live, no session named: the picker
+    expect(page.locator(".p-picker")).to_be_visible()
+    surface(page, "presenter.picker")
+    assert errors == []
+
+
+def _open_settings_sheets(page: Page) -> None:
+    """Each Settings row that opens a sheet shows it, and Close puts the pane back."""
+    for name in ("remote", "deck", "lettering", "library", "credits"):
+        page.locator(f'#paneSettings [data-track="settings.{name}-open"]').click()
+        sheet = page.locator(f'dialog[data-surface="settings.{name}"]')
+        expect(sheet).to_be_visible()
+        surface(page, f"settings.{name}")
+        sheet.locator("[data-close]").first.click()
+        expect(sheet).to_be_hidden()
+
+
 def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None:
     errors: list[str] = []
     record_page_errors(page, errors)
@@ -97,6 +137,7 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
         ["Appearance", "Available features", "Stage defaults", "Music", "Chat reader", "Clicking the stage", "Copilot overlay",
          "Copilot recordings", "Remote control", "Data structure", "About"])
     surface(page, "settings.pane")
+    _open_settings_sheets(page)
     walk_data_structure(page)
     # Available features: switching Music off takes its section away at once; on again brings it back
     music = page.locator('#paneSettings [data-feature-key="music"] [role="switch"]')
@@ -120,26 +161,7 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
     assert page.request.put(webapp.base_url + "/api/settings/appearance", data={"appearance": "system"}).ok
     assert errors == []
 
-    # #110: the presenter's music chip opens Settings → Music in the app's window (no Spotify login here)
-    folder = webapp.root / "sessions" / "demo" / "smoke-music"
-    sid, _ = build_demo_session(folder, webapp.root / "sessions.local.yaml")
-    raw = yaml.safe_load((folder / "session.yaml").read_text(encoding="utf-8"))
-    raw["sections"][0]["items"][0]["music"] = {"source": "file", "path": "audio/synthetic.mp3", "start": "manual"}
-    (folder / "session.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
-    assert page.request.post(webapp.base_url + "/api/live/activate", data={"session": sid}).ok
-    page.goto(f"{webapp.base_url}/presenter?session={sid}")
-    chip = page.locator('.p-chips a.chip[href="/#settings/music"]')
-    expect(chip).to_contain_text("Music · idle")
-    with page.context.expect_page() as opened:
-        chip.click()
-    app_tab = opened.value
-    expect(app_tab.locator("[data-section=music]")).to_be_in_viewport()
-    expect(app_tab.locator("[data-value=spotify]")).to_have_text("Not set up")
-    app_tab.locator("[data-value=spotify]").click()  # the row opens its sheet
-    expect(app_tab.locator("[data-connect]")).to_be_disabled()  # no client id in .env
-    app_tab.close()
-    assert page.request.post(webapp.base_url + "/api/live/deactivate").ok
-    assert errors == []
+    _check_music_chip_and_picker(page, webapp, errors)
 
     # #49/#52: the quiz player page answers beside the app on its own (free) port.
     page.goto(webapp.player_url + "/play?pin=123456")

@@ -38,6 +38,7 @@ def test_people_land_on_the_map(page: Page, browser: Browser, webapp, shots) -> 
     # the presenter offers the fix for "Grnada"
     fix = page.locator("[data-unplaced] [data-place]", has_text="Granada, ES")
     expect(fix).to_be_visible()
+    surface(page, "presenter.unplaced")
     fix.click()
     expect(page.locator("[data-unplaced]")).to_have_count(0)
     expect(stage.locator(".mp-big")).to_contain_text("12")

@@ -135,6 +135,7 @@ def _send_form(phone: Page, name: str, text: str, taps: list[str]) -> None:
     phone.fill("#fmName", name)
     phone.click("#formSend")
     expect(phone.locator("[data-for=thanks]")).to_be_visible()
+    surface(phone, "player.form-thanks")
 
 
 def phones_send_the_feedback_form(page: Page, browser: Browser, stage: Page, webapp, folder) -> None:
@@ -173,6 +174,7 @@ def phones_send_the_feedback_form(page: Page, browser: Browser, stage: Page, web
         expect(page.locator("[data-fstate]")).to_contain_text("Closed")
         anon.reload()
         expect(anon.locator("[data-for=closed]")).to_contain_text("This form is closed")
+        surface(anon, "player.form-closed")
     finally:
         ana.context.close()
         anon.context.close()

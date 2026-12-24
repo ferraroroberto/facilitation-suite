@@ -125,7 +125,8 @@
 .p-unplaced-row { display: grid; gap: 6px; }
 .p-unplaced-row + .p-unplaced-row { border-top: 1px solid var(--line-muted); padding-top: 8px; }
 .p-unplaced .button-surface { min-height: 30px; padding: 0 10px; font-size: var(--font-body-sm); }
-.p-unplaced .input { height: 32px; }
+/* --control-border falls under 3:1 on the attention tint, so the field here takes the darker muted ink. */
+.p-unplaced .input { height: 32px; border-color: var(--muted); }
 .p-cap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .p-cap-btn.live { background: var(--danger); border-color: var(--danger); }
 .p-timer.compact .p-timer-clock { font-size: 1.8rem; }
