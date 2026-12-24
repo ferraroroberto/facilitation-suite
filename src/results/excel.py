@@ -28,6 +28,7 @@ from openpyxl.utils import get_column_letter
 
 from src.files.write_target import outside_code
 from src.results.collect import participation_table
+from src.safe_files.safe_export import safe_row
 
 BAD_SHEET_CHARS = re.compile(r"[\[\]:*?/\\]")
 BOLD = Font(bold=True)
@@ -58,11 +59,11 @@ def quiz_sheet_title(title: str, run: int, suffix: str, taken: set[str]) -> str:
 
 
 def _table(ws, header: list[str], rows: list[list[Any]], widths: list[int]) -> None:  # noqa: ANN001 — openpyxl sheet
-    ws.append(header)
+    ws.append(safe_row(header))
     for c in ws[ws.max_row]:
         c.font = BOLD
     for r in rows:
-        ws.append(r)
+        ws.append(safe_row(r))
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
 
@@ -72,9 +73,9 @@ def build_report(results: dict[str, Any], people: list[dict[str, Any]], out: Pat
     ws = wb.active
     ws.title = "Summary"
     sess = results["session"]
-    ws.append([sess["title"]])
+    ws.append(safe_row([sess["title"]]))
     ws["A1"].font = Font(bold=True, size=14)
-    ws.append([(sess.get("date") or "")[:10]])
+    ws.append(safe_row([(sess.get("date") or "")[:10]]))
     ws.append([])
     _table(ws, ["#", "Activity", "Type", "Answers", "People", "Hidden", "Captured", "Result"],
            [[a["number"], a["title"], a["type_label"], a["answers"], a["people"], a["hidden"], a["captured"], a["summary"]]
@@ -85,13 +86,13 @@ def build_report(results: dict[str, Any], people: list[dict[str, Any]], out: Pat
     taken: set[str] = set()
     for a in results["activities"]:
         sh = wb.create_sheet(sheet_title(a["number"], a["title"], taken))
-        sh.append([a["title"]])
+        sh.append(safe_row([a["title"]]))
         sh["A1"].font = Font(bold=True, size=13)
         if a["question"] and a["question"] != a["title"]:
-            sh.append([a["question"]])
-        sh.append([f"{a['answers']} answers from {a['people']} people · captured {a['captured']}"
+            sh.append(safe_row([a["question"]]))
+        sh.append(safe_row([f"{a['answers']} answers from {a['people']} people · captured {a['captured']}"
                    + (f" · {a['hidden']} hidden" if a["hidden"] else "")
-                   + (f" · {a['excluded']} from excluded senders" if a["excluded"] else "")])
+                   + (f" · {a['excluded']} from excluded senders" if a["excluded"] else "")]))
         sh.append([])
         first = sh.max_row + 1
         _table(sh, ["Name", "Time", "Answer", "Parsed", "Hidden"],
@@ -125,9 +126,9 @@ def _seconds(ms: Any) -> Any:
 def _quiz_sheets(wb: Workbook, q: dict[str, Any], taken: set[str]) -> None:
     """One game's leaderboard sheet and its answers sheet (every number straight from the engine)."""
     sh = wb.create_sheet(quiz_sheet_title(q["title"], q["run"], "", taken))
-    sh.append([q["label"]])
+    sh.append(safe_row([q["label"]]))
     sh["A1"].font = Font(bold=True, size=13)
-    sh.append([q["summary"]])
+    sh.append(safe_row([q["summary"]]))
     sh.append([])
     first = sh.max_row + 1
     _table(sh, ["Rank", "Nickname", "Score", "Correct", "Answered", "Avg response (s)", "Source"],
@@ -144,7 +145,7 @@ def _quiz_sheets(wb: Workbook, q: dict[str, Any], taken: set[str]) -> None:
            [8, 48, 36, 10, 16])
 
     sa = wb.create_sheet(quiz_sheet_title(q["title"], q["run"], " answers", taken))
-    sa.append([f"{q['label']} · answers"])
+    sa.append(safe_row([f"{q['label']} · answers"]))
     sa["A1"].font = Font(bold=True, size=13)
     sa.append(["Every player × every question asked; no answer scores 0."])
     sa.append([])

@@ -661,5 +661,6 @@ function openCredits() {
   dlg.dataset.surface = 'settings.credits';
   body.classList.add('credits');
   body.innerHTML = `<ul class="credit-list">${CREDITS.map(([name, url, what]) =>
+    // security-exempt: CREDITS is a constant list in this file
     `<li><a href="${url}" target="_blank" rel="noopener">${name}</a> — ${what}</li>`).join('')}</ul>`;
 }

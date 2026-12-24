@@ -116,6 +116,7 @@ def _own_orphans(path: Path) -> list[int]:
               f"Where-Object {{ $_.CommandLine -and $_.CommandLine.Contains('{literal}') }} | "
               "ForEach-Object { $_.ProcessId }")
     try:
+        # security-exempt: the only value is this app's own config path, quoted for PowerShell above
         out = subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", script],
                              capture_output=True, text=True, encoding="oem", errors="replace",
                              timeout=ORPHAN_SCAN_TIMEOUT_S, creationflags=NO_WINDOW, check=False)

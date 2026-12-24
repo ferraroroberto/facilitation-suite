@@ -17,6 +17,7 @@ from typing import Any, Optional
 from src.activities.registry import parser
 from src.results.aliases import Excluded, read_aliases
 from src.results.collect import frozen_captures
+from src.safe_files.safe_export import safe_csv_writer
 from src.sessions.model import Session
 
 SCORE_TYPE = "score_board"
@@ -46,7 +47,7 @@ def score_csv(folder: Path, session: Session) -> Optional[str]:
     aliases = read_aliases(folder)
     excluded = Excluded(session.excluded_senders, aliases)
     out = io.StringIO()
-    rows = csv.writer(out, lineterminator="\n")
+    rows = safe_csv_writer(out, lineterminator="\n")
     rows.writerow(HEADER)
     for frozen in boards.values():
         title = str(frozen["item"].get("title") or frozen["item"].get("question") or "Score board")

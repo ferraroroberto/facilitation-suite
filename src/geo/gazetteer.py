@@ -78,6 +78,7 @@ class Gazetteer:
     # ---------------------------------------------------------------- load
 
     def _load(self) -> None:
+        # security-exempt: the city list is a file of this repo
         raw = gzip.decompress((self.data_dir / "cities.tsv.gz").read_bytes()).decode("utf-8")
         for line in raw.splitlines():
             gid, name, ascii_name, cc, lat, lon, pop, alts = line.split("\t")
