@@ -183,7 +183,13 @@ def test_the_port_probe_reads_each_platforms_refusal_as_free(
 
 def _bind(state: str, *, cert: bool) -> Bind:
     remote = state in REMOTE_STATES
-    return Bind("0.0.0.0" if remote else "127.0.0.1", 8449, state, Path("c.pem") if cert else None, Path("k.pem") if cert else None)
+    return Bind(
+        "0.0.0.0" if remote else "127.0.0.1",
+        8449,
+        state,
+        Path("c.pem") if cert else None,
+        Path("k.pem") if cert else None,
+    )
 
 
 @pytest.mark.parametrize(
@@ -212,8 +218,13 @@ def test_the_start_resolves_the_bind_and_hands_the_child_its_state(monkeypatch: 
     monkeypatch.setattr(manager_module, "app_bind", lambda cfg: _bind("self-signed", cert=True))
     monkeypatch.setattr(manager_module, "load_config", lambda: object())
     monkeypatch.setattr(manager_module, "ensure_cert_fresh", lambda *args, **kwargs: True)
-    monkeypatch.setattr(manager_module.subprocess, "Popen",
-                        lambda cmd, **kwargs: started.update(cmd=cmd, env=kwargs["env"]) or SimpleNamespace(pid=1, poll=lambda: None))
+    monkeypatch.setattr(
+        manager_module.subprocess,
+        "Popen",
+        lambda cmd, **kwargs: (
+            started.update(cmd=cmd, env=kwargs["env"]) or SimpleNamespace(pid=1, poll=lambda: None)
+        ),
+    )
     manager = WebappManager(WebappManagerConfig(port=8449))
     monkeypatch.setattr(manager, "status", lambda: SimpleNamespace(wedged=False, running=False))
     manager.start(wait=False)

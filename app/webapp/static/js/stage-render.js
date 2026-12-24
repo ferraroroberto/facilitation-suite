@@ -9,7 +9,7 @@ import { remaining, timerMode } from '/static/js/live.js';
 import { words, roundLine, spacedPin, shortUrl } from '/static/js/stage-words.js';
 import { roleStyle } from '/static/js/lettering.js';
 import { ownFamily, toneOf } from '/static/js/font-source.js';
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 
 export const W = 1920;
 export const H = 1080;

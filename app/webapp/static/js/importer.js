@@ -1,7 +1,7 @@
 // The PowerPoint import dialog: a path (typed, or picked with the native
 // Windows dialog on this PC), then the job's progress until done or failed.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast } from '/static/js/ui.js';
 
 const IMPORT_POLL_MS = 400; // short enough that the progress bar follows each slide, long enough not to flood a COM-bound import

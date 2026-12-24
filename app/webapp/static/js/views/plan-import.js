@@ -2,7 +2,7 @@
 // Kahoot spreadsheet. plan.js keeps the edit state and passes it in at click time,
 // because the toolbar and the review note do not exist until mount().
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, toast } from '/static/js/ui.js';
 import { formDialog, confirmDialog } from '/static/js/dialogs.js';
 import { importDialog } from '/static/js/importer.js';

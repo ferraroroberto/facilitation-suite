@@ -3,8 +3,8 @@
 // and chevron that opens a sheet, a select, a switch, a number field, or a control of its own).
 // The component's README is the markup contract; nothing here restyles it.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { switchEl, setSwitch } from '/static/_vendored/switch/switch.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { switchEl, setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { esc } from '/static/js/ui.js';
 
 const el = (tag, className, html = '') => {

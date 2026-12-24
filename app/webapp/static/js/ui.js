@@ -2,9 +2,9 @@
 // the page header (vendored home-head + theme toggle + settings), the global
 // appearance, toasts, escaping.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { showToast } from '/static/_vendored/toast/toast.js';
-import { switchEl, setSwitch } from '/static/_vendored/switch/switch.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { showToast } from '/static/_vendored/surfaces/toast/toast.js';
+import { switchEl, setSwitch } from '/static/_vendored/controls/switch/switch.js';
 
 export const APP = 'facilitation-suite';
 

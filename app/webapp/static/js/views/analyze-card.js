@@ -4,8 +4,8 @@
 // in an agent session started in the repo root. GET /api/sessions/<id>/analysis says what the analysis
 // will find and how the current or last run stands.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, plural, toast } from '/static/js/ui.js';
 import { CardState, setCardState, settledState } from '/static/js/card-state.js';
 

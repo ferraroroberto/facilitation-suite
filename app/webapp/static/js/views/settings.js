@@ -7,11 +7,11 @@
 // buttons, the phone remote) and About (the data structure, build, credits). Each section has a deep link,
 // /#settings/<section> (the presenter's music chip opens /#settings/music).
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { startPoll } from '/static/_vendored/poll/poll.js';
-import { bindTextSize } from '/static/_vendored/text-size/text-size.js';
-import { buildReadoutText } from '/static/_vendored/page-foot/page-foot.js';
-import { bindAutoUpdate } from '/static/_vendored/auto-update/auto-update.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { startPoll } from '/static/_vendored/data/poll/poll.js';
+import { bindTextSize } from '/static/_vendored/shell/text-size/text-size.js';
+import { buildReadoutText } from '/static/_vendored/shell/page-foot/page-foot.js';
+import { bindAutoUpdate } from '/static/_vendored/shell/auto-update/auto-update.js';
 import { APP, api, esc, plural, postStatus, toast, currentAppearance, onAppearance, setAppearance } from '/static/js/ui.js';
 import { formDialog, sheetDialog } from '/static/js/dialogs.js';
 import { fontEditorHtml, letteringLabel, themeOptions, wireFontEditor } from '/static/js/font-editor.js';

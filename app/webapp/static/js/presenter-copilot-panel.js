@@ -6,8 +6,8 @@
 // than the snapshots do.
 
 import { api, esc, toast } from '/static/js/ui.js';
-import { startPoll } from '/static/_vendored/poll/poll.js';
-import { icon } from '/static/_vendored/icons/icons.js';
+import { startPoll } from '/static/_vendored/data/poll/poll.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { MODE_LABEL, POSITION_LABEL, screenName, showOverlaySample } from '/static/js/views/overlay-card.js';
 
 const POLL_MS = 1000;

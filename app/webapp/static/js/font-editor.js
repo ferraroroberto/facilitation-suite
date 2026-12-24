@@ -5,7 +5,7 @@
 // lettering (Sessions tab) and for the default every new session starts from
 // (Settings → Stage defaults); the caller says how a change is saved.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { esc, toast } from '/static/js/ui.js';
 import { ROLES, TEXT_FONTS, sessionRole } from '/static/js/lettering.js';
 import { STAGE_FONTS, BG_PRESETS, THEME_BG, letteringLabel, resolveFont, fontValueText, globalPatch, toneOf } from '/static/js/font-source.js';

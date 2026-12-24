@@ -78,7 +78,7 @@ body {
 
 .page-foot { margin-top: var(--space-md); }
 
-/* Toast: the vendored neutral one (_vendored/toast). With the nav a left rail on a wide fine pointer there is no bar to clear, so it sits low (longhand, so it cannot override the vendored shorthand). */
+/* Toast: the vendored neutral one (_vendored/surfaces/toast). With the nav a left rail on a wide fine pointer there is no bar to clear, so it sits low (longhand, so it cannot override the vendored shorthand). */
 @media (min-width: 1100px) and (pointer: fine) { .toast { bottom: 24px; } }
 
 /* ---- shared building blocks used by several views ---------------------- */

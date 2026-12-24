@@ -4,8 +4,8 @@
 // first, and the live one; a switch picks between them. A session the copilot never ran in, and whose
 // consent was never confirmed, shows no card.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, plural } from '/static/js/ui.js';
 import { CardState, setCardState, settledState } from '/static/js/card-state.js';
 import { recorderSection, summaryHtml } from '/static/js/views/conversation-recorder.js';

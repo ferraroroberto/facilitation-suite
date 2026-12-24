@@ -4,7 +4,7 @@
 // the switch sends the `copilot_toggle` intent. The hints always show here in full: in the
 // overlay's cue mode this card is where the flashing icon sends the eye.
 
-import { setSwitch } from '/static/_vendored/switch/switch.js';
+import { setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
 import { confirmDialog } from '/static/js/dialogs.js';
 import { buildPanel, drawPanel } from '/static/js/presenter-copilot-panel.js';

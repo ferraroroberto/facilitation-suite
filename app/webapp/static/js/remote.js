@@ -8,9 +8,9 @@
 // breakout rooms to read out. From another device it needs the pairing link
 // made in Settings on the PC (app/webapp/auth.py).
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { initNavTabs } from '/static/_vendored/nav/nav-tabs.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { initNavTabs } from '/static/_vendored/shell/nav/nav-tabs.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, oneLine, toast, currentTheme, toggleTheme, followAppearance, followFeatures, APP } from '/static/js/ui.js';
 import { connectLive, neighbour, remaining, timerMode, hms, timing, driftText, liveHints, HINT_LABEL } from '/static/js/live.js';
 import { createStage, applyTheme, clock } from '/static/js/stage-render.js';

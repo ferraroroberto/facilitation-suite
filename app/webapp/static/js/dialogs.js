@@ -1,7 +1,7 @@
 // Editor dialogs (vendored modal contract), a confirm dialog and a row menu.
 // Never window.confirm/prompt: native browser dialogs block the page.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { esc } from '/static/js/ui.js';
 
 /**

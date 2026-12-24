@@ -4,8 +4,8 @@
 // The card's own flow is `data-step` (idle, loading, preview, busy, error): `data-state` belongs to
 // card-state.js and its four words, which this card does not write.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, plural, toast } from '/static/js/ui.js';
 
 const RULES = 'Each activity uses the options the Plan says now, and rows the chat reader posted again are left out.';

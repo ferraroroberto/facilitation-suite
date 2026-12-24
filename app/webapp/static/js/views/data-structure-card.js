@@ -3,7 +3,7 @@
 // built once and re-appended on every redraw of the page, so its rows survive a Settings save; it is
 // read when Settings opens, never polled.
 
-import { initDataStructure } from '/static/_vendored/data-structure/data-structure.js';
+import { initDataStructure } from '/static/_vendored/data/data-structure/data-structure.js';
 import { settingsGroup } from '/static/js/views/settings-rows.js';
 
 let nodes = null; // the group's label, card and footnote

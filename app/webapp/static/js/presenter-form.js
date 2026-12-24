@@ -4,8 +4,8 @@
 // The results are read from /api/forms/<item>/results, never from the live snapshot, so no answer
 // ever rides the socket the stage listens on (src/forms/service.py).
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { startPoll } from '/static/_vendored/poll/poll.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { startPoll } from '/static/_vendored/data/poll/poll.js';
 import { api, esc, toast } from '/static/js/ui.js';
 
 const POLL_MS = 3000; // a response or two a minute: every few seconds is live enough backstage

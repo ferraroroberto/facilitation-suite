@@ -3,7 +3,7 @@
 // music and notes. plan.js keeps the list, selection, editor shell and preview,
 // and binds the per-item fields to its state and redraws through planFields().
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
 import { ROLES, TEXT_FONTS, sessionRole, fontName } from '/static/js/lettering.js';
 import { STAGE_FONTS, BG_PRESETS, THEME_BG, normalizeFamily, resolveFont, fontValueText, sourceLabel, itemCanHold, followPresentation, holdGlobal, ownLettering } from '/static/js/font-source.js';
