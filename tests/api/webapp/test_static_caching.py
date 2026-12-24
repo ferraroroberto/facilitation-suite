@@ -47,7 +47,7 @@ def test_the_shell_still_revalidates(client: TestClient, page: str) -> None:
 
 def test_stamped_assets_are_immutable(client: TestClient) -> None:
     v = _fleet_hash(client)
-    for path in ("/static/css/tokens.css", "/static/js/app.js", "/themes/default.css", "/static/_vendored/nav/nav-tabs.js"):
+    for path in ("/static/css/tokens.css", "/static/js/app.js", "/themes/default.css", "/static/_vendored/shell/nav/nav-tabs.js"):
         r = client.get(f"{path}?v={v}")
         assert r.status_code == 200, path
         assert r.headers["cache-control"] == LONG, path
@@ -96,8 +96,8 @@ def test_every_module_import_in_the_graph_is_stamped(client: TestClient) -> None
         "/static/js/app.js",
         "/static/js/views/sessions.js",  # a dynamic import() from app.js
         "/static/js/stage-render.js",
-        "/static/_vendored/empty-state/empty-state.js",
-        "/static/_vendored/icons/icons.js",  # a relative ../icons/icons.js import from the vendored empty-state
+        "/static/_vendored/surfaces/empty-state/empty-state.js",
+        "/static/_vendored/shell/icons/icons.js",  # a relative ../icons/icons.js import from the vendored empty-state
     }
 
 

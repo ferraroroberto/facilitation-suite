@@ -6,7 +6,7 @@
 
 import { esc } from '/static/js/ui.js';
 import { words, spacedPin, shortUrl } from '/static/js/stage-words.js';
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 
 const SAMPLE_PIN = '123456';
 const SAMPLE_URL = 'join.example.org/play';

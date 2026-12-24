@@ -33,7 +33,7 @@
 // down too (fitPhase), so nothing is cut or runs off the stage.
 
 import { esc } from '/static/js/ui.js';
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 
 const KEYS = ['A', 'B', 'C', 'D'];
 // Answer n's shape — the same four as the phones (app/webapp/player/play.html): triangle, diamond, circle, square.

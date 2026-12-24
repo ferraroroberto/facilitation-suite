@@ -1,7 +1,7 @@
 // /presenter — the quiz panel on a quiz item's card. presenter.js calls buildQuiz / drawQuiz /
 // tickQuiz from the item card and hands over the live connection and its two shared helpers.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast } from '/static/js/ui.js';
 import { confirmDialog } from '/static/js/dialogs.js';
 import { clock } from '/static/js/stage-render.js';

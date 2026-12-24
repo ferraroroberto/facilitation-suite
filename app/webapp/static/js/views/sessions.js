@@ -3,10 +3,10 @@
 // readiness, go-live buttons — until its X, Esc or Back returns to the
 // list. /#sessions/<id> opens one.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, pageHead, setStatus, toast, fmtMinutes, switchRow } from '/static/js/ui.js';
-import { setSwitch } from '/static/_vendored/switch/switch.js';
+import { setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { formDialog, confirmDialog, rowMenu } from '/static/js/dialogs.js';
 import { importDialog } from '/static/js/importer.js';
 import { playbookCard } from '/static/js/views/playbook-card.js';

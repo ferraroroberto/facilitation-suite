@@ -1,7 +1,7 @@
 // /presenter — the chat's excluded senders: how a name is compared and the "Not counted" bar
 // above the chat list, each excluded sender one click from counting again.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { esc } from '/static/js/ui.js';
 
 /** The same name as the server reads it: spacing and case do not make another sender. */

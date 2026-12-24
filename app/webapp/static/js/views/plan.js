@@ -11,8 +11,8 @@
 // The editor's fields (font, roles, timer, music, notes, and the rows they sit in) are in plan-fields.js.
 // Deck re-import and Kahoot import are in plan-import.js.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, oneLine, pageHead, setStatus, toast, fmtMinutes, switchRow } from '/static/js/ui.js';
 import { formDialog, confirmDialog, rowMenu } from '/static/js/dialogs.js';
 import { applySessionTheme } from '/static/js/stage-render.js';

@@ -5,8 +5,8 @@
 // check against Zoom's saved chat, the session PDF, the Excel report and, when the
 // live copilot ran, its conversation with the hints it gave.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, pageHead, setStatus, toast } from '/static/js/ui.js';
 import { analyzeCard } from '/static/js/views/analyze-card.js';
 import { conversationCard } from '/static/js/views/conversation-card.js';

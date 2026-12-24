@@ -3,7 +3,7 @@
 // item's options and are saved with the plan (src/forms/model.py reads them). "Copy from another
 // session" brings in a form built before, so one form serves many sessions.
 
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
 import { sheetDialog, confirmDialog } from '/static/js/dialogs.js';
 import { field, input, selectField } from '/static/js/views/plan-fields.js';

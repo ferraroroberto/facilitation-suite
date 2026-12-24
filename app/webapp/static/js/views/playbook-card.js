@@ -2,8 +2,8 @@
 // (GET /api/sessions/<id>/playbook), with Edit (opens the file in the default editor), Reload and,
 // for a session without one, Create playbook. The app shows the playbook; it never edits it.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, toast } from '/static/js/ui.js';
 import { CardState, setCardState } from '/static/js/card-state.js';
 

@@ -1,6 +1,6 @@
 """Build ``app/webapp/static/sprite.html`` — this app's trimmed Lucide sprite.
 
-Glyphs present in the vendored ``_vendored/icons/icons-sprite.html`` are copied
+Glyphs present in the vendored ``_vendored/shell/icons/icons-sprite.html`` are copied
 from it verbatim; the few it lacks are fetched once from lucide-static (same
 version as the vendored sprite, ISC) and pasted verbatim as ``<symbol>``s.
 The output is committed; the pages router inlines it into every page at the
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))  # run as a file, `src` is not on the path
 
 from src.safe_outbound import fetch  # noqa: E402 — needs the sys.path line above
 
-VENDORED = ROOT / "app" / "webapp" / "static" / "_vendored" / "icons" / "icons-sprite.html"
+VENDORED = ROOT / "app" / "webapp" / "static" / "_vendored" / "shell" / "icons" / "icons-sprite.html"
 OUT = ROOT / "app" / "webapp" / "static" / "sprite.html"
 LUCIDE = "https://cdn.jsdelivr.net/npm/lucide-static@1.21.0/icons/{}.svg"
 
@@ -72,7 +72,7 @@ def main() -> int:
     vendored = {m.group(1): m.group(2) for m in SYMBOL_RE.finditer(VENDORED.read_text(encoding="utf-8"))}
     parts = [
         "<!-- facilitation-suite Lucide sprite (built by scripts/build/build_sprite.py — do not hand-edit).\n"
-        "     Glyphs from the vendored _vendored/icons/icons-sprite.html where present, else\n"
+        "     Glyphs from the vendored _vendored/shell/icons/icons-sprite.html where present, else\n"
         "     pasted verbatim from lucide-static v1.21.0 (ISC). Inline on purpose: iOS Safari\n"
         "     does not resolve external <use> references. -->\n",
         '<svg width="0" height="0" aria-hidden="true" focusable="false"\n'

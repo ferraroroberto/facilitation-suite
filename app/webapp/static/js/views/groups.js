@@ -2,9 +2,9 @@
 // rounds (right) — pairs, then two rounds of four that mix people — with the
 // Zoom copy-paste text, the pre-assign CSV and an optional reveal slide.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
-import { switchEl, setSwitch } from '/static/_vendored/switch/switch.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
+import { switchEl, setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { api, esc, pageHead, setStatus, toast } from '/static/js/ui.js';
 
 let root;

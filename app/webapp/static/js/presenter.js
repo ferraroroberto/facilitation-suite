@@ -3,13 +3,13 @@
 // the next items by title, notes, the item timer controls and the
 // presenter-only clocks (session vs plan, section time left).
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { setSwitch } from '/static/_vendored/switch/switch.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { api, esc, oneLine, toast, currentTheme, toggleTheme, followAppearance, followFeatures, fmtMinutes, switchRow } from '/static/js/ui.js';
 import { confirmDialog } from '/static/js/dialogs.js';
 import { connectLive, bindKeys, clickToAdvance, neighbour, remaining, timerMode, hms, timing, driftText } from '/static/js/live.js';
 import { createStage, applyTheme, clock } from '/static/js/stage-render.js';
-import { initUsageLog } from '/static/_vendored/usage-log/usage-log.js';
+import { initUsageLog } from '/static/_vendored/data/usage-log/usage-log.js';
 import { isQuiz, buildQuiz, drawQuiz, tickQuiz } from '/static/js/presenter-quiz.js';
 import { isForm, buildForm } from '/static/js/presenter-form.js';
 import { buildPrediction, drawPrediction } from '/static/js/presenter-prediction.js';

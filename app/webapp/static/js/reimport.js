@@ -3,9 +3,9 @@
 // own switch, applied only on "Apply". Shown by the Plan tab in place of the
 // plan; Back leaves the review waiting, Cancel throws the staged export away.
 
-import { icon } from '/static/_vendored/icons/icons.js';
-import { emptyStateEl } from '/static/_vendored/empty-state/empty-state.js';
-import { switchEl, setSwitch } from '/static/_vendored/switch/switch.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
+import { switchEl, setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { api, esc, toast } from '/static/js/ui.js';
 import { confirmDialog } from '/static/js/dialogs.js';
 

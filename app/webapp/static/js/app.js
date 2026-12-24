@@ -2,14 +2,14 @@
 // build readout, and lazy view modules — one per pane, each exporting
 // mount(el, ctx) and optionally show().
 
-import { initNavTabs } from '/static/_vendored/nav/nav-tabs.js';
-import { buildReadoutText } from '/static/_vendored/page-foot/page-foot.js';
-import { initRestartSheet } from '/static/_vendored/page-foot/restart-sheet.js';
-import { initStartupUpdate } from '/static/_vendored/page-foot/startup-update.js';
+import { initNavTabs } from '/static/_vendored/shell/nav/nav-tabs.js';
+import { buildReadoutText } from '/static/_vendored/shell/page-foot/page-foot.js';
+import { initRestartSheet } from '/static/_vendored/shell/page-foot/restart-sheet.js';
+import { initStartupUpdate } from '/static/_vendored/shell/page-foot/startup-update.js';
 import { api, APP, followAppearance, followFeatures, postStatus } from '/static/js/ui.js';
 import { connectLive } from '/static/js/live.js';
-import { initUsageLog } from '/static/_vendored/usage-log/usage-log.js';
-import { initBuildWatch } from '/static/_vendored/build-watch/build-watch.js';
+import { initUsageLog } from '/static/_vendored/data/usage-log/usage-log.js';
+import { initBuildWatch } from '/static/_vendored/shell/build-watch/build-watch.js';
 
 const VIEWS = {
   sessions: () => import('/static/js/views/sessions.js'),

@@ -20,7 +20,7 @@
 // - click a pin or a cluster: who is there, with city and country.
 
 import { esc } from '/static/js/ui.js';
-import { icon } from '/static/_vendored/icons/icons.js';
+import { icon } from '/static/_vendored/shell/icons/icons.js';
 
 const KX = Math.cos((35 * Math.PI) / 180);
 const S = 10;
