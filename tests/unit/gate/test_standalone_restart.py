@@ -195,7 +195,7 @@ def test_the_enumeration_helpers_see_this_process_and_its_listener() -> None:
 
 
 def test_tray_bat_routes_a_missing_helper_restart_to_the_standalone_restart() -> None:
-    bat = (Path(__file__).resolve().parents[2] / "tray.bat").read_bytes()
+    bat = (Path(__file__).resolve().parents[3] / "tray.bat").read_bytes()
     assert bat.isascii()
     text = bat.decode("ascii")
     assert 'if not exist "%TRAY_PS%" goto :standalone_restart' in text

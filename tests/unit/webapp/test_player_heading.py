@@ -11,7 +11,7 @@ import re
 import pytest
 
 from src.configuration.config import PROJECT_ROOT
-from tests.webapp.node_probe import probe_module
+from tests.unit.webapp.node_probe import probe_module
 
 STATIC = PROJECT_ROOT / "app" / "webapp" / "player" / "static"
 MODULE = STATIC / "heading.js"

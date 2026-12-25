@@ -20,7 +20,7 @@ import pytest
 from src import ps_script
 from src.no_window import NO_WINDOW
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 POWERSHELL = ps_script.POWERSHELL_EXE
 # The shared tray helper is installed under the real home on this machine; the test probes that live file,
 # so the synthetic home would hide it.
