@@ -94,6 +94,7 @@ def _check_music_chip_and_picker(page: Page, webapp, errors: list[str]) -> None:
     assert page.request.post(webapp.base_url + "/api/live/deactivate").ok
     page.goto(f"{webapp.base_url}/presenter")  # nothing live, no session named: the picker
     expect(page.locator(".p-picker")).to_be_visible()
+    expect(page.locator(".p-picker [data-track='live.go-live']").first).to_be_visible()  # the list, not "Loading…"
     surface(page, "presenter.picker")
     assert errors == []
 
@@ -123,11 +124,14 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
     expect(page.locator("#buildReadout")).to_have_text(re.compile(r"^Build: \S+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2}$"))
     # desktop keeps the app's own --gap padding on the sides and bottom
     assert page.evaluate(APP_PADDING)[1:] == ["12px", "12px", "12px"]
+    expect(page.locator("#paneSessions .session-row, #paneSessions .empty-state").first).to_be_visible()  # the list was read
     surface(page, "sessions.empty")
 
     page.click("#tabPlan")
     expect(page.locator("#panePlan")).to_be_visible()
     expect(page.locator("#paneSessions")).to_be_hidden()
+    expect(page.locator("#panePlan .item-row, #panePlan .empty-state").first).to_be_visible()
+    expect(page.locator("#panePlan", has_text="Reading the plan…")).to_have_count(0)
     surface(page, "plan.empty")
 
     seed_usage_log(webapp.root)
@@ -136,6 +140,7 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
     expect(page.locator("#paneSettings .settings-group-label")).to_have_text(
         ["Appearance", "Available features", "Stage defaults", "Music", "Chat reader", "Clicking the stage", "Copilot overlay",
          "Copilot recordings", "Remote control", "Data structure", "About"])
+    expect(page.locator('#paneSettings select[aria-label="Overlay screen"]')).to_be_visible()  # a card drawn after its own request
     surface(page, "settings.pane")
     _open_settings_sheets(page)
     walk_data_structure(page)
@@ -185,7 +190,12 @@ def test_shell_loads_and_navigates(page: Page, browser: Browser, webapp) -> None
             assert_no_horizontal_overflow(p)
             assert_min_target(tabs)
             assert_no_overlap(tabs)
-            surface(p, "sessions.phone-empty" if path == "/" else "remote.idle")
+            if path == "/":  # the list is read after the shell is up
+                expect(p.locator("#paneSessions .session-row").first).to_be_visible()
+                surface(p, "sessions.phone-empty")
+            else:
+                expect(p.locator(".empty-state", has_text="No session is live.")).to_be_visible()
+                surface(p, "remote.idle")
         assert_settings_hints_fit(p, webapp.base_url)
     finally:
         phone.close()

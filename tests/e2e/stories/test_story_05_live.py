@@ -99,6 +99,8 @@ def _open_presenter(page: Page, webapp, sid: str) -> None:
     page.goto(f"{webapp.base_url}/presenter?session={sid}")
     expect(page.locator(".p-sub")).to_contain_text("1 of 18")
     expect(page.locator(".p-music")).to_be_hidden()  # a session without music: no Music card, no chip
+    if page.request.get(f"{webapp.base_url}/api/live").json()["state"]["reader"]["last_read_ms"]:
+        expect(page.locator(".p-chat [data-age]")).to_contain_text("updated")  # written by a one-second tick
     surface(page, "presenter.opening")
 
 

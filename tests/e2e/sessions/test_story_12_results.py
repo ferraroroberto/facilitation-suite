@@ -313,6 +313,7 @@ def _check_phone_layout(page: Page, pane: Locator, shots) -> None:
             f"overflows its row box (height={m['rowHeight']}) — it will paint over the next row"
         )
     shot(page, shots / "story-12-results-2-phone.png")
+    expect(pane.locator("[data-run]")).to_contain_text("Run again", timeout=30000)  # the wrap-up's analysis has finished
     surface(page, "results.phone")
 
 

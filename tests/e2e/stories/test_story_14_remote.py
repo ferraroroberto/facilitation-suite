@@ -94,6 +94,7 @@ def _check_chat_and_groups(page: Page, shots) -> None:
     page.click("#tabLive")
     expect(page.locator("[data-r-count]")).to_contain_text("5 answers")
     page.click("#tabChat")
+    expect(msg).to_be_visible()
     shot(page, shots / "story-14-remote-2-chat.png")
     surface(page, "remote.chat")
 

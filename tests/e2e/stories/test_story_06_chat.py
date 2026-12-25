@@ -80,6 +80,7 @@ def test_a_simulated_burst_reaches_the_presenter(page: Page, browser: Browser, w
     expect(page.locator("[data-keypop]")).to_be_visible()
     surface(page, "presenter.keys")
     page.locator("[data-keys]").click()
+    expect(page.locator("[data-keypop]")).to_be_hidden()
     shot(page, shots / "story-06-chat-1-presenter.png")
     surface(page, "presenter.chat")
     _cockpit_fits(page, then=4)  # #149: the first slide, 50 messages in the chat

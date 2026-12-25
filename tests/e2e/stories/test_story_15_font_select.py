@@ -217,7 +217,9 @@ def _check_multi_select(page: Page, shots) -> None:
     expect(page.locator(".item-row.selected")).to_have_count(3)
     expect(page.locator(".plan-split .detail-title p")).to_contain_text("2 slides · 1 activity")
     page.locator(".bulk-card .segmented-item", has_text="Screen only").click()
+    expect(page.locator('.bulk-card .segmented-item[aria-pressed="true"]')).to_contain_text("Screen only")
     shot(page, shots / "story-15-font-2-multiselect.png")
+    expect(page.locator("#toast")).to_be_hidden()  # an earlier save's toast would be captured with it
     surface(page, "plan.multiselect")
 
     # drag the three onto the top half of an earlier slide: they land before it, in order
