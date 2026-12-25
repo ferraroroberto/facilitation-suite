@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-JS_DIR = Path(__file__).resolve().parents[2] / "app" / "webapp" / "static" / "js"
+JS_DIR = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "js"
 
 BARE_HANDLER = re.compile(r"\bonAction:\s*([A-Za-z_$][\w$]*)\s*[,}]")
 

@@ -20,7 +20,7 @@ from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 PC = ("127.0.0.1", 50000)
 PHONE = ("100.64.0.9", 5000)
 ORIGIN = {"Origin": "http://testserver"}
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture

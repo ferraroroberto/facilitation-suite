@@ -18,7 +18,7 @@ from src import installer
 from src.configuration import defaults, features
 from src.configuration.config import CONFIG_SAMPLE_PATH, AppConfig, _build, profiles
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 TRACKED_INPUTS = (".fleet.toml", "requirements.txt", "config/config.sample.json", ".env.example")
 
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-SERVER = Path(__file__).resolve().parents[2] / "app" / "webapp" / "server.py"
+SERVER = Path(__file__).resolve().parents[3] / "app" / "webapp" / "server.py"
 
 
 def _is_state_config(node: ast.AST) -> bool:

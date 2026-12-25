@@ -6,8 +6,8 @@
     {"key": "requirements.txt", "counts": {"avoided-word": 1}},
     {"key": "scripts/gates/ratchet_gate.py", "counts": {"avoided-word": 1}},
     {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
-    {"key": "tests/gate/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
-    {"key": "tests/gate/test_gate_result.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/unit/gate/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/unit/gate/test_gate_result.py", "counts": {"avoided-word": 1}},
     {"key": "tests/unit/gate/test_ratchet_gates.py", "counts": {"avoided-word": 3}}
   ]
 }
