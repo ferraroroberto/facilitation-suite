@@ -228,6 +228,8 @@ extra_history_patterns = ['\bstep\s+[1-9]\d*\b']
 # fails the gate as NOT CONFIRMED. Where code goes: docs/layout.md. Mechanism + limits:
 # project-scaffolding docs/ratchets/code/structure-ratchet.md.
 [structure_ratchet]
+# Images only: the folder rules do not apply to them.
+asset_folders = ["docs/screenshots"]
 enabled  = true
 baseline = ".ratchets/structure.json"
 

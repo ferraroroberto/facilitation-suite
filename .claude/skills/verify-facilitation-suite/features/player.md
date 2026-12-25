@@ -10,9 +10,9 @@
 | Sub-feature | Surface name | Driving test node(s) |
 | --- | --- | --- |
 | join | `player.join` | `tests/e2e/test_smoke.py::test_shell_loads_and_navigates` |
-| question | `player.question` | `tests/e2e/test_story_16_quiz_player.py::test_two_phones_play_a_question` |
+| question | `player.question` | `tests/e2e/stories/test_story_16_quiz_player.py::test_two_phones_play_a_question` |
 
-**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/test_smoke.py::test_shell_loads_and_navigates tests/e2e/test_story_16_quiz_player.py::test_two_phones_play_a_question -q --browser chromium` (the suite boots its own disposable instance).
+**Drive:** `.\.venv\Scripts\python.exe -m pytest tests/e2e/test_smoke.py::test_shell_loads_and_navigates tests/e2e/stories/test_story_16_quiz_player.py::test_two_phones_play_a_question -q --browser chromium` (the suite boots its own disposable instance).
 <!-- gen:end feature -->
 
 ## Gotchas
