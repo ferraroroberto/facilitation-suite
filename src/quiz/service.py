@@ -406,6 +406,7 @@ class QuizService:
             player_id, secret = self._new_player_id(), secrets.token_urlsafe(16)
         self._record(game, {"op": "join", "player_id": player_id, "name": name, "secret": secret, "key": key,
                             "source": source})
+        # security-exempt: the player's public id and the player count, not the join secret
         logger.info("ℹ️ quiz %s: %s joined (%d players)", game.game_id, player_id, len(game.active()))
         self._changed(soon=True)
         return JoinResult(JOINED, game.game_id, player_id, secret, name)

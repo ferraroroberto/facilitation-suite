@@ -301,4 +301,5 @@ def _link(label: str, target: str) -> str:
     label = _ITALIC_STAR.sub(r"<em>\1</em>", label)
     external = html.unescape(target).lower().startswith(("http://", "https://"))
     extra = ' target="_blank" rel="noopener noreferrer"' if external else ""
+    # security-exempt: _SAFE_TARGET above refuses every scheme but http, https, mailto and relative
     return f'<a href="{target}"{extra}>{label}</a>'

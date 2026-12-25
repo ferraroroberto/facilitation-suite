@@ -28,7 +28,9 @@ def render(url: str, out: Path, timeout_ms: int = 20000) -> bool:
         with sync_playwright() as p:
             browser = p.chromium.launch()
             # Our own server on loopback: under HTTPS its cert names the tailnet host, not 127.0.0.1.
+            # security-exempt: this app's own server on loopback; its certificate names the tailnet host
             page = browser.new_page(viewport={"width": 1920, "height": 1080}, ignore_https_errors=True)
+            # security-exempt: this app's own stage page on loopback, built by the caller from the app's port
             page.goto(url, wait_until="networkidle", timeout=timeout_ms)
             page.wait_for_selector("body[data-ready='1']", timeout=timeout_ms)
             fonts = page.evaluate("document.body.dataset.fonts")

@@ -32,6 +32,7 @@ def _call(base: str, method: str, path: str, body: Optional[dict[str, Any]] = No
     # :8449 serves a tailnet certificate, which does not name 127.0.0.1: this only ever talks to our own app
     insecure = ssl.create_default_context()
     insecure.check_hostname = False
+    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
     insecure.verify_mode = ssl.CERT_NONE
     data = json.dumps(body).encode("utf-8") if body is not None else None
     resp = fetch(base.rstrip("/") + path, method=method, body=data, headers={"Content-Type": "application/json"},

@@ -135,6 +135,7 @@ async def _pump(ws: WebSocket, queue: asyncio.Queue) -> None:
 async def live_socket(ws: WebSocket, role: str = "app") -> None:
     if not await require_authenticated_socket(ws):
         return
+    # security-exempt: the auth middleware refuses a foreign Origin before this route runs
     await ws.accept()
     hub: LiveHub = ws.app.state.live
     client = hub.connect(role)

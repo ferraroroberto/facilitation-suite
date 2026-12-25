@@ -15,7 +15,6 @@
 
 from __future__ import annotations
 
-import csv
 import io
 import logging
 import random
@@ -33,6 +32,7 @@ from src.core.text import fold
 from src.files.atomic_write import atomic_write_text
 from src.files.write_target import outside_code
 from src.groups.shuffle import _assign_ids, build_groups
+from src.safe_files.safe_export import safe_csv_writer
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +195,7 @@ def zoom_csv(people: list[Person], groups: list[list[str]]) -> tuple[Optional[st
     if missing:
         return None, missing
     buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\r\n")
+    w = safe_csv_writer(buf, lineterminator="\r\n")
     w.writerow(["Pre-assign Room Name", "Email Address"])
     for room, n in sorted(((room, n) for n, room in _assign_ids(groups).items()), key=lambda x: (x[0], fold(x[1]))):
         w.writerow([f"Room {room}", email[n]])

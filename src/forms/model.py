@@ -23,7 +23,6 @@ the stage or a phone other than the one that sent it.
 
 from __future__ import annotations
 
-import csv
 import io
 import math
 from datetime import UTC, datetime
@@ -31,6 +30,7 @@ from typing import Any, Optional
 
 from src.activities.answers import NPS_GROUPS, clean_choice_keys
 from src.core.errors import DomainError
+from src.safe_files.safe_export import safe_csv_writer
 
 FORM_TYPE = "form"
 QUESTION_TYPES = ("text", "number", "scale", "stars", "nps", "choice")
@@ -204,7 +204,7 @@ def _when(at: Any) -> str:
 def csv_text(qs: list[dict[str, Any]], responses: list[dict[str, Any]]) -> str:
     """One row per submission, one column per question (a BOM first, so Excel reads it as UTF-8)."""
     buf = io.StringIO()
-    out = csv.writer(buf, lineterminator="\n")
+    out = safe_csv_writer(buf, lineterminator="\n")
     out.writerow(["Submitted", "Name", *[q["text"] or q["id"] for q in qs]])
     for r in responses:
         answers = r.get("answers") or {}
