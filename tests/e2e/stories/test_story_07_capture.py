@@ -153,8 +153,10 @@ def phones_send_the_feedback_form(page: Page, browser: Browser, stage: Page, web
     try:
         ana.goto(f"{webapp.player_url}/play?pin={run['state']['room']['pin']}")
         ana.click("#joinBtn")  # the room needs no name
+        expect(ana.locator("[data-form-link]")).to_be_visible()
         surface(ana, "player.form-link")
         ana.click("[data-form-link]")
+        expect(ana.locator("#formSend")).to_be_visible()  # the link opened a new document
         surface(ana, "player.form")
         _send_form(ana, "Ana", "the games", ["q3=8", "q4=5", "q5=10", "q6=A", "q6=B"])
         ana.click("[data-again]")

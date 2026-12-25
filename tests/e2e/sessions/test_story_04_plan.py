@@ -101,6 +101,7 @@ def _edit_closing_activity(page: Page) -> str:
     assert drawn and all(drawn)
     # #167: a glyph in a button label is on the icons.size inline step (16px), not the label's 1em
     assert set(page.eval_on_selector_all(".button-surface .icon, .button-ghost .icon, .button-tint .icon", "els => els.map(e => e.getBoundingClientRect().width).filter(w => w > 0)")) == {16}
+    expect(page.locator(".preview-frame .wc-text", has_text="everything")).to_be_visible()  # the preview's words
     surface(page, "plan.editor")
     # #167: --muted is under 4.5:1 on a selected (accent-soft) row in both themes and on the dark section band,
     # so the secondary text there is the primary ink -- the same colour as the name beside it
@@ -235,6 +236,7 @@ def _add_section_and_breakout(page: Page) -> None:
     expect(page.locator(".preview-frame .st-break-title")).to_have_text("Breakout rooms")
     expect(page.locator(".preview-frame .st-sub")).to_have_text("Groups of 4 · A")  # no shuffle yet: no room count
     expect(page.locator(".preview-frame [data-clock]")).to_have_text("10:00")
+    expect(page.locator("#toast")).to_be_hidden()  # an earlier save's toast would be captured with it
     surface(page, "plan.breakout")
     page.locator(".item-row", has_text="Take-home word").first.click()
     expect(page.locator(".preview-frame .wc-word").first).to_be_visible()  # sample answers drawn
@@ -257,6 +259,7 @@ def _check_previews_refit(page: Page) -> None:
     _hide_and_rebuild(page, page.locator(".ed-row", has_text="Title").locator("input").first)
     expect(page.locator(".preview-frame .qz-tile")).to_have_count(4)
     assert page.evaluate(CLIPPED) == []
+    expect(page.locator("#toast")).to_be_hidden()  # an earlier save's toast would be captured with it
     surface(page, "plan.quiz-editor")
     # #148: picking another OBS profile re-lays the quiz preview out around that profile's camera box
     for label, profile in (("Camera strip", "camera_strip"), ("Camera PiP", "camera_pip"), ("Screen only", "screen_only")):
