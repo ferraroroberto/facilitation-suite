@@ -164,6 +164,7 @@ def _join_players(page: Page, base: str, webapp, pin: str, ana: Page, bo: Page, 
     # a stage (re)opened on a lobby that already has players shows every name, not "+3 more" (#111)
     stage.reload()
     expect(stage.locator(".qz-player:visible")).to_have_text(["Ana", "Bo", "Cy"])
+    expect(ana.locator('[data-for="wait"]')).to_be_visible()
     surface(ana, "player.wait")
 
 

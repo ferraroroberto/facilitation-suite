@@ -70,6 +70,7 @@ def _create_session(page: Page, webapp, shots) -> tuple[str, Path]:
     close = dlg.locator(".detail-close")
     assert close.evaluate(UNPAINTED) == ["rgba(0, 0, 0, 0)", "0px"]
     assert_min_target(close)
+    expect(dlg).to_be_visible()
     surface(page, "sessions.new-session")
     dlg.locator("[name=title]").fill("Workshop · cohort A")
     dlg.locator("[name=workshop]").fill("demo-workshop")
