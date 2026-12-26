@@ -38,6 +38,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from src import ports_scan
 from src.build_info import resolve_git_sha
 from src.configuration.config import load_config
 from src.no_window import NO_WINDOW
@@ -101,7 +102,7 @@ def _powershell(script: str) -> str:
     prefix = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
     result = subprocess.run(
         # security-exempt: argument list, no shell; the OS's own SystemRoot locates powershell and the
-        # script is built here from constants and integer ports
+        # script is built here from constants
         [str(exe), "-NoProfile", "-NonInteractive", "-Command", prefix + script],
         capture_output=True,
         stdin=subprocess.DEVNULL,
@@ -130,16 +131,12 @@ def list_processes() -> list[Proc]:
 def listener_pids(ports: list[int]) -> set[int]:
     if not ports:
         return set()
-    # "No matching connections" is ObjectNotFound: an empty answer. Any other error is a failed
-    # read and must surface, or a missing cmdlet would pass as "nothing is listening". The
-    # explicit exit 0 is needed: a handled error still ends a -Command run with exit 1.
-    out = _powershell(
-        "try { Get-NetTCPConnection -State Listen -LocalPort "
-        + ",".join(str(p) for p in ports)
-        + " -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess } "
-        "catch { if ($_.CategoryInfo.Category -ne 'ObjectNotFound') { throw } }; exit 0"
-    )
-    return {int(line) for line in out.split() if line.strip().isdigit()}
+    # netstat, not Get-NetTCPConnection: that cmdlet goes through WMI, which on some PCs returns
+    # no row at all, and that reads the same as "nothing is listening".
+    found = ports_scan.scan_listeners()
+    if isinstance(found, ports_scan.ScanUnknown):
+        raise RuntimeError(f"could not read the listener table ({found.reason.value}: {found.detail})")
+    return {listener.pid for listener in found if listener.port in ports}
 
 
 def app_ports() -> list[int]:

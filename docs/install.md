@@ -49,10 +49,10 @@ A block this PC cannot or will not run can be switched off in [Settings → Avai
 ### Uninstall
 
 1. Delete the shortcut to `tray.bat` in `shell:startup`.
-2. Quit the tray from its icon. Quit leaves a server the tray did not start itself, so check that nothing is listening; this should print nothing, and `OwningProcess` in a line it does print is the id of the process to end:
+2. Quit the tray from its icon. Quit leaves a server the tray did not start itself, so check that nothing is listening; this should print nothing, and the last number in a line it does print is the id of the process to end:
 
    ```powershell
-   Get-NetTCPConnection -State Listen -LocalPort 8449,8451,8456 -ErrorAction SilentlyContinue
+   netstat -ano | Select-String ':(8449|8451|8456)\s+(0\.0\.0\.0|\[::\]):0\s'
    ```
 
 3. What the app uses outside its folder, each only if you no longer want it:
