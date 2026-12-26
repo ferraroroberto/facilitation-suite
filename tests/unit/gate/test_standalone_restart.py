@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from scripts import standalone_restart as sr
+from src import ports_scan
 
 VENV = Path(r"X:\apps\facilitation-suite\.venv")
 OTHER_VENV = Path(r"X:\apps\other-app\.venv")
@@ -235,9 +236,22 @@ def test_the_windows_process_scan_parses_recorded_powershell_json(monkeypatch) -
     assert sr.list_processes() == []
 
 
-def test_the_windows_listener_scan_parses_recorded_powershell_pids(monkeypatch) -> None:
-    monkeypatch.setattr(sr, "_powershell", lambda _script: "8120\r\n8120\r\n9044\r\n")
+def test_listeners_are_those_on_the_asked_ports(monkeypatch) -> None:
+    rows = [
+        ports_scan.Listener("0.0.0.0", 8449, 8120),
+        ports_scan.Listener("[::]", 8449, 8120),
+        ports_scan.Listener("127.0.0.1", 8451, 9044),
+        ports_scan.Listener("127.0.0.1", 9000, 40),
+    ]
+    monkeypatch.setattr(sr.ports_scan, "scan_listeners", lambda: rows)
     assert sr.listener_pids([8449, 8451]) == {8120, 9044}
+
+
+def test_an_unreadable_listener_table_is_not_an_empty_one(monkeypatch) -> None:
+    unknown = ports_scan.ScanUnknown(ports_scan.Reason.TIMEOUT, "netstat gave no answer")
+    monkeypatch.setattr(sr.ports_scan, "scan_listeners", lambda: unknown)
+    with pytest.raises(RuntimeError, match="netstat gave no answer"):
+        sr.listener_pids([8449])
 
 
 @pytest.mark.parametrize(
