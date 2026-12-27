@@ -50,7 +50,7 @@ export function renderReviewNote(c) {
     const b = document.createElement('div');
     b.className = 'banner warn review-banner';
     b.innerHTML = `${icon('refresh-cw')}<span class="grow">A re-import is waiting for your review — nothing has changed yet.</span>` +
-      '<button type="button" class="banner-action" data-review data-track="plan.review">Review</button>';
+      '<button type="button" class="button-surface" data-review data-track="plan.review">Review</button>';
     b.querySelector('[data-review]').addEventListener('click', () => showReview(c));
     c.reviewNote.appendChild(b);
     return;
