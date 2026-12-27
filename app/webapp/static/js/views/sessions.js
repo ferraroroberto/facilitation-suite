@@ -7,7 +7,7 @@ import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, pageHead, setStatus, toast, fmtMinutes, switchRow } from '/static/js/ui.js';
 import { setSwitch } from '/static/_vendored/controls/switch/switch.js';
-import { formDialog, confirmDialog, rowMenu } from '/static/js/dialogs.js';
+import { formDialog, confirmDialog, rowMenus } from '/static/js/dialogs.js';
 import { importDialog } from '/static/js/importer.js';
 import { playbookCard } from '/static/js/views/playbook-card.js';
 import { analyzeCard } from '/static/js/views/analyze-card.js';
@@ -31,6 +31,7 @@ let justMounted = false;
 let openId = null;
 /** Where the list was scrolled when a session opened, put back when it closes. */
 let listScroll = null;
+const menus = rowMenus();
 
 const STATE_ICON = { ok: 'circle-check', warn: 'triangle-alert', todo: 'circle-plus', unknown: 'triangle-alert' };
 
@@ -153,7 +154,7 @@ export function closeSession({ fromHistory = false } = {}) {
   renderList();
   if (listScroll) scrollBack(listScroll);
   listScroll = null;
-  const row = listEl.querySelector('.session-row.selected');
+  const row = listEl.querySelector('.session-row.selected .action-row-main');
   if (row) row.focus({ preventScroll: true });
 }
 
@@ -200,6 +201,11 @@ function pickDefault() {
 
 function renderList() {
   listEl.innerHTML = '';
+  drawRows();
+  menus.endRender();
+}
+
+function drawRows() {
   if (!sessions.length) {
     listEl.appendChild(emptyStateEl('calendar-days', 'No sessions yet.', { actionLabel: 'New session', onAction: newSession }));
     return;
@@ -215,35 +221,32 @@ function renderList() {
     h.className = 'overline list-group';
     h.textContent = label;
     listEl.appendChild(h);
-    rows.forEach((s) => listEl.appendChild(sessionRow(s)));
+    const ul = document.createElement('ul');
+    ul.className = 'action-rows';
+    ul.append(...rows.map(sessionRow));
+    listEl.appendChild(ul);
   };
   group('Upcoming', upcoming);
   group('Past', past);
 }
 
 function sessionRow(s) {
-  const row = document.createElement('div');
-  row.className = 'session-row' + (s.id === ctx.sessionId ? ' selected' : '');
-  row.tabIndex = 0;
-  row.setAttribute('role', 'button');
-  row.setAttribute('data-track', 'sessions.open');
+  const row = document.createElement('li');
+  row.className = 'action-row session-row' + (s.id === ctx.sessionId ? ' selected' : '');
   const bad = s.status !== 'ok';
+  const where = `${fmtDate(s.date)} · ${s.crumbs.slice(-3).join(' › ')}`;
   row.innerHTML =
-    `<div class="grow"><div class="row-title">${esc(s.title)}</div>` +
-    `<div class="row-meta">${bad ? `<span class="chip bad">${esc(s.status === 'missing' ? 'folder missing' : 'unreadable')}</span> ` : ''}` +
-    `${esc(fmtDate(s.date))} · ${esc(s.crumbs.slice(-3).join(' › '))}</div></div>` +
-    `<button type="button" class="icon-button kebab" aria-label="More actions" data-track="sessions.row-menu">${icon('ellipsis-vertical')}</button>`;
-  const select = () => openSession(s.id);
-  row.addEventListener('click', (e) => { if (!e.target.closest('.kebab')) select(); });
-  row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); } });
-  row.querySelector('.kebab').addEventListener('click', (e) => {
-    e.stopPropagation();
-    rowMenu(e.currentTarget, [
-      { label: 'Duplicate', icon: 'copy', onClick: () => duplicate(s) },
-      { label: 'Open folder', icon: 'folder-open', onClick: () => openTarget(s.id, 'folder') },
-      { label: 'Remove from ledger', icon: 'trash-2', danger: true, onClick: () => removeFromLedger(s) },
-    ]);
-  });
+    `<button type="button" class="action-row-main" data-track="sessions.open">` +
+    `<span class="action-row-title" title="${esc(s.title)}">${esc(s.title)}</span>` +
+    `<span class="action-row-meta" title="${esc(where)}"><span class="action-row-meta-text">${bad ? `<span class="chip bad">${esc(s.status === 'missing' ? 'folder missing' : 'unreadable')}</span> ` : ''}` +
+    `${esc(where)}</span></span></button>` +
+    `<button type="button" class="icon-button action-row-kebab" aria-label="More actions" data-track="sessions.row-menu">${icon('ellipsis-vertical')}</button>`;
+  row.querySelector('.action-row-main').addEventListener('click', () => openSession(s.id));
+  menus.attach(s.id, row.querySelector('.action-row-kebab'), [
+    { label: 'Duplicate', icon: 'copy', onClick: () => duplicate(s) },
+    { label: 'Open folder', icon: 'folder-open', onClick: () => openTarget(s.id, 'folder') },
+    { label: 'Remove from ledger', icon: 'trash-2', danger: true, onClick: () => removeFromLedger(s) },
+  ]);
   return row;
 }
 

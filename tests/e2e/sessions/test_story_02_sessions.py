@@ -137,7 +137,7 @@ def _check_open_and_close(page: Page, webapp, deep_link: str) -> None:
     # #150: X closes to the list (the session stays selected), Esc and Back do too, a deep link reopens it
     page.locator("[data-close-session]").click()
     expect(page.locator(".sessions-detail")).to_be_hidden()
-    expect(page.locator(".session-row.selected .row-title")).to_have_text("Workshop · cohort A")
+    expect(page.locator(".session-row.selected .action-row-title")).to_have_text("Workshop · cohort A")
     expect(page).to_have_url(webapp.base_url + "/")
     page.locator(".session-row.selected").click()
     expect(page.locator(".ready-row")).to_have_count(8)  # OBS is off in the test config: no OBS check

@@ -14,7 +14,7 @@
 import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state.js';
 import { api, esc, oneLine, pageHead, setStatus, toast, fmtMinutes, switchRow } from '/static/js/ui.js';
-import { formDialog, confirmDialog, rowMenu } from '/static/js/dialogs.js';
+import { formDialog, confirmDialog, rowMenus } from '/static/js/dialogs.js';
 import { applySessionTheme } from '/static/js/stage-render.js';
 import { renderReviewNote, syncSelectedImport, showReview, reimportSelected, reimport, importKahoot } from '/static/js/views/plan-import.js';
 import { words } from '/static/js/stage-words.js';
@@ -38,6 +38,7 @@ let toolbar;
 let reviewNote;
 let split;
 let reviewHost;
+const menus = rowMenus();
 // selected = the focused item (the editor's); picked = every selected item (it included); anchor = where Shift ranges start.
 const st = { sid: null, session: null, slides: new Map(), deck: null, types: {}, rounds: null, selected: null, picked: new Set(), anchor: null, dirty: false, collapsed: new Set(), pending: false };
 const { previewCard, updatePreview } = createPreview({ st, getEditor: () => editor, slideOf, titleOf });
@@ -323,6 +324,11 @@ function renderToolbar() {
 
 function renderList() {
   listCard.innerHTML = '';
+  drawList();
+  menus.endRender();
+}
+
+function drawList() {
   const secs = st.session.sections || [];
   if (!secs.length) {
     listCard.appendChild(emptyStateEl('upload', 'Import the PowerPoint to start the plan.', { actionLabel: 'Import PowerPoint', onAction: () => reimport(importCtx()) }));
@@ -353,16 +359,13 @@ function renderList() {
       markDirty();
       setStatus(head, `${secs.length} sections · ${fmtMinutes(secs.reduce((a, s) => a + (s.minutes || 0), 0))}`);
     });
-    h.querySelector('.kebab').addEventListener('click', (e) => {
-      e.stopPropagation();
-      rowMenu(e.currentTarget, [
-        { label: 'Rename', icon: 'pencil', onClick: () => renameSection(sec) },
-        { label: 'Add an activity here', icon: 'plus', onClick: () => addItem(si, 'activity') },
-        { label: 'Move up', icon: 'chevron-up', onClick: () => moveSection(si, -1) },
-        { label: 'Move down', icon: 'chevron-down', onClick: () => moveSection(si, 1) },
-        { label: 'Delete section', icon: 'trash-2', danger: true, onClick: () => deleteSection(si) },
-      ]);
-    });
+    menus.attach(`section:${sec.id}`, h.querySelector('.kebab'), [
+      { label: 'Rename', icon: 'pencil', onClick: () => renameSection(sec) },
+      { label: 'Add an activity here', icon: 'plus', onClick: () => addItem(si, 'activity') },
+      { label: 'Move up', icon: 'chevron-up', onClick: () => moveSection(si, -1) },
+      { label: 'Move down', icon: 'chevron-down', onClick: () => moveSection(si, 1) },
+      { label: 'Delete section', icon: 'trash-2', danger: true, onClick: () => deleteSection(si) },
+    ]);
     wireDrop(h, { sec: si, index: sec.items.length, header: true });
     h.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/fs-sec', String(si)); e.dataTransfer.effectAllowed = 'move'; });
     listCard.appendChild(h);
@@ -381,16 +384,15 @@ function renderList() {
         `<span class="num">${n}</span>${it.include === false ? hiddenThumbHtml(it) : thumbHtml(it)}` +
         `<span class="item-title">${esc(labelOf(it))}</span><span class="chips">${chipHtml(it)}</span>` +
         `<button type="button" class="icon-button kebab" aria-label="Item actions" data-track="plan.item-menu" aria-haspopup="menu">${icon('ellipsis-vertical')}</button>`;
-      row.querySelector('.kebab').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const targets = targetItems(it.id);
-        rowMenu(e.currentTarget, [
-          { label: hideLabel(targets), icon: allHidden(targets) ? 'eye' : 'eye-off', onClick: () => toggleHidden(targets.map((x) => x.id)) },
-        ]);
-      });
+      menus.attach(`item:${it.id}`, row.querySelector('.kebab'), [{
+        label: () => hideLabel(targetItems(it.id)),
+        icon: () => (allHidden(targetItems(it.id)) ? 'eye' : 'eye-off'),
+        onClick: () => toggleHidden(targetItems(it.id).map((x) => x.id)),
+      }]);
       row.addEventListener('mousedown', (e) => { if (e.shiftKey) e.preventDefault(); }); // no text selection on Shift+click
-      row.addEventListener('click', (e) => clickItem(it.id, e));
-      row.addEventListener('keydown', (e) => rowKey(it.id, e));
+      // The row's menu button keeps its own taps and keys: they neither select the row nor move the selection.
+      row.addEventListener('click', (e) => { if (!e.target.closest('.kebab')) clickItem(it.id, e); });
+      row.addEventListener('keydown', (e) => { if (!e.target.closest('.kebab')) rowKey(it.id, e); });
       row.addEventListener('dragstart', (e) => {
         // Dragging a selected row carries the whole selection; any other row goes alone.
         if (!st.picked.has(it.id)) select(it.id);
@@ -406,15 +408,13 @@ function renderList() {
       const add = document.createElement('div');
       add.className = 'add-slot';
       add.innerHTML = `<button type="button" class="button-tint" data-track="plan.add-item" aria-haspopup="menu">${icon('plus')} Add slide or activity</button>`;
-      add.querySelector('button').addEventListener('click', (e) => {
-        rowMenu(e.currentTarget, [
-          { label: 'Activity', icon: 'message-square', onClick: () => addItem(si, 'activity') },
-          { label: 'Break', icon: 'coffee', onClick: () => addItem(si, 'break') },
-          { label: 'Breakout', icon: 'door-open', onClick: () => addItem(si, 'breakout') },
-          { label: 'Slide from the deck', icon: 'image', onClick: () => addSlide(si) },
-          { label: 'Section after this one', icon: 'list-plus', onClick: () => addSection(si + 1) },
-        ]);
-      });
+      menus.attach(`add:${sec.id}`, add.querySelector('button'), [
+        { label: 'Activity', icon: 'message-square', onClick: () => addItem(si, 'activity') },
+        { label: 'Break', icon: 'coffee', onClick: () => addItem(si, 'break') },
+        { label: 'Breakout', icon: 'door-open', onClick: () => addItem(si, 'breakout') },
+        { label: 'Slide from the deck', icon: 'image', onClick: () => addSlide(si) },
+        { label: 'Section after this one', icon: 'list-plus', onClick: () => addSection(si + 1) },
+      ]);
       wireDrop(add, { sec: si, index: sec.items.length });
       listCard.appendChild(add);
     }
