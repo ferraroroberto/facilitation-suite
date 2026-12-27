@@ -281,11 +281,12 @@ surfaces:
       - one button per action with an icon and a label
       - a destructive action last, after a divider
     does:
-      - a click runs the action and closes the menu; Esc or a click outside closes it
+      - a click runs the action and closes the menu; Esc, Tab, a second tap or a click outside closes it
+      - the arrow keys, Home and End move between the actions
     states:
-      - opens upwards when the anchor is near the bottom of the window
+      - opens upwards when the menu does not fit below the button
     why: >-
-      design.md action-row: destructive last, after a divider
+      the vendored row-menu component; design.md action-row: destructive last, after a divider
     links:
       - to: sessions.row-menu
         via: a session's kebab

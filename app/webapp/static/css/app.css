@@ -149,60 +149,20 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
    the vendored files. The vendored fields draw their own control-border ring inside that 44px box. */
 .input:not(textarea), .input-native, .select-native, .sec-min input { height: var(--hit-min); }
 
-/* ---- dialogs + row menu -------------------------------------------------- */
+/* ---- dialogs ------------------------------------------------------------- */
 
 .dialog-hint { margin: -6px 0 6px; font-size: var(--font-body-sm); color: var(--muted); }
 .dialog-message { margin: 0 0 var(--space-md); color: var(--ink); }
 .detail-card .row .input-native[type="datetime-local"],
 .detail-card .row .input-native[type="number"] { min-width: 55%; }
 .dialog-confirm { width: 100%; }
-.row-menu {
-  position: absolute;
-  z-index: 60;
-  width: 220px;
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
-  padding: 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-}
-.row-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  min-height: var(--row-sm);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-.row-menu-item:hover { background: var(--neutral-soft); }
-.row-menu-item .icon { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); }
-.row-menu-item.danger, .row-menu-item.danger .icon { color: var(--danger-text); }
-.row-menu-divider { height: 1px; margin: 4px 0; background: var(--line-muted); }
-
 /* ---- Sessions ------------------------------------------------------------ */
 
 .list-card { padding: 0; overflow: hidden; }
 .list-group { padding: 14px 14px 6px; }
-.session-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: var(--row-lg);
-  padding: 8px 6px 8px 14px;
-  cursor: pointer;
-}
-.session-row + .session-row { border-top: 1px solid var(--line-muted); }
+/* The rows are the vendored action-row; the open session and the pointer's row are marked. */
 .session-row:hover { background: var(--card-off); }
 .session-row.selected { background: var(--accent-soft); }
-.session-row .grow { flex: 1; min-width: 0; }
 /* The row's ... menu is an icon button (vendored icon-button/) in a real 44px box: it sits at the edge of a row
    that is itself a click target, so the box carries the touch size instead of a ::before expansion. */
 .kebab { --icon-btn-box: 44px; }
@@ -600,7 +560,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .check-card .button-tint { gap: 8px; padding: 0 16px; }
 .check-banner { align-items: center; }
 .check-banner .grow { flex: 1; min-width: 0; }
-.banner-action { border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; padding: 6px 0; flex: none; }
+.check-banner .button-surface, .review-banner .button-surface { flex: none; }
 .check-note { margin: -6px 4px 0; }
 .diff-row { padding-left: 0; padding-right: 0; align-items: flex-start; }
 .diff-row .row-title, .diff-row .row-meta { white-space: normal; }

@@ -208,7 +208,7 @@ function renderCheck() {
     ? `Checked against Zoom's saved chat · ${r.matched} of ${r.zoom_messages} messages matched`
     : `Zoom's saved chat · ${r.matched} of ${r.zoom_messages} messages matched · ${r.missing_count} missing from the app's record`;
   banner.innerHTML = `${icon(allIn ? 'circle-check' : 'triangle-alert')}<span class="grow">${esc(text)}</span>` +
-    `<button type="button" class="banner-action" data-check data-track="results.check-file" title="Check another file">Check again</button>`;
+    `<button type="button" class="button-surface" data-check data-track="results.check-file" title="Check another file">Check again</button>`;
   banner.querySelector('[data-check]').addEventListener('click', check);
   checkEl.appendChild(banner);
   const notes = [];

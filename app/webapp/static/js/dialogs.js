@@ -1,6 +1,7 @@
-// Editor dialogs (vendored modal contract), a confirm dialog and a row menu.
+// Editor dialogs (vendored modal contract), a confirm dialog and the row menus.
 // Never window.confirm/prompt: native browser dialogs block the page.
 
+import { createRowMenu } from '/static/_vendored/controls/row-menu/row-menu.js';
 import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { esc } from '/static/js/ui.js';
 
@@ -106,51 +107,21 @@ export function confirmDialog({ title, message, actionLabel = 'Confirm', danger 
   });
 }
 
-let openMenu = null;
-function closeMenu() {
-  if (openMenu) { openMenu.remove(); openMenu = null; }
-}
-document.addEventListener('click', (e) => { if (openMenu && !openMenu.contains(e.target)) closeMenu(); }, true);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-
 /**
- * A floating row menu anchored to `anchor`: items = [{label, icon, onClick, danger}].
- * A destructive item goes last, after a divider (design.md action-row). It
- * opens upwards when the anchor is too close to the bottom of the window.
+ * The row menus of one list, on the vendored row-menu component. Call attach()
+ * for each menu button as the list is built, then endRender() once, so a menu
+ * that was open stays open across a redraw. items = [{label, icon, onClick,
+ * danger}]; `label` and `icon` may be functions, read each time the menu opens.
  */
-export function rowMenu(anchor, items) {
-  closeMenu();
-  const menu = document.createElement('div');
-  menu.className = 'row-menu';
-  menu.setAttribute('role', 'menu');
-  menu.dataset.surface = 'dialog.row-menu';
-  items.forEach((it) => {
-    if (it.danger) {
-      const hr = document.createElement('div');
-      hr.className = 'row-menu-divider';
-      menu.appendChild(hr);
-    }
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitem');
-    b.dataset.track = 'row-menu.item';
-    b.className = 'row-menu-item' + (it.danger ? ' danger' : '');
-    b.innerHTML = (it.icon ? icon(it.icon) : '') + `<span>${esc(it.label)}</span>`;
-    b.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); it.onClick(); });
-    menu.appendChild(b);
-  });
-  document.body.appendChild(menu);
-  const r = anchor.getBoundingClientRect();
-  const w = 220;
-  const h = menu.offsetHeight;
-  menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
-  // Below the anchor when it fits; else above it (a row near the bottom of the
-  // window); else wherever keeps the whole menu on screen.
-  const top = r.bottom + 4 + h <= window.innerHeight - 8 ? r.bottom + 4
-    : r.top - 4 - h >= 8 ? r.top - 4 - h
-      : Math.max(8, window.innerHeight - 8 - h);
-  menu.style.top = (top + window.scrollY) + 'px';
-  openMenu = menu;
-  const first = menu.querySelector('button');
-  if (first) first.focus();
+export function rowMenus() {
+  const menus = createRowMenu();
+  return {
+    attach(key, anchor, items) {
+      const menu = menus.attach(key, anchor, items.map((it) => ({
+        label: it.label, glyph: it.icon, danger: it.danger, onTap: it.onClick, dataset: { track: 'row-menu.item' },
+      })));
+      menu.dataset.surface = 'dialog.row-menu';
+    },
+    endRender: () => menus.endRender(),
+  };
 }
