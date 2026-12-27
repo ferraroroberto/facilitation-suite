@@ -118,7 +118,7 @@ def test_a_start_behind_with_the_setting_on_pulls_and_never_restarts(
 
     with TestClient(app, client=PC) as pc:
         pc.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN)
-    monkeypatch.setattr(self_restart, "inspect_update", lambda *_, **__: {"state": "behind", "behind": 2})
+    monkeypatch.setattr(self_restart, "check_update", lambda *_, **__: {"state": "behind", "behind": 2})
     monkeypatch.setattr(self_restart, "pull_update", lambda *_, **__: {"state": "pulled", "sha": "abc1234"})
     monkeypatch.setattr(
         self_restart, "spawn_detached", lambda *_, **__: pytest.fail("the startup check restarted the app"),

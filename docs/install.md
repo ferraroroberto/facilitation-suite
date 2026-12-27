@@ -69,7 +69,7 @@ git pull --ff-only
 .\tray.bat --restart
 ```
 
-The app can do the pull and restart itself: it checks once at start and offers **Pull and restart**, and Settings → About → **Update automatically** pulls at start so only the restart is left ([Settings](setup/settings.md#update-automatically)). It never restarts without a tap, and a new requirement still needs `setup.bat`.
+The app can do the pull and restart itself: it checks once at start and offers **Pull and restart**, and Settings → About → **Update automatically** pulls at start so only the restart is left ([Settings](setup/settings.md#update-automatically)). It never restarts without a tap. A restart started from the app first installs the requirements the `.venv` lacks, and a failed install refuses the restart, so the old build keeps serving.
 
 Every file a run writes is gitignored and no tracked file is rewritten at runtime, so the pull always fast-forwards. `setup.bat` on a configured PC is safe, and it is how a new requirement or setting arrives:
 
