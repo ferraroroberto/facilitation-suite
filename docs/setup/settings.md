@@ -19,7 +19,7 @@ One row per SQLite database the app writes, which is the usage log ([privacy.md]
 
 ## Update automatically
 
-The app asks its remote once each time it starts. When the checkout is behind, a toast says **Update available** with **Pull and restart**: one tap pulls, restarts the app with its own `tray.bat --restart` and reloads the page once the new build answers. Nothing restarts without that tap. The same check is on the build line's sheet as **Check for update**.
+The app asks its remote once each time it starts. When the checkout is behind, a toast says **Update available** with **Pull and restart**: one tap pulls, restarts the app with its own `tray.bat --restart` and reloads the page once the new build answers. Before it restarts, the app installs the requirements its `.venv` lacks; if that install fails, it does not restart and says which package failed. Nothing restarts without that tap. The same check is on the build line's sheet as **Check for update**.
 
 **Update automatically** (About, off by default, kept by the server so it holds for every device) makes the app pull by itself at that start instead. The toast then says **Update downloaded** with **Restart**. Only a checkout that is purely behind is ever pulled: with local changes, commits of its own, another branch or a pull that git refuses, the toast says why and nothing changes.
 
