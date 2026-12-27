@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "app/tray/overlay/__main__.py", "counts": {"port-literal": 1}},
+    {"key": "scripts/demos/copilot_dry_run.py", "counts": {"port-literal": 1, "hub-literal": 1}},
+    {"key": "scripts/demos/room_polls_demo.py", "counts": {"port-literal": 1}},
+    {"key": "scripts/demos/score_board_demo.py", "counts": {"port-literal": 2}},
+    {"key": "src/music/spotify_login.py", "counts": {"port-literal": 1}},
+    {"key": "src/web/tunnel.py", "counts": {"port-literal": 1}}
+  ]
+}

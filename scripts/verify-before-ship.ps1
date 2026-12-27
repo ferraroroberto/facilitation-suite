@@ -108,6 +108,12 @@
                                .ratchets/personal-data.json. Whole tree, never
                                routed; no term list, git unusable or a file it cannot
                                read is NOT CONFIRMED (exit 3) and fails.
+     11j. port host ratchet  - no file's count of port, host or local-hub literals outside the
+                               config resolver rises beyond .ratchets/port-host.json. Whole
+                               tree, never routed; exit 3 is NOT CONFIRMED and fails.
+     11k. clean tree ratchet - a disposable start of the app writes no path to `git status`
+                               beyond .ratchets/clean-tree.json; exit 3 (the start could not
+                               be observed) is NOT CONFIRMED and fails.
      12. pytest (unit)      - hermetic suite, tests/e2e excluded; stages 12-13 run
                                inside the runtime write probe (--snapshot before,
                                --probe after), which fails on any untracked or
@@ -249,6 +255,10 @@ Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
 # Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
 Invoke-Stage "personal data ratchet"   { & $py -m fleet_ratchets.personal_data_ratchet }
 Invoke-Stage "security ratchet"   { & $py -m fleet_ratchets.security_ratchet }
+# Called directly for the same reason: exit 3 (NOT CONFIRMED) fails the stage like exit 1 and 2.
+Invoke-Stage "port host ratchet"       { & $py -m fleet_ratchets.port_host_ratchet }
+# Boots the disposable server of scripts/gates/clean_tree_smoke.py, never the live app.
+Invoke-Stage "clean tree ratchet"      { & $py -m fleet_ratchets.clean_tree_ratchet }
 # Runtime write probe, first half: what already sits untracked or ignored under
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"

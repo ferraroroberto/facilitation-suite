@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 _NUMBER_WORDS = {
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
     "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
-    "seventeen": 17, "eighteen": 18, "nineteen": 19,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "twenty-one": 21,
 }
 
 
@@ -46,7 +46,7 @@ def test_every_fleet_toml_ratchet_has_a_claude_md_bullet() -> None:
 
 def test_claude_md_states_the_true_baseline_count() -> None:
     claude_md = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    match = re.search(r"Shrink any of the (\w+) baselines", claude_md)
+    match = re.search(r"Shrink any of the ([\w-]+) baselines", claude_md)
     assert match, "CLAUDE.md should state how many ratchet baselines the gate tracks"
     word = match.group(1).lower()
     assert word in _NUMBER_WORDS, f"unrecognized count word {word!r} -- add it to _NUMBER_WORDS"
