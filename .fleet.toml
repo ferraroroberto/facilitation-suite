@@ -70,6 +70,8 @@ setup_bat = { src = "scripts/templates/setup.bat", sha = "3edf826135cbc9e5fbf37c
 # Pins the installer modules' content: re-vendor it with the four above.
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "de45032e921213d76be5b5deb5b2468c784ba83c", dest = "docs/ratchets/machine/port-host-ratchet.md" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "de45032e921213d76be5b5deb5b2468c784ba83c", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
 dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
@@ -380,6 +382,28 @@ derive = "connState"
 call   = "os.replace"
 helper = ["src/files/atomic_write.py"]
 why    = "src/files/atomic_write.py is the one atomic file writer (unique temp, cleanup on failure, retry while held open)"
+
+# [port_host_ratchet] -- the scaffold's baseline-and-ratchet check for port and host literals. The gate
+# runs fleet_ratchets.port_host_ratchet: a file whose count of port, host or local-hub literals in
+# scripts and code rises beyond .ratchets/port-host.json fails, so no machine has to edit a tracked
+# file to run the app. The config resolver owns the defaults and is not scanned. Whole tree, never
+# routed; exit 3 (git unusable, a file that cannot be read or parsed) fails the gate as NOT
+# CONFIRMED. Mechanism + limits: docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+resolvers = ["src/configuration/config.py"]
+
+# [clean_tree_ratchet] -- the scaffold's baseline-and-ratchet check that a start leaves `git status`
+# unchanged. The gate runs fleet_ratchets.clean_tree_ratchet: it boots the disposable server of
+# scripts/gates/clean_tree_smoke.py (own port and data folder, every outside block off) and fails on
+# a path it wrote beyond .ratchets/clean-tree.json. Exit 3 (the smoke could not run) fails the gate
+# as NOT CONFIRMED. Mechanism + limits: docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled    = true
+baseline   = ".ratchets/clean-tree.json"
+smoke      = ["{python}", "-m", "scripts.gates.clean_tree_smoke", "--port", "{port}", "--data-dir", "{data_dir}"]
+ready_path = "/healthz"
 
 # [ci.nightly] -- this repo's settings for the Mac Mini nightly (project-scaffolding docs/mac-runner.md).
 # The unit leg drops `windows_only` tests (the Windows desktop reader, file-lock and OneDrive checks) and
