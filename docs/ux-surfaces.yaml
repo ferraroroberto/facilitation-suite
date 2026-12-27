@@ -293,7 +293,7 @@ surfaces:
     title: Confirm dialog
     walk:
       from: sessions.row-menu
-      trigger: '.row-menu .row-menu-item.danger'
+      trigger: '.row-menu .row-menu-danger'
     root: data-surface
     reach:
       - >-
@@ -312,7 +312,7 @@ surfaces:
     walk:
       state: session-listed
       from: sessions.tab
-      trigger: '.session-row .kebab'
+      trigger: '.session-row .action-row-kebab'
     root: data-surface
     reach:
       - a kebab on a list row, the Plan's "Add slide or activity" button
@@ -441,7 +441,7 @@ surfaces:
     walk:
       state: session-listed
       from: sessions.tab
-      trigger: '.session-row .kebab'
+      trigger: '.session-row .action-row-kebab'
     root:
       none: an instance of `dialog.row-menu`
     reach:
@@ -504,7 +504,7 @@ surfaces:
     title: Remove from ledger?
     walk:
       from: sessions.row-menu
-      trigger: '.row-menu .row-menu-item.danger'
+      trigger: '.row-menu .row-menu-danger'
     root:
       none: an instance of `dialog.confirm`
     reach:
@@ -518,7 +518,7 @@ surfaces:
     walk:
       state: session-listed
       from: sessions.tab
-      trigger: .session-row
+      trigger: '.session-row .action-row-main'
     root: data-surface
     reach:
       - a session row
@@ -998,7 +998,7 @@ surfaces:
     title: Delete section?
     walk:
       from: plan.section-menu
-      trigger: '.row-menu .row-menu-item.danger'
+      trigger: '.row-menu .row-menu-danger'
     root:
       none: an instance of `dialog.confirm`
     reach:
