@@ -258,8 +258,8 @@ def test_an_unreadable_listener_table_is_not_an_empty_one(monkeypatch) -> None:
     ("platform", "venv", "python"),
     [
         ("win32", r"X:\apps\facilitation-suite\.venv", r"X:\apps\facilitation-suite\.venv\Scripts\python.exe"),
-        ("darwin", "/Users/example/facilitation-suite/.venv", "/Users/example/facilitation-suite/.venv/bin/python"),
-        ("linux", "/home/example/facilitation-suite/.venv", "/home/example/facilitation-suite/.venv/bin/python"),
+        ("darwin", "/Users/you/facilitation-suite/.venv", "/Users/you/facilitation-suite/.venv/bin/python"),
+        ("linux", "/home/you/facilitation-suite/.venv", "/home/you/facilitation-suite/.venv/bin/python"),
     ],
 )
 def test_each_platforms_command_lines_are_matched_by_the_venv_path(platform: str, venv: str, python: str) -> None:

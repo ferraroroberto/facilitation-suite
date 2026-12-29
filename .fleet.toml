@@ -788,7 +788,8 @@ baseline = ".ratchets/glossary.json"
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
-exclude  = ["LICENSE"]
+# app/webapp/static/fonts/OFL-*.txt: font licence texts, which must stay as published.
+exclude  = ["LICENSE", "app/webapp/static/fonts/OFL-*.txt"]
 
 [design_lint_ratchet]
 enabled = true

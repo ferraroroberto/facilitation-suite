@@ -193,13 +193,13 @@ def web_player(ident: str, *, active: bool) -> dict[str, Any]:
 
 def test_the_desktop_app_wins_under_any_name_and_over_an_active_web_player(monkeypatch: pytest.MonkeyPatch) -> None:
     """#246: no ``SPOTIFY_DEVICE_NAME``, a hostname that is not the app's name, an active web player — the app still wins."""
-    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "tower")
+    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "studio")
     no_name = {k: v for k, v in ENV.items() if k != "SPOTIFY_DEVICE_NAME"}
     desktop = dict(PC, id="dev-app", name="Studio (Windows 11)")
     fake = FakeSpotify()
     fake.devices = [web_player("web-live", active=True), desktop, PHONE]
     assert client(fake, no_name).device()["id"] == "dev-app"
-    fake.devices = [web_player("web-live", active=True), dict(PC, id="dev-host", name="TOWER"), desktop]
+    fake.devices = [web_player("web-live", active=True), dict(PC, id="dev-host", name="STUDIO"), desktop]
     assert client(fake, no_name).device()["id"] == "dev-host"  # named like this PC still first
 
 
@@ -224,7 +224,7 @@ def backend(fake: FakeSpotify, events: list, env: Optional[dict[str, str]] = Non
 def test_248_1_with_nothing_open_a_ghost_web_player_is_never_played_on(monkeypatch: pytest.MonkeyPatch) -> None:
     """Observation 1: no tab, no app — Spotify still lists a closed web player as active. No play is
     sent to it; the error says the desktop app is not open and names no device id."""
-    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "tower")
+    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "studio")
     fake, events = FakeSpotify(), []
     fake.devices = [web_player("web-ghost", active=True), PHONE]
     b = backend(fake, events, NO_NAME)
@@ -240,7 +240,7 @@ def test_248_1_with_nothing_open_a_ghost_web_player_is_never_played_on(monkeypat
 def test_248_2_an_open_web_tab_alone_is_not_a_target(monkeypatch: pytest.MonkeyPatch) -> None:
     """Observation 2: a Chrome tab the owner opened, next to the ghost; both are "Web Player (Chrome)".
     Desktop app only: neither is picked, and the state says to open the app."""
-    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "tower")
+    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "studio")
     fake = FakeSpotify()
     for devices in ([web_player("web-ghost", active=True), web_player("web-tab", active=False)],
                     [web_player("web-tab", active=False)]):
@@ -281,7 +281,7 @@ def test_248_3_a_play_that_spotify_accepts_but_does_not_sound_is_never_playing()
 def test_248_4_settings_never_calls_a_web_player_ready(monkeypatch: pytest.MonkeyPatch) -> None:
     """Observation 4: the tab is closed, Spotify still lists it. Settings › Music says the desktop app
     is not open — never "the web player is ready"."""
-    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "tower")
+    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "studio")
     fake = FakeSpotify()
     fake.devices = [web_player("web-ghost", active=True)]
     b = backend(fake, [], NO_NAME)
@@ -292,18 +292,18 @@ def test_248_4_settings_never_calls_a_web_player_ready(monkeypatch: pytest.Monke
 def test_248_5_the_desktop_app_plays_and_is_confirmed_before_it_counts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Observation 5, the path that worked: the app (named like this PC) wins over a web tab, and the
     play only counts once GET /me/player shows it playing there with its position moving."""
-    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "tower")
+    monkeypatch.setattr("src.music.spotify.socket.gethostname", lambda: "studio")
     fake, events = FakeSpotify(), []
-    fake.devices = [web_player("web-tab", active=True), dict(PC, id="dev-tower", name="TOWER"), PHONE]
+    fake.devices = [web_player("web-tab", active=True), dict(PC, id="dev-studio", name="STUDIO"), PHONE]
     b = backend(fake, events, NO_NAME)
-    assert b.status(fresh=True) == (OK, "Logged in · the desktop app on TOWER is ready")
+    assert b.status(fresh=True) == (OK, "Logged in · the desktop app on STUDIO is ready")
     b.play(1, SPOTIFY_PL, 60, 0)
     wait_for(lambda: events)
-    assert events == [("playing", 1, "Spotify playlist abc on TOWER")]
+    assert events == [("playing", 1, "Spotify playlist abc on STUDIO")]
     assert [(c[0], c[1]) for c in fake.api()][-4:] == [
         ("PUT", "/me/player/volume"), ("PUT", "/me/player/play"), ("GET", "/me/player"), ("GET", "/me/player")]
     assert fake.api()[-3][2] == {"context_uri": "spotify:playlist:abc"}
-    assert all(c[2]["device_id"] == "dev-tower" for c in fake.api() if c[1] == "/me/player/volume")
+    assert all(c[2]["device_id"] == "dev-studio" for c in fake.api() if c[1] == "/me/player/volume")
     b.close()
 
 
