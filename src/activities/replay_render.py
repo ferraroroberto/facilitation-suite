@@ -72,7 +72,9 @@ def _stage_copy(folder: Path, out: Path, item_ids: list[str], root: Path) -> Pat
     css = library_theme_css(load_config(), theme)
     if css:
         themes = outside_code(themes_dir(AppConfig(session_root=str(root / "sessions"))))
+        # security-exempt: below a temp folder made for this run
         themes.mkdir(parents=True, exist_ok=True)
+        # security-exempt: below a temp folder made for this run
         (themes / f"{theme[len(THEME_PREFIX):]}.css").write_text(css, encoding="utf-8")
     windows = {}
     for item_id in item_ids:
