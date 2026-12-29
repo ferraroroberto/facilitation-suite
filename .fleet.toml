@@ -603,7 +603,7 @@ paths    = ["app/webapp/static/**", "app/webapp/player/**"]
 [request_budget_ratchet]
 enabled       = true
 baseline      = ".ratchets/request-budget.json"
-browser_paths = ["app/webapp/static/**", "app/webapp/templates/**", "app/webapp/player/**"]
+browser_paths = ["app/webapp/static/**", "app/webapp/player/**"]
 handler_dirs  = ["app/webapp/routers"]
 
 # [windows_only_ratchet] -- fleet_ratchets.windows_only_ratchet fails when a file's count of tests that

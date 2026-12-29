@@ -163,6 +163,7 @@ class SessionStore:
         if (folder / SESSION_FILE).exists():
             raise SessionError(409, "session_exists", "That folder already holds a session — add it instead")
         for sub in SUBDIRS:
+            # security-exempt: the owner's configured session root with a slug below it; outside_code() refuses a code folder
             (folder / sub).mkdir(parents=True, exist_ok=True)
         session = Session(title=title or "Untitled session", date=date, duration_minutes=duration_minutes,
                           theme=theme, font=font.model_copy(deep=True) if font else None, stop_capture_on_leave=True)

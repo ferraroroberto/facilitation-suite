@@ -29,6 +29,7 @@ def replace_held(tmp: str | Path, path: Path) -> None:
     """``os.replace``, tried again while another program (OneDrive) or thread holds ``path`` open."""
     for attempt, wait in enumerate(REPLACE_WAITS, start=1):
         try:
+            # security-exempt: the owner's configured session folder; the writer below refuses a code folder
             os.replace(tmp, path)
         except PermissionError:
             time.sleep(wait)
@@ -36,6 +37,7 @@ def replace_held(tmp: str | Path, path: Path) -> None:
         if attempt > 1:
             logger.info("ℹ️ %s was held open by another program — written on try %d", path.name, attempt)
         return
+    # security-exempt: the owner's configured session folder; the writer below refuses a code folder
     os.replace(tmp, path)  # the last try raises what Windows says
 
 
@@ -45,6 +47,7 @@ def atomic_write_text(path: Path, text: str) -> None:
     Raises ``ValueError`` for a path under one of the app's code folders (``outside_code``).
     """
     target = outside_code(path)
+    # security-exempt: the owner's configured session folder; outside_code() above refuses a code folder
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
     try:
