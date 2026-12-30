@@ -8,7 +8,16 @@ from typing import Any
 
 import pytest
 
-from src.activities.registry import DATA_DIR, PARSERS_DIR, STAGE_DIR, editors, parser, preview, report_for, result_for
+from src.activities.registry import (
+    DATA_DIR,
+    PARSERS_DIR,
+    STAGE_DIR,
+    editors,
+    parser,
+    preview,
+    report_for,
+    result_for,
+)
 from src.room.controls import PollError, clean_value, control_of, fields
 from tests.conftest import REPO_ROOT
 

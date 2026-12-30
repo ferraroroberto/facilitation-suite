@@ -140,6 +140,7 @@ function drawPins(layer, groups, vb, width, height, names, onClick) {
     if (!el) {
       el = document.createElement('button');
       el.type = 'button';
+      el.dataset.track = 'stage.map-pin';
       el.className = 'mp-pin mp-enter';
       el.dataset.key = g.key;
       el.dataset.side = 'right';
