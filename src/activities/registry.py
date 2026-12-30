@@ -1,16 +1,17 @@
-"""Activity plug-ins: one folder per type under ``src/activities/<type>/``.
+"""Activity plug-ins: one folder name per type, in each of three places.
 
-A plug-in folder holds ``editor.json`` (label, icon, the options the Plan
+A type has ``assets/activities/<type>/editor.json`` (label, icon, the options the Plan
 editor shows, their defaults; ``"needs_question": false`` for a type that
-shows no question, so readiness does not ask for one), ``parse.py`` (chat message →
-contribution, contributions → result) and ``stage.js`` / ``stage.css`` (render
-the result on the stage). ``parse.py`` may also say how its result
+shows no question, so readiness does not ask for one) beside its parser's data files,
+``src/activities/<type>/parse.py`` (chat message →
+contribution, contributions → result) and ``app/webapp/static/activities/<type>/`` with
+``stage.js`` / ``stage.css`` (render the result on the stage). ``parse.py`` may also say how its result
 reads after the session: ``report(result)`` (the Results tab's summary line,
 top list and PDF tile) and ``value(parsed)`` (one answer's parsed value in the
 Excel report); both fall back to something generic. ``counted(text, parsed, result)``
 says which result entries an answer counts towards (the offline replay). A phone's later answer
 replaces its earlier one; a type that collects several per phone names them with ``slot(message)``
-(only the same slot is replaced). Adding a type = adding a folder; nothing else enumerates types.
+(only the same slot is replaced). Adding a type = adding those folders; nothing else enumerates types.
 """
 
 from __future__ import annotations
@@ -24,17 +25,20 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Optional
 
+from src.configuration.config import PROJECT_ROOT
 from src.room.model import ROOM_SOURCE
 
 logger = logging.getLogger(__name__)
 
-ACTIVITIES_DIR = Path(__file__).resolve().parent
+PARSERS_DIR = Path(__file__).resolve().parent
+DATA_DIR = PROJECT_ROOT / "assets" / "activities"  # editor.json and what a parser reads
+STAGE_DIR = PROJECT_ROOT / "app" / "webapp" / "static" / "activities"  # what the browser loads
 
 
 @lru_cache(maxsize=1)
 def editors() -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
-    for f in sorted(ACTIVITIES_DIR.glob("*/editor.json")):
+    for f in sorted(DATA_DIR.glob("*/editor.json")):
         try:
             spec = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -45,7 +49,7 @@ def editors() -> dict[str, dict[str, Any]]:
             continue
         spec.setdefault("capture", True)
         spec.setdefault("needs_question", True)
-        spec["has_stage"] = (f.parent / "stage.js").is_file()
+        spec["has_stage"] = (STAGE_DIR / f.parent.name / "stage.js").is_file()
         out[spec["type"]] = spec
     return dict(sorted(out.items(), key=lambda kv: kv[1].get("order", 99)))
 
@@ -64,7 +68,7 @@ def parser(activity_type: str) -> Optional[ModuleType]:
     """The type's ``parse.py`` (``parse(message, options)`` + ``aggregate(contributions, options)``)."""
     if activity_type not in editors():
         return None
-    path = ACTIVITIES_DIR / activity_type / "parse.py"
+    path = PARSERS_DIR / activity_type / "parse.py"
     if not path.is_file():
         return None
     spec = importlib.util.spec_from_file_location(f"fs_activity_{activity_type}", path)

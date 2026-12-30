@@ -13,7 +13,7 @@ The shape is `webapp-tray` (`.fleet.toml`): a FastAPI web app with a pystray tra
 | `tests/` | hermetic unit tests, plus `tests/e2e/` (Playwright against a disposable instance) |
 | `docs/` | durable reference, one page per feature |
 | `scripts/` | the gate (`verify-before-ship.ps1`), the vendored ratchets, their gate wrappers and the runner they share (`ratchet_gate.py`), and one-off tools |
-| `assets/` | the tray icon, the Stream Deck icon and `assets/themes/`, the stage themes: stylesheets picked by name from a session (the stage follows the session theme, not the fleet design), stamped by the server with the same content hash as the webapp's static files and served at `/themes/` |
+| `assets/` | the tray icon, the Stream Deck icon, `assets/activities/<type>/` (each activity's `editor.json` and the data its parser reads) and `assets/themes/`, the stage themes: stylesheets picked by name from a session (the stage follows the session theme, not the fleet design), stamped by the server with the same content hash as the webapp's static files and served at `/themes/` |
 | `config/` | `config.sample.json`, the committed template; the live `config.json` next to it is gitignored |
 | `brand/` | the Lucide `presentation` master the icons are generated from |
 | `webapp/` | machine-local runtime folder: the HTTPS certificates and `cloudflared.yml`; only the template `cloudflared.sample.yml` is tracked, and the path is part of the tray's and the tunnel's config contract |
@@ -24,6 +24,7 @@ The shape is `webapp-tray` (`.fleet.toml`): a FastAPI web app with a pystray tra
 |---|---|
 | `app/webapp/` | the FastAPI server (`server.py`), the feature-block guard and wiring (`feature_gate.py`, `features_wiring.py`), the hardening headers both listeners send (`security_headers.py`), the named thread pools for blocking work (`route_pools.py`: a slow call fills only its own kind's pool, never the event loop's shared default one), `routers/`, and `static/` (the Sessions/Plan/Groups/Results page, `/presenter`, `/stage`, `/remote`) |
 | `app/webapp/static/js/` | ES modules, no bundler; `views/` holds one module per tab |
+| `app/webapp/static/activities/<type>/` | each activity's stage renderer (`stage.js`), style (`stage.css`) and images, served at `/activities/<type>/` |
 | `app/webapp/static/_vendored/` | fleet UI components copied byte-for-byte from project-scaffolding; never edited here (see `.fleet.toml [vendored]`) |
 | `app/webapp/player/` | the public quiz player on `127.0.0.1:8451`, serving only `/play*`; it mounts nothing from the main app, so what is public stays this folder; its `server.py` makes it a surface package, which the `webapp-tray` shape accepts as a home |
 | `app/tray/` | the pystray tray that owns the server; `single_instance.py` and `watchdog.py` are vendored |
@@ -40,7 +41,7 @@ The shape is `webapp-tray` (`.fleet.toml`): a FastAPI web app with a pystray tra
 | `chat/` | the chat reader (Zoom through MSAA, Teams and Meet through UI Automation) and answer parsing |
 | `copilot/` | the live copilot: audio capture, chunking, the hub client, the hint and drift pipeline, the rolling summary pipeline and call caps, and the service that composes them |
 | `activities/` | the activity registry and the answer handling the plug-ins share |
-| `activities/<type>/` | one folder per activity plug-in (word cloud, scale, map, cards, feed, choice, stars, NPS, number, the score board, the prediction and asked-or-warned questions, the Join slide, quiz screens): editor definition, parser, stage renderer, served to the stage at `/activities/<type>/` |
+| `activities/<type>/` | the parser (`parse.py`) of each activity plug-in that reads answers (word cloud, scale, map, cards, feed, choice, stars, NPS, number, the score board, the prediction and asked-or-warned questions); a type's editor definition is in `assets/activities/<type>/`, its stage renderer in `app/webapp/static/activities/<type>/` |
 | `groups/` | roster and shuffle |
 | `obs/` | obs-websocket scene switching |
 | `music/` | files and Spotify per item |

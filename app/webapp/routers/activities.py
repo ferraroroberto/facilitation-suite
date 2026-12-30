@@ -1,4 +1,4 @@
-"""The activity types the Plan editor can offer (one per ``src/activities/<type>/``)."""
+"""The activity types the Plan editor can offer (one per ``assets/activities/<type>/``)."""
 
 from __future__ import annotations
 

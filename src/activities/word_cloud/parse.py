@@ -43,12 +43,12 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import Counter
-from pathlib import Path
 from typing import Any, Optional
 
+from src.configuration.config import PROJECT_ROOT
 from src.core.text import fold
 
-HERE = Path(__file__).resolve().parent
+DATA = PROJECT_ROOT / "assets" / "activities" / "word_cloud"
 FILLER = re.compile(r"^(?:(?:ja|je|ji|ha|he|jo)+h?|lol+|xd+|jaj+|hah+|mm+|eh+|ok+|okay)$")
 TOKEN = re.compile(r"[\w'’-]+", re.UNICODE)
 SPACES = re.compile(r"\s+")
@@ -65,7 +65,7 @@ def _stopwords(which: str) -> frozenset[str]:
     langs = {"es": ["es"], "en": ["en"], "both": ["es", "en"]}.get(which, [])
     words: set[str] = set()
     for lang in langs:
-        path = HERE / f"stopwords_{lang}.txt"
+        path = DATA / f"stopwords_{lang}.txt"
         words |= {fold(w.strip()) for w in path.read_text(encoding="utf-8").split() if w.strip()}
     return frozenset(words)
 

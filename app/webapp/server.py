@@ -85,7 +85,7 @@ from app.webapp.routers import (
     wrapup,
 )
 from app.webapp.security_headers import SecurityHeaders
-from src.activities.registry import ACTIVITIES_DIR
+from src.activities.registry import STAGE_DIR as ACTIVITY_STAGE_DIR
 from src.build_info import build_identity
 from src.chat.hub import ChatHub
 from src.chat.process import ReaderProcess
@@ -129,7 +129,7 @@ logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 THEMES_DIR = Path(__file__).resolve().parents[2] / "assets" / "themes"
 BUILD = build_identity()
-ASSETS = AssetVersions({"/static": STATIC_DIR, "/themes": THEMES_DIR, "/activities": ACTIVITIES_DIR})
+ASSETS = AssetVersions({"/static": STATIC_DIR, "/themes": THEMES_DIR, "/activities": ACTIVITY_STAGE_DIR})
 # An overlay started only for Settings' sample stops this long after it, unless Copilot is on by then.
 OVERLAY_SAMPLE_KEEP_S = 60
 OVERLAY_WATCH_S = 15  # how often a dead overlay is noticed while Copilot is on and wants it

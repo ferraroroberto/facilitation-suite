@@ -434,7 +434,7 @@ timeout_s    = 1500
 commands     = [
     [
         "bash", "-c",
-        "! git ls-files | grep -E '\\.(xlsx|pptx|docx|wav)$|(^|/)(session|aliases)\\.yaml$|(^|/)(playbook|notes)\\.md$|(^|/)(chat|events|quiz|room|forms|transcript|hints|recorder-transcript)\\.jsonl$|(^|/)recorder-summary\\.json$|^sessions\\.local\\.yaml$|^config/config\\.json|^data/|^\\.env$' | grep -vE '^tests/fixtures/|^src/activities/map/aliases\\.yaml$'",
+        "! git ls-files | grep -E '\\.(xlsx|pptx|docx|wav)$|(^|/)(session|aliases)\\.yaml$|(^|/)(playbook|notes)\\.md$|(^|/)(chat|events|quiz|room|forms|transcript|hints|recorder-transcript)\\.jsonl$|(^|/)recorder-summary\\.json$|^sessions\\.local\\.yaml$|^config/config\\.json|^data/|^\\.env$' | grep -vE '^tests/fixtures/|^assets/activities/map/aliases\\.yaml$'",
     ],
     ["python", "-m", "compileall", "-q", "app", "src", "scripts", "tests"],
     ["python", "-m", "ruff", "check", "."],
@@ -536,6 +536,10 @@ prefix = "docs/"
 [[e2e.rule]]
 tier   = "none"
 prefix = "brand/"
+# The app reads the activity editors and parser data at run time.
+[[e2e.rule]]
+tier   = "full"
+prefix = "assets/activities/"
 [[e2e.rule]]
 tier   = "none"
 prefix = "assets/"
@@ -787,8 +791,8 @@ reason = "every size outside 16/18/20/24 is on the projector stage or in the pre
 
 [[design.accepted]]
 check  = "dark-track-fill"
-target = "src/activities/choice/stage.css"
-detail = "3 rule(s) whose background is not statically resolvable, so not measured against the dark card (1 measured): src/activities/choice/stage.css:12 .stage-canvas .ch-track; src/activities/prediction/stage.css:15 .stage-canvas .pr-track; src/activities/stars/stage.css:11 .stage-canvas .stv-track"
+target = "app/webapp/static/activities/choice/stage.css"
+detail = "3 rule(s) whose background is not statically resolvable, so not measured against the dark card (1 measured): app/webapp/static/activities/choice/stage.css:12 .stage-canvas .ch-track; app/webapp/static/activities/prediction/stage.css:15 .stage-canvas .pr-track; app/webapp/static/activities/stars/stage.css:11 .stage-canvas .stv-track"
 reason = "checked by hand: all three tracks are on the projector stage, which follows the session theme (light, --st-bg #f2f2f2) and has no dark palette or card, so there is no dark card for them to read as a hole in"
 
 # The detail names the sites, so this accepts the one line that holds the marks and nothing else: a
@@ -863,8 +867,8 @@ reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and 
 
 [[design.accepted]]
 check  = "palette-role"
-target = "src/activities/quiz/stage.css"
-detail = "colour variables off the palette (design.md Colors): --qz: var(--st-quiz-1, #cf222e) (light) at src/activities/quiz/stage.css:22; --qz: var(--st-quiz-2, #0969da) (light) at src/activities/quiz/stage.css:23; --qz: var(--st-quiz-3, #9a6700) (light) at src/activities/quiz/stage.css:24; --qz: var(--st-quiz-4, #1a7f37) (light) at src/activities/quiz/stage.css:25; --block: var(--st-podium-1, #c9a227) (light) at src/activities/quiz/stage.css:285; --block: var(--st-podium-2, #8e969e) (light) at src/activities/quiz/stage.css:286; --block: var(--st-podium-3, #b0703c) (light) at src/activities/quiz/stage.css:287"
+target = "app/webapp/static/activities/quiz/stage.css"
+detail = "colour variables off the palette (design.md Colors): --qz: var(--st-quiz-1, #cf222e) (light) at app/webapp/static/activities/quiz/stage.css:22; --qz: var(--st-quiz-2, #0969da) (light) at app/webapp/static/activities/quiz/stage.css:23; --qz: var(--st-quiz-3, #9a6700) (light) at app/webapp/static/activities/quiz/stage.css:24; --qz: var(--st-quiz-4, #1a7f37) (light) at app/webapp/static/activities/quiz/stage.css:25; --block: var(--st-podium-1, #c9a227) (light) at app/webapp/static/activities/quiz/stage.css:285; --block: var(--st-podium-2, #8e969e) (light) at app/webapp/static/activities/quiz/stage.css:286; --block: var(--st-podium-3, #b0703c) (light) at app/webapp/static/activities/quiz/stage.css:287"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
@@ -875,62 +879,62 @@ reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and 
 
 [[design.accepted]]
 check  = "shadow-layer"
-target = "src/activities/cards/stage.css"
-detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .cd-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) } at src/activities/cards/stage.css:8"
+target = "app/webapp/static/activities/cards/stage.css"
+detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .cd-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) } at app/webapp/static/activities/cards/stage.css:8"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "shadow-layer"
-target = "src/activities/form/stage.css"
-detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .fm .rj-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18) } at src/activities/form/stage.css:5"
+target = "app/webapp/static/activities/form/stage.css"
+detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .fm .rj-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18) } at app/webapp/static/activities/form/stage.css:5"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "shadow-layer"
-target = "src/activities/map/stage.css"
-detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .mp-pop { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18) } at src/activities/map/stage.css:101"
+target = "app/webapp/static/activities/map/stage.css"
+detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .mp-pop { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18) } at app/webapp/static/activities/map/stage.css:101"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "shadow-layer"
-target = "src/activities/quiz/stage.css"
-detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .qz-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12) } at src/activities/quiz/stage.css:41"
+target = "app/webapp/static/activities/quiz/stage.css"
+detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .qz-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12) } at app/webapp/static/activities/quiz/stage.css:41"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "shadow-layer"
-target = "src/activities/room_join/stage.css"
-detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .rj-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18) } at src/activities/room_join/stage.css:12"
+target = "app/webapp/static/activities/room_join/stage.css"
+detail = "shadows off the floating layers (design.md Elevation & Depth): a shadow that is not a shadow token: .stage-canvas .rj-qr { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18) } at app/webapp/static/activities/room_join/stage.css:12"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "tint-mix"
-target = "src/activities/choice/stage.css"
-detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .ch-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at src/activities/choice/stage.css:12"
+target = "app/webapp/static/activities/choice/stage.css"
+detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .ch-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at app/webapp/static/activities/choice/stage.css:12"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "tint-mix"
-target = "src/activities/lane_report/stage.css"
-detail = "tints off the spec's strengths (design.md Colors): a tint whose strength cannot be read: .stage-canvas .lr-cell { background: color-mix(in srgb, var(--st-c3) calc(var(--share, 0) * 50% + } at src/activities/lane_report/stage.css:8"
+target = "app/webapp/static/activities/lane_report/stage.css"
+detail = "tints off the spec's strengths (design.md Colors): a tint whose strength cannot be read: .stage-canvas .lr-cell { background: color-mix(in srgb, var(--st-c3) calc(var(--share, 0) * 50% + } at app/webapp/static/activities/lane_report/stage.css:8"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "tint-mix"
-target = "src/activities/map/stage.css"
-detail = "tints off the spec's strengths (design.md Colors): a 22% tint on a hairline that takes 16% or 24% or 28%: .stage-canvas .mp-dot { box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-c1) 22%, transparent), } at src/activities/map/stage.css:35"
+target = "app/webapp/static/activities/map/stage.css"
+detail = "tints off the spec's strengths (design.md Colors): a 22% tint on a hairline that takes 16% or 24% or 28%: .stage-canvas .mp-dot { box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-c1) 22%, transparent), } at app/webapp/static/activities/map/stage.css:35"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "tint-mix"
-target = "src/activities/prediction/stage.css"
-detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .pr-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at src/activities/prediction/stage.css:15"
+target = "app/webapp/static/activities/prediction/stage.css"
+detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .pr-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at app/webapp/static/activities/prediction/stage.css:15"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "tint-mix"
-target = "src/activities/stars/stage.css"
-detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .stv-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at src/activities/stars/stage.css:11"
+target = "app/webapp/static/activities/stars/stage.css"
+detail = "tints off the spec's strengths (design.md Colors): a 15% tint on a fill that takes 16%: .stage-canvas .stv-track { background: color-mix(in srgb, var(--st-muted) 15%, transparent) } at app/webapp/static/activities/stars/stage.css:11"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
@@ -947,92 +951,92 @@ reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and 
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/cards/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .cd-card { border-radius: 22px } at src/activities/cards/stage.css:7"
+target = "app/webapp/static/activities/cards/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .cd-card { border-radius: 22px } at app/webapp/static/activities/cards/stage.css:7"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/choice/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .ch-track { border-radius: 15px } at src/activities/choice/stage.css:12; a corner that is not a radius token: .stage-canvas .ch-fill { border-radius: 15px } at src/activities/choice/stage.css:14"
+target = "app/webapp/static/activities/choice/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .ch-track { border-radius: 15px } at app/webapp/static/activities/choice/stage.css:12; a corner that is not a radius token: .stage-canvas .ch-fill { border-radius: 15px } at app/webapp/static/activities/choice/stage.css:14"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/feed/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .fd-bubble { border-radius: 28px } at src/activities/feed/stage.css:9"
+target = "app/webapp/static/activities/feed/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .fd-bubble { border-radius: 28px } at app/webapp/static/activities/feed/stage.css:9"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/form/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .fm .rj-qr { border-radius: 24px } at src/activities/form/stage.css:5"
+target = "app/webapp/static/activities/form/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .fm .rj-qr { border-radius: 24px } at app/webapp/static/activities/form/stage.css:5"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/groups_reveal/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .gr-room { border-radius: 20px } at src/activities/groups_reveal/stage.css:6; a corner that is not a radius token: .stage-canvas .gr-n { border-radius: 12px } at src/activities/groups_reveal/stage.css:9"
+target = "app/webapp/static/activities/groups_reveal/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .gr-room { border-radius: 20px } at app/webapp/static/activities/groups_reveal/stage.css:6; a corner that is not a radius token: .stage-canvas .gr-n { border-radius: 12px } at app/webapp/static/activities/groups_reveal/stage.css:9"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/lane_report/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .lr-cell { border-radius: 20px } at src/activities/lane_report/stage.css:7"
+target = "app/webapp/static/activities/lane_report/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .lr-cell { border-radius: 20px } at app/webapp/static/activities/lane_report/stage.css:7"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/map/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .mp-area { border-radius: 18px } at src/activities/map/stage.css:3; a corner that is not a radius token: .stage-canvas .mp-label { border-radius: 9999px } at src/activities/map/stage.css:41; a corner that is not a radius token: .stage-canvas .mp-inset { border-radius: 18px } at src/activities/map/stage.css:80; a corner that is not a radius token: .stage-canvas .mp-pop { border-radius: 16px } at src/activities/map/stage.css:98; a corner that is not a radius token: .stage-canvas .mp-top { border-radius: 20px } at src/activities/map/stage.css:111"
+target = "app/webapp/static/activities/map/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .mp-area { border-radius: 18px } at app/webapp/static/activities/map/stage.css:3; a corner that is not a radius token: .stage-canvas .mp-label { border-radius: 9999px } at app/webapp/static/activities/map/stage.css:41; a corner that is not a radius token: .stage-canvas .mp-inset { border-radius: 18px } at app/webapp/static/activities/map/stage.css:80; a corner that is not a radius token: .stage-canvas .mp-pop { border-radius: 16px } at app/webapp/static/activities/map/stage.css:98; a corner that is not a radius token: .stage-canvas .mp-top { border-radius: 20px } at app/webapp/static/activities/map/stage.css:111"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/nps/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .nps-bar { border-radius: 45px } at src/activities/nps/stage.css:8"
+target = "app/webapp/static/activities/nps/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .nps-bar { border-radius: 45px } at app/webapp/static/activities/nps/stage.css:8"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/number/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .nm-fill { border-radius: 16px 16px 4px 4px } at src/activities/number/stage.css:11"
+target = "app/webapp/static/activities/number/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .nm-fill { border-radius: 16px 16px 4px 4px } at app/webapp/static/activities/number/stage.css:11"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/prediction/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .pr-track { border-radius: 15px } at src/activities/prediction/stage.css:15; a corner that is not a radius token: .stage-canvas .pr-fill { border-radius: 15px } at src/activities/prediction/stage.css:16"
+target = "app/webapp/static/activities/prediction/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .pr-track { border-radius: 15px } at app/webapp/static/activities/prediction/stage.css:15; a corner that is not a radius token: .stage-canvas .pr-fill { border-radius: 15px } at app/webapp/static/activities/prediction/stage.css:16"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/quiz/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .qz-qr { border-radius: 24px } at src/activities/quiz/stage.css:39; a corner that is not a radius token: .stage-canvas .qz-note { border-radius: 18px } at src/activities/quiz/stage.css:66; a corner that is not a radius token: .stage-canvas .qz-player { border-radius: 9999px } at src/activities/quiz/stage.css:91; a corner that is not a radius token: .stage-canvas .qz-chip { border-radius: 9999px } at src/activities/quiz/stage.css:116; a corner that is not a radius token: .stage-canvas .qz-tile { border-radius: 20px } at src/activities/quiz/stage.css:151; a corner that is not a radius token: .stage-canvas .qz-mark { border-radius: 9999px } at src/activities/quiz/stage.css:178; a corner that is not a radius token: .stage-canvas .qz-bar-fill { border-radius: 16px 16px 0 0 } at src/activities/quiz/stage.css:222; a corner that is not a radius token: .stage-canvas .qz-row { border-radius: 20px } at src/activities/quiz/stage.css:262; a corner that is not a radius token: .stage-canvas .qz-block { border-radius: 20px 20px 0 0 } at src/activities/quiz/stage.css:309"
+target = "app/webapp/static/activities/quiz/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .qz-qr { border-radius: 24px } at app/webapp/static/activities/quiz/stage.css:39; a corner that is not a radius token: .stage-canvas .qz-note { border-radius: 18px } at app/webapp/static/activities/quiz/stage.css:66; a corner that is not a radius token: .stage-canvas .qz-player { border-radius: 9999px } at app/webapp/static/activities/quiz/stage.css:91; a corner that is not a radius token: .stage-canvas .qz-chip { border-radius: 9999px } at app/webapp/static/activities/quiz/stage.css:116; a corner that is not a radius token: .stage-canvas .qz-tile { border-radius: 20px } at app/webapp/static/activities/quiz/stage.css:151; a corner that is not a radius token: .stage-canvas .qz-mark { border-radius: 9999px } at app/webapp/static/activities/quiz/stage.css:178; a corner that is not a radius token: .stage-canvas .qz-bar-fill { border-radius: 16px 16px 0 0 } at app/webapp/static/activities/quiz/stage.css:222; a corner that is not a radius token: .stage-canvas .qz-row { border-radius: 20px } at app/webapp/static/activities/quiz/stage.css:262; a corner that is not a radius token: .stage-canvas .qz-block { border-radius: 20px 20px 0 0 } at app/webapp/static/activities/quiz/stage.css:309"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/room_join/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .rj-qr { border-radius: 24px } at src/activities/room_join/stage.css:10"
+target = "app/webapp/static/activities/room_join/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .rj-qr { border-radius: 24px } at app/webapp/static/activities/room_join/stage.css:10"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/scale/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .sc-fill { border-radius: 22px 22px 6px 6px } at src/activities/scale/stage.css:12"
+target = "app/webapp/static/activities/scale/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .sc-fill { border-radius: 22px 22px 6px 6px } at app/webapp/static/activities/scale/stage.css:12"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/score_board/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .sb-key { border-radius: 6px } at src/activities/score_board/stage.css:4; a corner that is not a radius token: .stage-canvas .sb-fill { border-radius: 8px 8px 0 0 } at src/activities/score_board/stage.css:17"
+target = "app/webapp/static/activities/score_board/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .sb-key { border-radius: 6px } at app/webapp/static/activities/score_board/stage.css:4; a corner that is not a radius token: .stage-canvas .sb-fill { border-radius: 8px 8px 0 0 } at app/webapp/static/activities/score_board/stage.css:17"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 [[design.accepted]]
 check  = "radius-role"
-target = "src/activities/stars/stage.css"
-detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .stv-track { border-radius: 20px } at src/activities/stars/stage.css:11; a corner that is not a radius token: .stage-canvas .stv-fill { border-radius: 20px } at src/activities/stars/stage.css:12"
+target = "app/webapp/static/activities/stars/stage.css"
+detail = "corners off their role's token (design.md Shapes): a corner that is not a radius token: .stage-canvas .stv-track { border-radius: 20px } at app/webapp/static/activities/stars/stage.css:11; a corner that is not a radius token: .stage-canvas .stv-fill { border-radius: 20px } at app/webapp/static/activities/stars/stage.css:12"
 reason = "the projected stage: a 1920x1080 canvas with its own theme, sized and coloured to be read across a room, not the app's interface"
 
 

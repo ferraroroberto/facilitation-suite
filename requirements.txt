@@ -39,7 +39,7 @@ ruff>=0.17.1
 # brand_gen). The generated PNG/ICO assets are committed.
 resvg-py>=0.1
 # Map data build only (scripts/build/build_geo.py -> country names from Unicode CLDR).
-# The generated files under src/activities/map/ are committed.
+# The generated files under assets/activities/map/ and app/webapp/static/activities/map/ are committed.
 babel>=2.14
 
 # The gate's ratchets (stdlib only, Python 3.11+); an update edits the version in this one line.
