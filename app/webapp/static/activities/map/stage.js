@@ -140,6 +140,7 @@ function drawPins(layer, groups, vb, width, height, names, onClick) {
     if (!el) {
       el = document.createElement('button');
       el.type = 'button';
+      el.dataset.track = 'stage.map-pin';
       el.className = 'mp-pin mp-enter';
       el.dataset.key = g.key;
       el.dataset.side = 'right';
@@ -242,6 +243,7 @@ export function render(body, result, ctx) {
     const area = body.querySelector('.mp-area');
     area.addEventListener('click', () => area.querySelectorAll('.mp-pop').forEach((p) => p.remove()));
     loadWorld().then((paths) => {
+      // security-exempt: the app's own committed world.svg, fetched from this origin
       body.querySelectorAll('.mp-land').forEach((svg) => { svg.innerHTML = paths; });
     });
     // The area's size can settle after the first draw (fonts, the question's

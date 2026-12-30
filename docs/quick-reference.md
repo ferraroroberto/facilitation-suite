@@ -55,7 +55,7 @@ None of it is tracked by git, so an update keeps all of it.
 | You changed | Do |
 |---|---|
 | anything under `app/` or `src/` | `.\tray.bat --restart` |
-| `.js` or `.css` under `app/webapp/static/`, `assets/themes/` or `src/activities/` | `.\tray.bat --restart`: they are stamped with one hash taken at startup and cached under it, so a reload alone shows the old file |
+| `.js` or `.css` under `app/webapp/static/` or `assets/themes/` | `.\tray.bat --restart`: they are stamped with one hash taken at startup and cached under it, so a reload alone shows the old file |
 | `requirements.txt` (a pull can do this) | `.\setup.bat`, then `.\tray.bat --restart` |
 | `config/config.json` by hand | `.\tray.bat --restart`; a change made in the app's Settings applies without one |
 | the public quiz link switched on in Settings | `.\tray.bat --restart`; the tunnel itself starts only once it is switched on ([Quiz player](activities/quiz-player.md)) |

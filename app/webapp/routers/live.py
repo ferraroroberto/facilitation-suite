@@ -15,7 +15,7 @@ from app.webapp.assets import versioned_response
 from app.webapp.auth import require_authenticated_socket
 from app.webapp.errors import AppError
 from app.webapp.route_pools import SESSION_WORK, run_on
-from src.activities.registry import ACTIVITIES_DIR, editors
+from src.activities.registry import STAGE_DIR, editors
 from src.core.errors import DomainError
 from src.files.library import library_theme_css
 from src.live.actions import run_action
@@ -98,7 +98,7 @@ def plugin_asset(request: Request, activity_type: str, name: str) -> Response:
     cached like the static assets (``app/webapp/assets.py``); the map's ``world.svg`` revalidates."""
     if name not in PLUGIN_ASSETS or activity_type not in editors():
         raise AppError(404, "not_found", "No such plug-in file")
-    path = ACTIVITIES_DIR / activity_type / name
+    path = STAGE_DIR / activity_type / name
     if not path.is_file():
         raise AppError(404, "not_found", "No such plug-in file")
     if path.suffix in (".js", ".css"):

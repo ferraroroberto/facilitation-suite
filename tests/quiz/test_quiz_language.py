@@ -1,4 +1,4 @@
-"""The quiz's audience-facing words (#91): the stage (``src/activities/quiz/stage.js`` →
+"""The quiz's audience-facing words (#91): the stage (``app/webapp/static/activities/quiz/stage.js`` →
 ``WORDS``) and the phone (``app/webapp/player/static/play/play-words.js`` → ``TEXT``, read by
 ``play.js``, plus the ``data-t*``
 keys of ``app/webapp/player/play.html``) each keep one table per session language. Both languages
@@ -14,7 +14,7 @@ import pytest
 
 from tests.conftest import REPO_ROOT
 
-STAGE = REPO_ROOT / "src" / "activities" / "quiz" / "stage.js"
+STAGE = REPO_ROOT / "app" / "webapp" / "static" / "activities" / "quiz" / "stage.js"
 PHONE = REPO_ROOT / "app" / "webapp" / "player" / "static" / "play" / "play.js"
 PHONE_WORDS = PHONE.with_name("play-words.js")
 PAGE = REPO_ROOT / "app" / "webapp" / "player" / "play.html"

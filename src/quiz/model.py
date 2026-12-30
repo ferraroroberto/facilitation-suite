@@ -1,6 +1,6 @@
 """The quiz item format — the contract every later quiz step builds on.
 
-Three activity types, one plug-in folder each under ``src/activities/``:
+Three activity types, one plug-in folder each under ``assets/activities/``:
 
 - ``quiz_lobby`` (no capture) starts a game. Options: ``title`` (the quiz's
   name), ``accept_chat`` (answers typed in the Zoom chat count too)
@@ -13,7 +13,7 @@ Three activity types, one plug-in folder each under ``src/activities/``:
   ``TIME_LIMITS``) and ``points`` (one of ``POINTS``).
 - ``quiz_podium`` (no capture) ends the game.
 
-``src/activities/quiz/editor.json`` offers the same choices; a unit test keeps
+``assets/activities/quiz/editor.json`` offers the same choices; a unit test keeps
 the two in step.
 """
 

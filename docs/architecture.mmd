@@ -65,7 +65,7 @@ flowchart LR
   capture -->|coalesced push| pushlatch["src/live/push_latch.py<br/>PushLatch · PushState · advance"]
   quizsvc --> pushlatch
   capture --> reg
-  reg --> parsers[("src/activities/&lt;type&gt;/parse.py · stage.js")]
+  reg --> parsers[("src/activities/&lt;type&gt;/parse.py<br/>app/webapp/static/activities/&lt;type&gt;/stage.js")]
   capture --> capfiles[("live/captures.json · captures/&lt;item&gt;.json + .png")]
   capture -.->|spawns| freeze["src/live/freeze.py<br/>headless /stage?freeze="]
   replay["src/activities/replay.py (CLI, offline)<br/>recorded live/ → result · compare · --render"] --> chatfile
@@ -73,7 +73,7 @@ flowchart LR
   replay --> reg
   replay -.->|--render: disposable server| freeze
   parsers -->|map| geo["src/geo/gazetteer.py<br/>offline GeoNames · aliases · suggest"]
-  geo --> geodata[("src/activities/map/cities.tsv.gz · countries.json · world.svg")]
+  geo --> geodata[("assets/activities/map/cities.tsv.gz · countries.json · world.svg")]
   buildgeo["scripts/build/build_geo.py (network, once)"] -.-> geodata
   appv --> groupsr["routers/groups.py<br/>roster · presence · shuffle · Zoom CSV · reveal"]
   groupsr --> roster["src/groups/roster.py<br/>roster.xlsx · groups.yaml · Zoom text/CSV"]
@@ -137,7 +137,7 @@ flowchart LR
   stage --> themes
   actr --> reg["src/activities/registry.py"]
   model --> reg
-  reg --> plug[("src/activities/&lt;type&gt;/editor.json")]
+  reg --> plug[("assets/activities/&lt;type&gt;/editor.json")]
   slidesr --> importer["src/importer/service.py<br/>ImportJob · plan build · re-import"]
   importer -->|job state| jobstate["src/importer/job_state.py<br/>ImportState · advance · is_active"]
   importer -->|child process| com["src/importer/pptx_com.py<br/>PowerPoint COM export"]

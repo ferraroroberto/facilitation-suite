@@ -1,4 +1,5 @@
-"""Build the map's offline data into ``src/activities/map/`` (committed output).
+"""Build the map's offline data (committed output): the gazetteer into
+``assets/activities/map/``, ``world.svg`` into ``app/webapp/static/activities/map/``.
 
     .venv/Scripts/python.exe -m scripts.build.build_geo
 
@@ -36,7 +37,8 @@ from src.core.text import fold
 from src.safe_outbound import fetch as safe_fetch
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "src" / "activities" / "map"
+OUT = ROOT / "assets" / "activities" / "map"
+STAGE_OUT = ROOT / "app" / "webapp" / "static" / "activities" / "map"  # the browser loads world.svg
 CITIES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
 COUNTRIES_URL = "https://download.geonames.org/export/dump/countryInfo.txt"
 WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json"
@@ -55,10 +57,10 @@ def fetch(url: str) -> bytes:
     return resp.body
 
 
-def commit_artifact(name: str, data: bytes) -> None:
-    """Write one generated gazetteer file into ``OUT``, the committed folder the app ships and reads."""
-    # runtime-write-exempt: the gazetteer is a committed artefact under src/activities/map that this script regenerates by design
-    (OUT / name).write_bytes(data)
+def commit_artifact(name: str, data: bytes, out: Path = OUT) -> None:
+    """Write one generated map file into a committed folder the app ships and reads."""
+    # runtime-write-exempt: the gazetteer is a committed artefact under assets/ or app/webapp/static/ that this script regenerates by design
+    (out / name).write_bytes(data)
 
 
 def build_cities() -> dict[tuple[str, str], tuple[float, float, int]]:
@@ -174,8 +176,8 @@ def build_world() -> None:
            f'data-kx="{KX:.6f}" data-scale="{SVG_SCALE}">\n'
            "<!-- Country outlines: world-atlas countries-50m (Natural Earth, public domain). -->\n"
            f'<g class="land">{"".join(paths)}</g></svg>\n')
-    commit_artifact("world.svg", svg.encode("utf-8"))
-    print(f"✅ {len(paths)} countries → world.svg ({(OUT / 'world.svg').stat().st_size // 1024} KB)")
+    commit_artifact("world.svg", svg.encode("utf-8"), STAGE_OUT)
+    print(f"✅ {len(paths)} countries → world.svg ({(STAGE_OUT / 'world.svg').stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

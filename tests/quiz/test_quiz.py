@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from src.activities.registry import ACTIVITIES_DIR
+from src.activities.registry import DATA_DIR
 from src.live.plan import build_run
 from src.quiz.importer import build_items, import_kahoot, read_kahoot_xlsx
 from src.quiz.model import POINTS, TIME_LIMITS, QuizError, question_from_item
@@ -122,16 +122,16 @@ def test_a_quiz_item_edited_by_hand_is_checked(template: Path) -> None:
 
 
 def test_the_editor_offers_exactly_the_formats_choices() -> None:
-    quiz = json.loads((ACTIVITIES_DIR / "quiz" / "editor.json").read_text(encoding="utf-8"))
+    quiz = json.loads((DATA_DIR / "quiz" / "editor.json").read_text(encoding="utf-8"))
     opts = {o["key"]: o for o in quiz["options"]}
     assert list(opts) == ["answer_1", "answer_2", "answer_3", "answer_4", "correct", "time_limit", "points"]
     assert tuple(v for v, _ in opts["time_limit"]["choices"]) == TIME_LIMITS and opts["time_limit"]["default"] == 20
     assert tuple(v for v, _ in opts["points"]["choices"]) == POINTS and opts["points"]["default"] == "standard"
-    lobby = json.loads((ACTIVITIES_DIR / "quiz_lobby" / "editor.json").read_text(encoding="utf-8"))
+    lobby = json.loads((DATA_DIR / "quiz_lobby" / "editor.json").read_text(encoding="utf-8"))
     assert quiz["capture"] is False  # answers go to the game engine (#51), not a chat capture window
     assert lobby["capture"] is False
     assert [o["key"] for o in lobby["options"]] == ["title", "accept_chat", "close_when_all_answered"]
-    podium = json.loads((ACTIVITIES_DIR / "quiz_podium" / "editor.json").read_text(encoding="utf-8"))
+    podium = json.loads((DATA_DIR / "quiz_podium" / "editor.json").read_text(encoding="utf-8"))
     assert podium["capture"] is False
 
 

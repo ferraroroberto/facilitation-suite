@@ -8,8 +8,18 @@ from typing import Any
 
 import pytest
 
-from src.activities.registry import ACTIVITIES_DIR, editors, parser, preview, report_for, result_for
+from src.activities.registry import (
+    DATA_DIR,
+    PARSERS_DIR,
+    STAGE_DIR,
+    editors,
+    parser,
+    preview,
+    report_for,
+    result_for,
+)
 from src.room.controls import PollError, clean_value, control_of, fields
+from tests.conftest import REPO_ROOT
 
 PREDICTION = {"id": "p4", "kind": "activity", "type": "prediction", "capture": True, "options": {"step": 4}}
 LANES = {"id": "l4", "kind": "activity", "type": "lane_report", "capture": True, "options": {"step": 4}}
@@ -93,15 +103,15 @@ def test_the_lane_control_sends_one_line_and_refuses_a_missing_lane() -> None:
 def test_nothing_in_either_type_names_a_control_step() -> None:
     """Which step is the control is revealed in the room: no option, label, sample or result key carries it."""
     for kind in ("prediction", "lane_report"):
-        folder = ACTIVITIES_DIR / kind
-        text = "".join(p.read_text(encoding="utf-8") for p in folder.iterdir() if p.is_file()).lower()
+        files = [p for root in (PARSERS_DIR, DATA_DIR, STAGE_DIR) for p in (root / kind).iterdir() if p.is_file()]
+        text = "".join(p.read_text(encoding="utf-8") for p in files).lower()
         assert "control" not in text.replace("phone control", "").replace("src/room/controls.py", ""), kind
         assert {o["key"] for o in editors()[kind]["options"]} <= {"step", "choices"}
         assert "control" not in json.dumps(result_for(kind, {"step": 4}, []))
 
 
 def test_the_phone_has_words_for_every_lane_reason_in_both_languages() -> None:
-    code = (ACTIVITIES_DIR.parent.parent / "app" / "webapp" / "player" / "static" / "play" / "play-words.js").read_text(encoding="utf-8")
+    code = (REPO_ROOT / "app" / "webapp" / "player" / "static" / "play" / "play-words.js").read_text(encoding="utf-8")
     mod = parser("lane_report")
     for key in mod.REASONS:
         assert code.count(f"      {key}: ") == 2, key
