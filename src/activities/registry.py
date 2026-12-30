@@ -71,6 +71,7 @@ def parser(activity_type: str) -> Optional[ModuleType]:
     path = PARSERS_DIR / activity_type / "parse.py"
     if not path.is_file():
         return None
+    # security-exempt: activity_type passed the editors() check above, a fixed set of committed folders
     spec = importlib.util.spec_from_file_location(f"fs_activity_{activity_type}", path)
     if spec is None or spec.loader is None:
         return None
