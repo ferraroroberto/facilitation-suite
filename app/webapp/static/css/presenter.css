@@ -92,7 +92,7 @@
   font-family: var(--mono);
   font-size: var(--font-caption);
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-code);
   border: 1px solid currentColor;
   opacity: 0.85;
 }
@@ -159,7 +159,7 @@
 
 /* The keys popover under the top bar. */
 .p-keys { position: fixed; top: 64px; right: var(--gap); z-index: 20; width: 300px; display: grid; gap: var(--space-sm);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+  box-shadow: var(--shadow); /* shadow-layer-exempt: the keys popover */ }
 .p-keylist { margin: 0; display: grid; gap: 6px; }
 .p-keylist div { display: flex; gap: var(--space-sm); align-items: center; }
 .p-keylist dt { width: 120px; flex: none; }
@@ -175,7 +175,7 @@
 .p-sec-left { color: var(--muted); }
 .p-sec-left b { color: var(--ink); font-family: var(--mono); }
 .p-sec-left b.over { color: var(--danger-text); }
-.p-bar { height: 8px; border-radius: 9999px; background: var(--neutral-soft); overflow: hidden; }
+.p-bar { height: 8px; border-radius: var(--radius-pill); background: var(--neutral-soft); overflow: hidden; }
 .p-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .p-bar span.over { background: var(--danger); }
 .p-clock-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -248,7 +248,7 @@
   .p-copilot { overflow: visible; }
   .p-cop-detail { position: absolute; z-index: 20; box-sizing: border-box; inset: 0; grid-column: 2 / 3; grid-row: 1 / -1;
     overflow: auto; padding: var(--space-md); border: 1px solid var(--line);
-    border-radius: var(--radius); background: var(--card); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+    border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); /* shadow-layer-exempt: a popover over the Next column */ }
   .p-timing, .p-music { flex: none; }
   .p-item { flex: 0 1 auto; min-height: 160px; }
   .p-now .p-body, .p-next .p-body { flex: 1; }

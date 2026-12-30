@@ -33,7 +33,7 @@ export function isThemeLettering(f) {
 }
 
 /** The pill's text on a fill: white while it holds 3:1 (large text), else the dark ink — src/sessions/theme.py `timer_ink`. */
-const timerInk = (fill) => (contrastRatio(fill, 'rgb(255, 255, 255)') >= 3 ? '#ffffff' : '#1f1f1f');
+const timerInk = (fill) => (contrastRatio(fill, 'rgb(255, 255, 255)') >= 3 ? '#ffffff' : '#1f1f1f'); // js-color-literal-exempt: the stage theme's two inks, compared as numbers
 
 /** WCAG contrast ratio of a #rrggbb text colour on a CSS `rgb(r, g, b)` background, or null if unreadable. */
 export function contrastRatio(hex, bg) {
