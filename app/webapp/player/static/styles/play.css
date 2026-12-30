@@ -4,11 +4,11 @@
 :root {
   /* The four answers: colour AND shape (triangle, diamond, circle, square). Fleet status and
      accent hues, each ≥ 4.5:1 against the white glyph in both themes. The stage uses the same order. */
-  --answer-1: #cf222e;
-  --answer-2: #0969da;
-  --answer-3: #9a6700;
-  --answer-4: #1a7f37;
-  --answer-ink: #ffffff;
+  --answer-1: #cf222e; /* palette-role-exempt: the answer colours on the projected stage, the same in both themes */
+  --answer-2: #0969da; /* palette-role-exempt: the answer colours on the projected stage, the same in both themes */
+  --answer-3: #9a6700; /* palette-role-exempt: the answer colours on the projected stage, the same in both themes */
+  --answer-4: #1a7f37; /* palette-role-exempt: the answer colours on the projected stage, the same in both themes */
+  --answer-ink: #ffffff; /* palette-role-exempt: the answer colours on the projected stage, the same in both themes */
 }
 
 * { box-sizing: border-box; }

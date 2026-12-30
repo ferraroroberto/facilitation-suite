@@ -67,9 +67,11 @@ const READ = {
 export const ITEM_KEY = { size: 'size_px', slide_size: 'size_px', caps: 'caps', family: 'family', bg: 'bg' };
 
 /** The default theme's stage background (assets/themes/default.css): where a colour picker starts while none is set. */
+// js-color-literal-exempt: the stage theme's colour as a picker's start value
 export const THEME_BG = '#f2f2f2';
 
 /** The background presets: value ('' = the theme's) and label. */
+// js-color-literal-exempt: the colours a person picks for the stage, saved as they are
 export const BG_PRESETS = [['', 'Theme'], ['#000000', 'Black'], ['#ffffff', 'White']];
 
 /** The ink a background asks for: 'dark' (light ink — assets/themes/default.css → [data-tone="dark"]) when light ink reads better on it than the theme's dark ink, else ''. */

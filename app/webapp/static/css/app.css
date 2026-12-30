@@ -85,10 +85,8 @@ body {
 
 .overline {
   margin: 0;
-  font-size: var(--font-caption);
+  font-size: var(--font-body-sm);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 .muted { color: var(--muted); }
@@ -231,7 +229,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li > p { margin: 0; }
 .prose a { color: var(--accent-text); }
-.prose code { font-family: var(--mono); font-size: 0.875em; padding: 1px 6px; border-radius: 6px; background: var(--neutral-soft); }
+.prose code { font-family: var(--mono); font-size: 0.875em; padding: 1px 6px; border-radius: var(--radius-code); background: var(--neutral-soft); }
 .prose pre { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); overflow-x: auto; }
 .prose pre code { padding: 0; background: none; font-size: 13px; line-height: 1.5; }
 .prose blockquote { padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
@@ -317,7 +315,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
   gap: 6px;
   min-height: var(--row-md);
   padding: 4px 6px 4px 8px;
-  background: color-mix(in srgb, var(--muted) 9%, var(--card));
+  background: color-mix(in srgb, var(--muted) 10%, var(--card));
   border-top: 1px solid var(--line-muted);
 }
 .sec-row:first-child { border-top: 0; }
@@ -380,7 +378,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
   width: 60px;
   height: 34px;
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--card-off);
   object-fit: cover;
@@ -528,12 +526,12 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 }
 .review-row + .review-row { border-top: 1px solid var(--line-muted); }
 .review-row.declined .review-thumbs, .review-row.declined .review-text { opacity: 0.45; }
-.review-pill { justify-self: start; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--card-off); color: var(--muted); }
+.review-pill { justify-self: start; padding: 3px 12px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; background: var(--card-off); color: var(--muted); }
 .review-pill.modified { background: var(--attention-soft); color: var(--attention-text); }
 .review-pill.new { background: var(--accent-soft); color: var(--accent-text); }
 .review-pill.removed { background: var(--danger-soft); color: var(--danger-text); }
 .review-thumbs { display: flex; align-items: center; gap: 8px; }
-.review-thumb { width: 112px; height: 63px; border-radius: 6px; border: 1px solid var(--line); background: var(--card-off); object-fit: cover; display: block; }
+.review-thumb { width: 112px; height: 63px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-off); object-fit: cover; display: block; }
 .review-arrow { color: var(--muted); }
 .review-text { display: grid; min-width: 0; }
 .review-text .row-title, .review-text .row-meta { white-space: normal; }
@@ -608,7 +606,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .pdf-card { display: grid; gap: var(--space-sm); }
 .pdf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-sm); }
 .pdf-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.pdf-tile { flex: none; width: 96px; height: 54px; border-radius: 6px; border: 1px solid var(--line); background: var(--card-off); object-fit: cover; }
+.pdf-tile { flex: none; width: 96px; height: 54px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-off); object-fit: cover; }
 .pdf-tile.live, .pdf-tile.appendix {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 6px;
   font: inherit; font-size: 11px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow: hidden;
