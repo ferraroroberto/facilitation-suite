@@ -605,7 +605,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .quiz-question > p { margin: 0; }
 .pdf-card { display: grid; gap: var(--space-sm); }
 .pdf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-sm); }
-.pdf-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.pdf-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .pdf-tile { flex: none; width: 96px; height: 54px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card-off); object-fit: cover; }
 .pdf-tile.live, .pdf-tile.appendix {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 6px;
