@@ -145,14 +145,13 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
    the .hit-target ::before, so it is a real 44px field (the spec's own filter height) with its 1px control-border
    boundary. The vendored .input-native / .select-native are restated here (app.css loads after them); never edit
    the vendored files. The vendored fields draw their own control-border ring inside that 44px box. */
-.input:not(textarea), .input-native, .select-native, .sec-min input { height: var(--hit-min); }
+.input:not(textarea), .input-native, .select-native { height: var(--hit-min); }
 
 /* ---- dialogs ------------------------------------------------------------- */
 
 .dialog-hint { margin: -6px 0 6px; font-size: var(--font-body-sm); color: var(--muted); }
+.row-control-group + .dialog-hint { margin-top: var(--space-xs); }
 .dialog-message { margin: 0 0 var(--space-md); color: var(--ink); }
-.detail-card .row .input-native[type="datetime-local"],
-.detail-card .row .input-native[type="number"] { min-width: 55%; }
 .dialog-confirm { width: 100%; }
 /* ---- Sessions ------------------------------------------------------------ */
 
@@ -252,21 +251,17 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .stage-canvas.font-sample { position: relative; padding: 18px 24px; }
 .stage-canvas.font-sample .st-question { font-size: calc(var(--st-title-size, 72px) * 0.889); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .font-path { margin: 0 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The lettering editor's rows that hold no field: their control ends where the values end. */
+.settings-row > .inline-controls, .settings-row > .font-color { margin-left: auto; }
 .font-rows { display: grid; gap: var(--space-sm); margin: var(--space-sm) 0; }
-.font-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
-.font-row .inline-controls .select-native { flex: 1; min-width: 0; }
-.font-row .inline-controls .button-surface, .font-row .inline-controls .button-tint { white-space: nowrap; }
-.font-row.font-stroke { grid-template-columns: 120px minmax(0, 1fr) 56px; }
-@media (max-width: 520px) {
-  .font-row { grid-template-columns: 88px minmax(0, 1fr); }
-  .font-row.font-stroke { grid-template-columns: 88px minmax(0, 1fr) 48px; }
-}
+.role-row { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: var(--space-sm); }
+@media (max-width: 720px) { .role-row { grid-template-columns: 1fr; } }
+.settings-row:has([data-contrast]) > .inline-controls { flex-wrap: wrap; justify-content: flex-end; }
+.font-stroke output { flex: none; }
 .font-stroke input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .font-stroke output { width: 56px; text-align: right; }
 .font-color { flex: none; width: 56px; height: 44px; padding: 2px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--input-bg); cursor: pointer; }
-.font-row .inline-controls:has([data-contrast]) { flex-wrap: wrap; }
 [data-contrast] { white-space: normal; }
-.font-size-input { width: 80px; }
 .font-note { margin: var(--space-sm) 0 0; }
 .font-group { margin: var(--space-md) 0 0; font-size: var(--font-label); font-weight: 600; color: var(--muted); }
 .font-sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 14px; }
@@ -276,17 +271,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .stage-canvas.font-sample .st-pill svg { width: 18px; height: 18px; }
 .font-sample-words { font-family: var(--st-font); -webkit-text-stroke: var(--st-font-stroke) currentColor; paint-order: stroke fill; font-weight: var(--st-font-weight); font-size: 44px; color: var(--st-c3); white-space: nowrap; }
 @media (max-width: 520px) { .font-sample-words { font-size: 32px; } }
-.role-row { display: grid; grid-template-columns: minmax(120px, 1fr) auto auto; align-items: center; gap: var(--space-sm); }
-.role-rows { display: grid; gap: var(--space-sm); }
-.ed-control .role-row { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr); }
-.ed-control .role-row .select-native { min-width: 0; width: 100%; }
-@media (max-width: 720px) { .role-row, .ed-control .role-row { grid-template-columns: 1fr; } }
 .go-row a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; min-height: 56px; }
 
 /* ---- import dialog ------------------------------------------------------- */
-.pick-row { display: flex; gap: var(--space-sm); min-width: 55%; flex: 1; }
-.pick-row .input-native { flex: 1; min-width: 0; }
-.pick-row .button-surface { flex: none; }
 .import-progress { margin: var(--space-sm) 0 var(--space-md); }
 .import-progress .bar { height: 8px; border-radius: var(--radius-pill); background: var(--neutral-soft); overflow: hidden; }
 .import-progress .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
@@ -323,7 +310,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
    the dark one). On an accent-soft selected row the secondary text takes --ink, as design.md sets text on a tint in fg.
    The dark section band (muted mixed into the card, 4.14:1) does the same; the light band already clears 4.5:1. */
 [data-theme="dark"] .sec-row .sec-meta,
-[data-theme="dark"] .sec-row .sec-min { color: var(--ink); }  /* not --muted on .sec-row: its band is mixed from it */
+[data-theme="dark"] .sec-row .sec-min { --muted: var(--ink); }  /* not --muted on .sec-row: its band is mixed from it */
 .session-row.selected,
 .item-row.selected,
 .result-row.selected { --muted: var(--ink); }
@@ -335,17 +322,10 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .sec-rename { margin-right: auto; }
 /* On a phone the section name needs the room (the pencil would cut "Welcome" to 6 letters); Rename stays in the row's kebab. */
 @media (max-width: 520px) { .sec-rename { display: none; } .sec-name { flex: 1; } }
-.sec-name { display: flex; align-items: center; color: var(--ink); min-height: var(--hit-min); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-name { display: block; line-height: var(--hit-min); color: var(--ink); min-height: var(--hit-min); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sec-meta { font-size: var(--font-body-sm); color: var(--muted); white-space: nowrap; }
-.sec-min { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-body-sm); color: var(--muted); }
-.sec-min input {
-  width: 64px;
-  padding: 0 8px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--card);
-  text-align: right;
-}
+/* The planned minutes: a borderless number in the section's own header row. */
+.sec-min.settings-row { flex: none; width: auto; min-height: var(--hit-min); gap: 0; padding: 0 var(--space-xs); border-radius: var(--radius-sm); --number-row-width: var(--hit-min); }
 .item-row {
   display: flex;
   align-items: center;
@@ -418,47 +398,55 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
   padding: 12px 0;
 }
 .ed-row + .ed-row { border-top: 1px solid var(--line-muted); }
-.ed-label { font-weight: 600; font-size: var(--font-label); }
-.ed-control { min-width: 0; display: grid; gap: 6px; }
+.ed-label { font-weight: 600; font-size: var(--font-body); }
+/* A field made of rows takes the full width under its label, so its rows line up with every other row. */
+.ed-row:not(.ed-field):has([data-row-surface]) { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.ed-row.ed-field { display: block; padding: var(--space-xs) 0; }
+.ed-field > .ed-control:empty { display: none; }
+.ed-field > .ed-control { padding-bottom: var(--space-sm); }
+.ed-control { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .ed-control > .input { width: 100%; }
+/* A field's row lines up with the labels beside the other controls; the fill reaches just past them. */
+.ed-card .row-control-group, .opt-list.row-control-group { border: 0; overflow: visible; --settings-pad: var(--space-sm); margin-inline: calc(-1 * var(--space-sm)); }
+.ed-control .row-control-group { margin-inline: calc(-1 * var(--space-sm)); }
+.ed-control > * > .row-control-group, .ed-control > .row-control-group { min-width: 0; }
 .ed-hint { margin: 0; font-size: var(--font-body-sm); color: var(--muted); }
 .ed-hint.warn { color: var(--attention-text); font-weight: 600; }
 .inline-controls { display: flex; align-items: center; gap: var(--space-sm); }
 .inline-controls .select-native { flex: 1; min-width: 0; }
-.size-input { width: 80px; }
 /* a slide size reads "PowerPoint" while it is empty */
-.size-input.slide-size-input, .font-size-input.slide-size-input { width: 128px; }
+.font-slide-size, .font-prop[data-prop="slide_size"] { --number-row-width: 11ch; }
+.row-control-input.invalid { color: var(--danger-text); }
 /* An item's font rows: which layer each value comes from (dashed and dimmed = inherited, accent = its own) */
-.font-props { display: grid; gap: var(--space-sm); }
-.font-prop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
-.font-prop-label { flex: 0 0 64px; color: var(--muted); }
-.font-prop .select-native { flex: 1 1 200px; min-width: 0; }
-.font-prop .src-inherited { border-style: dashed; color: var(--muted); }
-.font-prop .src-own { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.font-props { display: grid; grid-template-columns: minmax(0, 1fr); --settings-pad: var(--space-sm); margin-inline: calc(-1 * var(--space-sm)); }
+.font-prop-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: 0 var(--settings-pad) var(--space-xs); }
+/* Where a value comes from reads as the row's hint, not a second value. */
+.font-prop-source .src-chip { padding: 0; border: 0; background: none; color: var(--muted); font-weight: 400; }
 .font-prop-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
 .font-prop-actions .button-ghost, .global-diff .button-ghost { white-space: nowrap; }
 .src-chip { white-space: normal; }
-.global-diff .inline-controls { flex-wrap: wrap; }
+.global-diff { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-sm); padding: var(--space-xs) var(--settings-pad, 16px); }
 .switch-line { display: flex; align-items: center; gap: 10px; min-height: 36px; }
-.opt-list { display: grid; gap: 8px; }
-.opt-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); align-items: center; }
-.opt-line .input, .opt-line .select-native { width: 100%; }
+.opt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.row-control-group.opt-list, .row-control-group.timer-grid { gap: 0; }
+.row-control-group > :is(.switch-line, .opt-line:not(.settings-row)), .row-control-group > .role-name { padding-inline: var(--settings-pad); }
+.role-name { margin: var(--space-sm) 0 0; }
+/* A long option name wraps: cut short, two of them can read the same. */
+.ed-card .settings-row > .settings-row-label { white-space: normal; padding-block: var(--space-xs); }
+.opt-line:not(.settings-row) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); align-items: center; }
 /* The Plan tab's form builder: one card per question, its tools on its head row. */
 .fb { display: contents; }
 .fb-list { display: grid; gap: var(--space-sm); }
 .fb-q { display: grid; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); }
 .fb-q-head { display: flex; align-items: center; gap: var(--space-sm); }
 .fb-q-n { flex: none; min-width: 24px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fb-q-type { flex: 1 1 auto; min-width: 0; }
-.fb-q-type .select-native { width: 100%; }
-.fb-q-tools { display: inline-flex; gap: 2px; }
-.fb-q > .input { width: 100%; }
+.fb-q-tools { display: inline-flex; gap: 2px; margin-left: auto; }
 .fb-tools { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
 .fb-library { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); }
 .fb-pick { width: 100%; height: auto; min-height: var(--row-sm); padding: var(--space-sm) var(--space-md); display: grid; justify-items: start; gap: 2px; text-align: left; }
 .timer-box, .music-box { display: grid; gap: 8px; }
-.timer-grid { display: grid; gap: 8px; }
-.dur-input { width: 90px; font-family: var(--mono); }
+.timer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.dur-input { font-family: var(--mono); }
 .music-src[hidden] { display: none; }
 .music-src { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .music-src .button-surface { padding: 0 12px; }
@@ -563,9 +551,8 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .diff-row { padding-left: 0; padding-right: 0; align-items: flex-start; }
 .diff-row .row-title, .diff-row .row-meta { white-space: normal; }
 .diff-row .button-tint, .diff-row .button-surface { flex: none; min-height: 44px; padding: 0 16px; }
-.merge-manual { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
-.merge-manual .select-native { flex: 1 1 140px; min-width: 0; }
-.merge-manual .button-tint { min-height: 44px; padding: 0 16px; }
+.merge-manual { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; }
+.merge-manual .button-tint { justify-self: end; min-height: 44px; padding: 0 16px; }
 .result-row:hover { background: var(--card-off); }
 .result-row.selected { background: var(--accent-soft); }
 .action-row-title .result-num { display: inline-block; }
@@ -689,11 +676,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .library-path { font-family: var(--mono); overflow-wrap: anywhere; }
 .defaults-font-card .font-rows, .defaults-font-card .font-group, .defaults-font-card .font-sample-host { margin-top: 0; margin-bottom: 0; }
 /* A session's own settings: its details inline, then its stage look against the defaults. */
-.session-settings-card .font-row .input { width: 100%; }
-.session-settings-card .font-row .input.dur-min { width: 96px; }
 .meta-control { display: grid; gap: 4px; min-width: 0; }
-.font-row:has(.meta-control) { align-items: start; }
-.font-row:has(.meta-control) > .small:first-child { padding-top: 9px; }
+.row-note { margin: var(--space-xs) 0 var(--space-sm); }
+.session-settings-card .card-head + .row-control-group { margin-top: var(--space-sm); }
 .settings-sub {
   display: flex;
   flex-wrap: wrap;

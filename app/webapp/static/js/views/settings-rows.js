@@ -4,6 +4,7 @@
 // The component's README is the markup contract; nothing here restyles it.
 
 import { icon } from '/static/_vendored/shell/icons/icons.js';
+import { bindNumberRow } from '/static/_vendored/controls/row-control/number-row.js';
 import { switchEl, setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { esc } from '/static/js/ui.js';
 
@@ -66,7 +67,7 @@ export function setRowValue(row, value, tone) {
 export function selectRow({ glyph, label, optionsHtml, aria, track }) {
   // untracked-control-exempt: `select.dataset.track` below gives it the constant id each caller passes
   const picker = `<select class="settings-row-select" aria-label="${esc(aria)}">${optionsHtml}</select>`;
-  const row = el('label', 'settings-row', `${lead(glyph)}${labelHtml(label)}${picker}${chevron('chevron-down')}`);
+  const row = el('label', 'settings-row row-control', `${lead(glyph)}${labelHtml(label)}${picker}${chevron('chevron-down')}`);
   const select = row.querySelector('select');
   select.dataset.track = track;
   return { row, select };
@@ -85,14 +86,16 @@ export function toggleRow({ glyph, label, hint, on, track, onToggle }) {
 }
 
 /** A row with a number field and its unit after it; `onCommit(number)` runs on a change (blur or Enter). */
-export function numberRow({ glyph, label, value, unit, min, max, step = '1', aria, track, onCommit }) {
-  const row = el('label', 'settings-row', `${lead(glyph)}${labelHtml(label)}` +
-    `<span class="settings-row-number"><input class="settings-row-input" type="number" inputmode="decimal" ` +
-    `min="${min}" max="${max}" step="${step}" value="${esc(value)}" aria-label="${esc(aria)}">` +
-    `<span class="settings-row-unit">${esc(unit)}</span></span>`);
+export function numberRow({ glyph, label, value, unit, min, max, decimal = false, aria, track, onCommit }) {
+  const errorId = `${track.replace(/\./g, '-')}-error`;
+  const row = el('label', 'settings-row row-control', `${lead(glyph)}${labelHtml(label)}` +
+    `<span class="settings-row-number"><input class="settings-row-input" type="text" inputmode="${decimal ? 'decimal' : 'numeric'}" ` +
+    `data-min="${min}" data-max="${max}" value="${esc(value)}" aria-label="${esc(aria)}" aria-describedby="${errorId}">` +
+    `<span class="settings-row-unit">${esc(unit)}</span></span>${chevron('pencil')}` +
+    `<span class="row-control-error" id="${errorId}" role="alert" hidden></span>`);
   const input = row.querySelector('input');
   input.dataset.track = track;
-  input.addEventListener('change', () => onCommit(input.valueAsNumber, input));
+  bindNumberRow(input, onCommit);
   return row;
 }
 

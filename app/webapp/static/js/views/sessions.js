@@ -8,6 +8,7 @@ import { emptyStateEl } from '/static/_vendored/surfaces/empty-state/empty-state
 import { api, esc, pageHead, setStatus, toast, fmtMinutes, switchRow } from '/static/js/ui.js';
 import { setSwitch } from '/static/_vendored/controls/switch/switch.js';
 import { formDialog, confirmDialog, rowMenus } from '/static/js/dialogs.js';
+import { opensPicker } from '/static/js/row-fields.js';
 import { importDialog } from '/static/js/importer.js';
 import { playbookCard } from '/static/js/views/playbook-card.js';
 import { analyzeCard } from '/static/js/views/analyze-card.js';
@@ -380,32 +381,45 @@ function localValue(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** A details field's row: its label, then the field and its trailing glyph, if it has one. */
+const fieldRowHtml = (label, field) => `<label class="settings-row row-control"><span class="settings-row-label">${label}</span>${field}</label>`;
+const groupHtml = (...rows) => `<div class="row-control-group" data-row-surface="edit">${rows.join('')}</div>`;
+const noteHtml = (text) => `<p class="small muted row-note">${text}</p>`;
+const pickerHtml = (attrs, choices, now) =>
+  // untracked-control-exempt: every caller of this builder passes its constant data-track in `attrs`
+  `<select class="settings-row-select" ${attrs}>` +
+  choices.map(([v, l]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+  `</select>${icon('chevron-down', 'settings-row-chevron')}`;
+
+/** The session's details: one row per field, each with its note under its group. */
+function detailsHtml(s) {
+  return groupHtml(
+    fieldRowHtml('Title', `<input class="row-control-input" data-meta="title" value="${esc(s.title)}" required aria-label="Title">`),
+    fieldRowHtml('Date and time', `<input class="row-control-input" type="datetime-local" data-meta="date" value="${esc(localValue(s.date))}" aria-label="Date and time">` +
+      icon('calendar-days', 'settings-row-chevron')),
+    fieldRowHtml('Duration', `<span class="settings-row-number"><input class="settings-row-input" type="text" inputmode="numeric" data-meta="duration_minutes" value="${esc(s.duration_minutes)}" aria-label="Duration in minutes">` +
+      `<span class="settings-row-unit">min</span></span>`),
+    fieldRowHtml('Stage language', pickerHtml('data-meta="language" data-track="sessions.language" aria-label="Language on the stage"', LANGUAGES, s.language || 'en'))) +
+    noteHtml('The language of the words the stage says by itself: the chat hint, default titles, breakout rooms, the quiz.') +
+    groupHtml(fieldRowHtml('Stage hint', `<input class="row-control-input" data-meta="chat_hint" value="${esc(s.chat_hint || '')}" placeholder="${esc(words(s.language).chat_hint)}" aria-label="Stage hint under activities">`)) +
+    noteHtml(`Under activities. Empty = the language's own: “${esc(words('en').chat_hint)}” · “${esc(words('es').chat_hint)}”.`) +
+    groupHtml(fieldRowHtml('People answer', pickerHtml('data-meta="answer_via" data-track="sessions.answer-via" aria-label="How people answer a poll"', ANSWER_VIA, s.answer_via || 'both'))) +
+    noteHtml("What a poll slide tells people. In the room: the QR code, link and PIN. In the chat: the chat hint. Both is today's behaviour.") +
+    `<div class="meta-control" data-capture-scope></div>`;
+}
+
 /** The card's markup: the details fields, the stage-look header, the theme select and the lettering editor. */
 function settingsHtml(s, look) {
   return (
     `<div class="card-head"><h3 class="card-title">${icon('sliders-horizontal')} Session settings</h3></div>` +
-    `<div class="font-rows">` +
-    `<label class="font-row"><span class="small">Title</span><input class="input" data-meta="title" value="${esc(s.title)}" required aria-label="Title"></label>` +
-    `<label class="font-row"><span class="small">Date and time</span><input class="input" type="datetime-local" data-meta="date" value="${esc(localValue(s.date))}" aria-label="Date and time"></label>` +
-    `<label class="font-row"><span class="small">Duration</span><span class="inline-controls"><input class="input dur-min" type="number" min="1" step="5" data-meta="duration_minutes" value="${esc(s.duration_minutes)}" aria-label="Duration in minutes"><span class="small muted">min</span></span></label>` +
-    `<label class="font-row"><span class="small">Stage language</span><span class="meta-control"><select class="select-native" data-meta="language" data-track="sessions.language" aria-label="Language on the stage">` +
-    LANGUAGES.map(([v, l]) => `<option value="${esc(v)}"${v === (s.language || 'en') ? ' selected' : ''}>${esc(l)}</option>`).join('') +
-    `</select><span class="small muted">The words the stage says by itself: the chat hint, default titles, breakout rooms, the quiz.</span></span></label>` +
-    `<label class="font-row"><span class="small">Stage hint</span><span class="meta-control"><input class="input" data-meta="chat_hint" value="${esc(s.chat_hint || '')}" placeholder="${esc(words(s.language).chat_hint)}" aria-label="Stage hint under activities">` +
-    `<span class="small muted">Under activities. Empty = the language's own: “${esc(words('en').chat_hint)}” · “${esc(words('es').chat_hint)}”.</span></span></label>` +
-    `<label class="font-row"><span class="small">People answer</span><span class="meta-control"><select class="select-native" data-meta="answer_via" data-track="sessions.answer-via" aria-label="How people answer a poll">` +
-    ANSWER_VIA.map(([v, l]) => `<option value="${esc(v)}"${v === (s.answer_via || 'both') ? ' selected' : ''}>${esc(l)}</option>`).join('') +
-    `</select><span class="small muted">What a poll slide tells people. In the room: the QR code, link and PIN. In the chat: the chat hint. Both is today's behaviour.</span></span></label>` +
-    `<div class="font-row"><span class="small">Capture scope</span><span class="meta-control" data-capture-scope></span></div>` +
-    `</div>` +
+    detailsHtml(s) +
     `<div class="settings-sub"><h4 class="settings-sub-title">${icon('type')} Stage look</h4>` +
     `<span class="chip ${look.uses_defaults ? 'ok' : ''}" data-look-state>${look.uses_defaults ? 'Using the default' : 'Overridden'}</span>` +
     (look.uses_defaults ? '' : `<button type="button" class="button-ghost" data-look-reset data-track="sessions.look-reset">${icon('rotate-ccw')} Reset all to defaults</button>`) +
     `<span class="card-head-meta" data-lettering>${esc(letteringLabel(s.font))}</span></div>` +
     `<p class="muted small">Two fonts: the <b>title font</b> for titles and questions, the <b>text font</b> for the rest. Below, each kind of text can take either, in capitals or as typed; an item can set its own in the Plan tab. The timer’s colours are at the end. New sessions start from Settings → Stage defaults.</p>` +
-    `<div class="font-rows"><label class="font-row"><span class="small">Colour set</span><select class="select-native" aria-label="Colour set" data-theme-select data-track="sessions.theme">` +
-    themeOptions(look.themes, s.theme) +
-    `</select></label></div>` +
+    groupHtml(fieldRowHtml('Colour set', `<select class="settings-row-select" aria-label="Colour set" data-theme-select data-track="sessions.theme">` +
+      themeOptions(look.themes, s.theme) + `</select>${icon('chevron-down', 'settings-row-chevron')}`)) +
     fontEditorHtml(s.font, { hint: hintOf(s), library: look.fonts, defaults: look.defaults }));
 }
 
@@ -515,6 +529,7 @@ function wireDetails(card, sid, s, saveSession, onDetails) {
       card.querySelector('.font-sample .st-hint').innerHTML = icon('message-square') + esc(hintOf(s));
     }
   };
+  opensPicker(field('date').closest('.row-control'), field('date'));
   Object.keys(readField).forEach((name) => {
     const el = field(name);
     if (el.tagName === 'SELECT') { el.addEventListener('change', () => commit(name)); return; }

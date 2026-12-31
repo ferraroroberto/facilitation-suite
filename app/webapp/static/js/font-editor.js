@@ -113,9 +113,9 @@ function globalDiff(font, defaults, prop) {
   if (!defaults) return '';
   const r = resolveFont({ font }, defaults, null, prop);
   if (r.source !== 'presentation') return '';
-  return `<div class="font-row global-diff" data-global-diff="${prop}"><span class="small"></span><span class="inline-controls">` +
+  return `<div class="global-diff" data-global-diff="${prop}">` +
     `<span class="chip">Differs from global (${esc(fontValueText(prop, r.global))})</span>` +
-    `<button type="button" class="button-ghost" data-reset-global="${prop}" data-track="font.reset-global">${icon('rotate-ccw')} Reset to global</button></span></div>`;
+    `<button type="button" class="button-ghost" data-reset-global="${prop}" data-track="font.reset-global">${icon('rotate-ccw')} Reset to global</button></div>`;
 }
 
 /** The stage themes as <option>s (a theme no longer on this PC stays, marked). */
@@ -130,6 +130,21 @@ function tabs({ track, label, attr, options, value }) {
   const item = ([v, l]) => `<button type="button" class="segmented-item" aria-pressed="${v === value}" data-track="${track}" ${attr}="${esc(String(v))}">${esc(l)}</button>`;
   return `<div class="segmented ed-tabs" role="group" aria-label="${esc(label)}">${options.map(item).join('')}</div>`;
 }
+
+/** A row of the editor: the label, then what it holds. */
+const row = (label, body, className = '') => `<div class="settings-row ${className}"><span class="settings-row-label">${label}</span>${body}</div>`;
+
+/** A picker row: the native select covers the row, its value muted beside the chevron. */
+const pickerRow = (label, attrs, options) => `<label class="settings-row row-control"><span class="settings-row-label">${label}</span>` +
+  // untracked-control-exempt: every caller of this builder passes its constant data-track in `attrs`
+  `<select class="settings-row-select" ${attrs}>${options}</select>${icon('chevron-down', 'settings-row-chevron')}</label>`;
+
+/** A size in stage px: text with a keypad, empty for the default. */
+const sizeRow = (label, attrs, value, className = '') => `<label class="settings-row row-control ${className}"><span class="settings-row-label">${label}</span>` +
+  `<span class="settings-row-number"><input class="settings-row-input" type="text" inputmode="numeric" ${attrs} value="${value || ''}">` +
+  `<span class="settings-row-unit">px</span></span></label>`;
+
+const GROUP = '<div class="row-control-group" data-row-surface="edit">';
 
 /**
  * The editor's markup: the sample (a small stage canvas) and the rows.
@@ -155,35 +170,31 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
     `<div class="st-body"><span class="font-sample-words">meetings · focus</span></div></div>` +
     `<div class="font-sample-row font-sample-timers">${TIMER_STATES.map(([key, label]) =>
       `<span class="st-pill ${key}">${icon('timer')}${esc(label)}</span>`).join('')}</div></div></div>` +
-    `<h4 class="font-group">Title font</h4><div class="font-rows">` +
-    `<label class="font-row"><span class="small">Font</span><span class="inline-controls"><select class="select-native" aria-label="Title font" data-title-family data-track="font.title-family">` +
-    STAGE_FONTS.map(([v, l]) => `<option value="${esc(v)}"${!file && v === f.family ? ' selected' : ''}>${esc(l)}</option>`).join('') +
-    library.map((l) => `<option value="${esc('file:' + l.path)}"${l.path === file ? ' selected' : ''}>Library · ${esc(l.name)}</option>`).join('') +
-    (file && !inLibrary ? `<option value="__file" selected>File · ${esc(fileName(file))}</option>` : '') +
-    `</select><button type="button" class="button-surface" data-font-pick data-track="font.pick-file">${icon('folder-open')} ${file ? 'Change file…' : 'Font file…'}</button></span></label>` +
+    `<h4 class="font-group">Title font</h4>${GROUP}` +
+    pickerRow('Font', 'aria-label="Title font" data-title-family data-track="font.title-family"',
+      STAGE_FONTS.map(([v, l]) => `<option value="${esc(v)}"${!file && v === f.family ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+      library.map((l) => `<option value="${esc('file:' + l.path)}"${l.path === file ? ' selected' : ''}>Library · ${esc(l.name)}</option>`).join('') +
+      (file && !inLibrary ? `<option value="__file" selected>File · ${esc(fileName(file))}</option>` : '')) +
+    `<button type="button" class="settings-row row-control row-control-add" data-font-pick data-track="font.pick-file">${icon('folder-open', 'settings-row-icon')}` +
+    `<span class="settings-row-label">${file ? 'Change file…' : 'Font file…'}</span></button>` +
     globalDiff(font, defaults, 'family') +
-    `<div class="font-row"><span class="small">Weight</span>${tabs({ track: 'font.title-weight', label: 'Title weight', attr: 'data-weight', options: [[400, 'Regular'], [700, 'Bold']], value: f.weight })}</div>` +
-    `<label class="font-row font-stroke"><span class="small">Line thickness</span>` +
+    row('Weight', tabs({ track: 'font.title-weight', label: 'Title weight', attr: 'data-weight', options: [[400, 'Regular'], [700, 'Bold']], value: f.weight })) +
+    `<label class="settings-row font-stroke"><span class="settings-row-label">Line thickness</span>` +
     `<input type="range" min="0" max="6" step="0.25" value="${stroke}" aria-label="Line thickness in stage px">` +
     `<output class="mono small">${stroke} px</output></label>` +
-    `<div class="font-row"><span class="small">Colour</span><span class="inline-controls">` +
-    `<input type="color" class="font-color" aria-label="Title colour" data-title-color value="${esc(color || '#1f1f1f')}">` +
-    `<button type="button" class="button-tint danger" data-title-color-reset data-track="font.color-reset"${color ? '' : ' disabled'}>Reset colour</button>` +
-    `<span class="small muted" data-contrast></span></span></div>` +
-    `<label class="font-row"><span class="small">Size</span><span class="inline-controls">` +
-    `<input type="number" class="input font-size-input" min="24" max="240" step="2" placeholder="72" value="${size || ''}" aria-label="Title size in stage px" data-title-size>` +
-    `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'size') +
-    `<label class="font-row"><span class="small">Slide size</span><span class="inline-controls">` +
-    `<input type="number" class="input font-size-input slide-size-input" min="12" max="240" step="2" placeholder="PowerPoint" value="${slideSize || ''}" aria-label="Slide title size in stage px" data-slide-size>` +
-    `<span class="small muted">px</span></span></label>` + globalDiff(font, defaults, 'slide_size') + `</div>` +
+    row('Colour', `<span class="inline-controls"><input type="color" class="font-color" aria-label="Title colour" data-title-color value="${esc(color || '#1f1f1f')}">` +
+      `<button type="button" class="button-tint danger" data-title-color-reset data-track="font.color-reset"${color ? '' : ' disabled'}>Reset colour</button>` +
+      `<span class="small muted" data-contrast></span></span>`) +
+    sizeRow('Size', 'placeholder="72" aria-label="Title size in stage px" data-title-size', size) + globalDiff(font, defaults, 'size') +
+    sizeRow('Slide size', 'placeholder="PowerPoint" aria-label="Slide title size in stage px" data-slide-size', slideSize, 'font-slide-size') +
+    globalDiff(font, defaults, 'slide_size') + `</div>` +
     `<p class="small muted font-note">Colour and size letter activity titles and questions; an empty size is 72. Imported slides keep their PowerPoint colour; a slide size draws each slide's title at that size exactly and scales its other text with it, empty keeps the PowerPoint sizes.</p>` +
     (file ? `<p class="mono small muted font-path" title="${esc(file)}">${esc(file)}</p>` : '') +
-    `<h4 class="font-group">Text font</h4><div class="font-rows">` +
-    `<label class="font-row"><span class="small">Font</span><select class="select-native" aria-label="Text font" data-text-family data-track="font.text-family">` +
-    TEXT_FONTS.map(([v, l]) => `<option value="${esc(v)}"${v === f.text_family ? ' selected' : ''}>${esc(l)}</option>`).join('') +
-    (f.text_family && !TEXT_FONTS.some(([v]) => v === f.text_family) ? `<option value="${esc(f.text_family)}" selected>${esc(f.text_family)}</option>` : '') +
-    `</select></label>` +
-    `<div class="font-row"><span class="small">Weight</span>${tabs({ track: 'font.text-weight', label: 'Text weight', attr: 'data-text-weight', options: [[400, 'Regular'], [700, 'Bold']], value: f.text_weight })}</div></div>` +
+    `<h4 class="font-group">Text font</h4>${GROUP}` +
+    pickerRow('Font', 'aria-label="Text font" data-text-family data-track="font.text-family"',
+      TEXT_FONTS.map(([v, l]) => `<option value="${esc(v)}"${v === f.text_family ? ' selected' : ''}>${esc(l)}</option>`).join('') +
+      (f.text_family && !TEXT_FONTS.some(([v]) => v === f.text_family) ? `<option value="${esc(f.text_family)}" selected>${esc(f.text_family)}</option>` : '')) +
+    row('Weight', tabs({ track: 'font.text-weight', label: 'Text weight', attr: 'data-text-weight', options: [[400, 'Regular'], [700, 'Bold']], value: f.text_weight })) + `</div>` +
     `<h4 class="font-group">Each kind of text</h4><div class="font-rows role-rows">` +
     ROLES.map((r) => {
       const now = sessionRole(f, r.key);
@@ -192,19 +203,17 @@ export function fontEditorHtml(font, { hint, sampleClass = '', library = [], def
         tabs({ track: 'font.role-caps', label: `${r.label}: capitals`, attr: 'data-role-caps', options: [['true', 'ALL CAPS'], ['false', 'As typed']], value: String(now.caps) }) + '</div>' +
         (r.key === 'title' ? globalDiff(font, defaults, 'caps') : '');  // a title's capitals are font.caps
     }).join('') + `</div>` +
-    `<h4 class="font-group">Background</h4><div class="font-rows">` +
-    `<div class="font-row"><span class="small">Colour</span><span class="inline-controls">` +
-    tabs({ track: 'font.bg-preset', label: 'Background preset', attr: 'data-bg-preset', options: BG_PRESETS, value: bg }) +
-    `<input type="color" class="font-color" aria-label="Background colour" data-bg-color data-track="font.bg-color" value="${esc(bg || THEME_BG)}"></span></div>` +
+    `<h4 class="font-group">Background</h4>${GROUP}` +
+    row('Colour', `<span class="inline-controls">` +
+      tabs({ track: 'font.bg-preset', label: 'Background preset', attr: 'data-bg-preset', options: BG_PRESETS, value: bg }) +
+      `<input type="color" class="font-color" aria-label="Background colour" data-bg-color data-track="font.bg-color" value="${esc(bg || THEME_BG)}"></span>`) +
     globalDiff(font, defaults, 'bg') + `</div>` +
     `<p class="small muted font-note">The stage background behind every item that does not set its own: the canvas, the bars around it in the /stage window and the area around the camera. A dark colour turns the text light. An item can set its own in the Plan tab.</p>` +
-    `<h4 class="font-group">Timer colours</h4><div class="font-rows">` +
-    TIMER_STATES.map(([key, label, theme]) =>
-      `<div class="font-row"><span class="small">${esc(label)}</span><span class="inline-controls">` +
-      `<input type="color" class="font-color" aria-label="Timer colour: ${esc(label.toLowerCase())}" data-timer-color="${key}" value="${esc(f[`timer_${key}`] || theme)}">` +
-      `</span></div>`).join('') +
-    `<div class="font-row"><span class="small"></span><span class="inline-controls"><button type="button" class="button-tint danger" data-timer-reset` +
-    `${TIMER_STATES.some(([key]) => f[`timer_${key}`]) ? '' : ' disabled'}>Reset colours</button></span></div></div>` +
+    `<h4 class="font-group">Timer colours</h4>${GROUP}` +
+    TIMER_STATES.map(([key, label, theme]) => row(esc(label),
+      `<input type="color" class="font-color" aria-label="Timer colour: ${esc(label.toLowerCase())}" data-timer-color="${key}" value="${esc(f[`timer_${key}`] || theme)}">`)).join('') +
+    row('', `<span class="inline-controls"><button type="button" class="button-tint danger" data-timer-reset` +
+      `${TIMER_STATES.some(([key]) => f[`timer_${key}`]) ? '' : ' disabled'}>Reset colours</button></span>`) + `</div>` +
     `<p class="small muted font-note">The stage timer — the pill on an activity or slide, the big clock on a break or breakout — takes the colour of its state: the pill as its fill, the clock as its text.</p>`;
 }
 

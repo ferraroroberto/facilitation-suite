@@ -5,6 +5,7 @@
 
 import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
+import { fieldRow, rowGroup } from '/static/js/row-fields.js';
 import { ROLES, TEXT_FONTS, sessionRole, fontName } from '/static/js/lettering.js';
 import { STAGE_FONTS, BG_PRESETS, THEME_BG, normalizeFamily, resolveFont, fontValueText, sourceLabel, itemCanHold, followPresentation, holdGlobal, ownLettering } from '/static/js/font-source.js';
 
@@ -48,6 +49,13 @@ function loadDefaults({ st, renderList, renderEditor }) {
 // ---------------------------------------------------------------- rows and controls
 
 export function field(label, control, extraClass = '') {
+  // a single picker or one-line input is a row of its own, with room under it for the caller's hints
+  if (control.matches('select, input')) {
+    const wrap = document.createElement('div');
+    wrap.className = `ed-row ed-field ${extraClass}`;
+    wrap.append(rowGroup(fieldRow(label, control)), Object.assign(document.createElement('div'), { className: 'ed-control' }));
+    return wrap;
+  }
   const row = document.createElement('div');
   row.className = 'ed-row ' + extraClass;
   const l = document.createElement('div');
@@ -82,10 +90,19 @@ export function segmentedChoice(options, value, onPick, label, { track }) {
 export function input(value, onChange, attrs = {}) {
   const el = document.createElement(attrs.textarea ? 'textarea' : 'input');
   el.className = 'input';
-  if (!attrs.textarea) el.type = attrs.type || 'text';
+  // a number is text with a keypad: type="number" changes its value on a wheel scroll
+  const number = attrs.type === 'number';
+  if (!attrs.textarea) el.type = number ? 'text' : attrs.type || 'text';
+  if (number) el.inputMode = attrs.step ? 'decimal' : 'numeric';
   el.value = value == null ? '' : value;
-  Object.entries(attrs).forEach(([k, v]) => { if (k !== 'textarea' && k !== 'type') el.setAttribute(k, v); });
-  el.addEventListener('input', () => onChange(el.value, el));
+  Object.entries(attrs).forEach(([k, v]) => { if (!['textarea', 'type', 'min', 'max', 'step'].includes(k)) el.setAttribute(k, v); });
+  el.addEventListener('input', () => {
+    if (!number) { onChange(el.value, el); return; }
+    const typed = el.value.trim().replace(',', '.');  // a phone keypad may offer a decimal comma
+    const ok = typed === '' || Number.isFinite(Number(typed));
+    el.setAttribute('aria-invalid', String(!ok));
+    if (ok) onChange(typed, el);
+  });
   return el;
 }
 
@@ -150,14 +167,18 @@ function fontField({ st, markDirty, updatePreview, renderList, renderEditor }, i
     renderList();
   };
   const reset = (change) => { change(); markDirty(); renderList(); renderEditor(); };
-  const prop = (key, name, control, ...after) => {
+  const prop = (key, name, control, { unit = null, after = [] } = {}) => {
     const row = document.createElement('div');
     row.className = 'font-prop';
     row.dataset.prop = key;
     const chip = document.createElement('span');
     const actions = document.createElement('span');
     actions.className = 'font-prop-actions';
-    row.append(Object.assign(document.createElement('span'), { className: 'font-prop-label small', textContent: name }), control, ...after, chip, actions);
+    const source = document.createElement('div');  // under the row, which the picker covers
+    source.className = 'font-prop-source';
+    source.append(chip, actions);
+    source.append(...after);  // a second control (the colour swatch) cannot share a row its picker covers
+    row.append(fieldRow(name, control, { unit }), source);
     const paint = () => {
       const r = resolveFont(st.session, defaults, it, key);
       const own = r.source === 'item';
@@ -181,13 +202,13 @@ function fontField({ st, markDirty, updatePreview, renderList, renderEditor }, i
     const r = resolveFont(st.session, defaults, it, 'size');
     const size = input(r.value, (v) => { const n = parseInt(v, 10); if (n >= 12 && n <= 240) set({ size_px: n }); }, { type: 'number', min: '12', max: '240', 'aria-label': 'Font size in stage px (1920 wide)' });
     size.classList.add('size-input');
-    prop('size', 'Size', size, Object.assign(document.createElement('span'), { className: 'muted small', textContent: 'px' }));
+    prop('size', 'Size', size, { unit: 'px' });
   } else {
     // a slide's title size: empty while it follows sizes from PowerPoint; its other text scales with it
     const size = input(resolveFont(st.session, defaults, it, 'slide_size').value || '', (v) => { const n = parseInt(v, 10); if (n >= 12 && n <= 240) set({ size_px: n }); },
       { type: 'number', min: '12', max: '240', placeholder: 'PowerPoint', 'aria-label': 'Slide title size in stage px (1920 wide)' });
     size.classList.add('size-input', 'slide-size-input');
-    prop('slide_size', 'Size', size, Object.assign(document.createElement('span'), { className: 'muted small', textContent: 'px' }));
+    prop('slide_size', 'Size', size, { unit: 'px' });
   }
   const capsValue = font.caps === true ? 'caps' : font.caps === false ? 'typed' : '';
   prop('caps', 'Capitals', selectField('Capitals',
@@ -203,9 +224,10 @@ function fontField({ st, markDirty, updatePreview, renderList, renderEditor }, i
   picker.dataset.track = 'plan.font-bg-color';
   picker.addEventListener('change', () => reset(() => { it.font = Object.assign(fontSeed(), it.font, { bg: picker.value }); }));
   prop('bg', 'Background', selectField('Background', bgOptions, ownBg,
-    (v) => (v ? set({ bg: v }) : reset(() => followPresentation(it, 'bg'))), { track: 'plan.font-bg' }), picker);
+    (v) => (v ? set({ bg: v }) : reset(() => followPresentation(it, 'bg'))), { track: 'plan.font-bg' }), { after: [picker] });
   paints.push(() => { picker.value = resolveFont(st.session, defaults, it, 'bg').value || THEME_BG; });
   paints.forEach((paint) => paint());
+  box.dataset.rowSurface = 'edit';
   return field(label, box);
 }
 
@@ -223,7 +245,8 @@ function letteringChip({ st }, it) {
  */
 function rolesField({ st, markDirty, updatePreview, renderList }, it, keys) {
   const wrap = document.createElement('div');
-  wrap.className = 'role-rows';
+  wrap.className = 'row-control-group';
+  wrap.dataset.rowSurface = 'edit';
   const own = (it.font || {}).roles || {};
   const setRole = (key, change) => {
     const f = Object.assign(fontSeed(), it.font);
@@ -242,19 +265,16 @@ function rolesField({ st, markDirty, updatePreview, renderList }, it, keys) {
     const role = ROLES.find((r) => r.key === key);
     const session = sessionRole(st.session.font, key);
     const mine = own[key] || {};
-    const row = document.createElement('div');
-    row.className = 'role-row';
-    row.dataset.role = key;
-    row.appendChild(Object.assign(document.createElement('span'), { className: 'small', textContent: role.label }));
     const fonts = [['', `As the session (${fontName(session.font)})`], ['title', 'Title font'], ['text', 'Text font'],
       ...TEXT_FONTS.filter(([v]) => v)];
     if (mine.font && !fonts.some(([v]) => v === mine.font)) fonts.push([mine.font, mine.font]);
-    row.appendChild(selectField(`${role.label}: font`, fonts, mine.font || '', (v) => setRole(key, { font: v }), { track: 'plan.role-font' }));
-    row.appendChild(selectField(`${role.label}: capitals`,
+    const font = selectField(`${role.label}: font`, fonts, mine.font || '', (v) => setRole(key, { font: v }), { track: 'plan.role-font' });
+    const caps = selectField(`${role.label}: capitals`,
       [['', `As the session (${session.caps ? 'ALL CAPS' : 'as typed'})`], ['caps', 'ALL CAPS'], ['typed', 'As typed']],
       mine.caps === true ? 'caps' : mine.caps === false ? 'typed' : '',
-      (v) => setRole(key, { caps: v === 'caps' ? true : v === 'typed' ? false : null }), { track: 'plan.role-caps' }));
-    wrap.appendChild(row);
+      (v) => setRole(key, { caps: v === 'caps' ? true : v === 'typed' ? false : null }), { track: 'plan.role-caps' });
+    const name = Object.assign(document.createElement('p'), { className: 'small muted role-name', textContent: role.label });
+    wrap.append(name, fieldRow('Font', font), fieldRow('Capitals', caps));
   });
   return field('Other text', wrap);
 }
@@ -296,16 +316,12 @@ function timerField({ markDirty, renderList, renderEditor }, it) {
       if (s != null && s >= 5) { t.seconds = s; markDirty(); }
     }, { 'aria-label': 'Timer duration (m:ss)', placeholder: '3:00' });
     dur.classList.add('dur-input');
-    wrap.querySelector('.switch-line').appendChild(dur);
-    const grid = document.createElement('div');
-    grid.className = 'timer-grid';
+    const grid = rowGroup(fieldRow('Duration (m:ss)', dur));
+    grid.classList.add('timer-grid');
     const sel = (label, map, value, onPick, skip = []) => {
       const options = Object.entries(map).filter(([k]) => !skip.includes(k));
       const s = selectField(label, options, value, (v) => { onPick(v); markDirty(); }, { track: 'plan.timer-select' });
-      const line = document.createElement('label');
-      line.className = 'opt-line';
-      line.append(Object.assign(document.createElement('span'), { className: 'small', textContent: label }), s);
-      return line;
+      return optLine(label, s);
     };
     grid.appendChild(sel('Starts', TIMER_START, t.start, (v) => { t.start = v; }, isAct ? [] : ['with_capture']));
     grid.appendChild(sel('Shows on', { stage: 'Stage', presenter: 'Presenter only', both: 'Stage and presenter' }, t.show_on, (v) => { t.show_on = v; }));
@@ -324,7 +340,7 @@ function spotifyLink(m, markDirty) {
     m.uri = v.trim();
     markDirty();
   }, { placeholder: 'https://open.spotify.com/playlist/…', 'aria-label': 'Spotify link' });
-  wrap.appendChild(link);
+  wrap.appendChild(rowGroup(fieldRow('Link', link)));
   const help = document.createElement('p');
   help.className = 'ed-hint';
   help.textContent = 'A playlist, album, artist or track link (Share → Copy link) — it plays on the Spotify desktop app of this PC (Premium; docs/music.md → Spotify setup).';
@@ -356,8 +372,9 @@ function musicFileRow({ st, markDirty, renderList, renderEditor }, m) {
   return src;
 }
 
-/** A label above a control, the way the timer and music option grids lay them out. */
+/** One option of the timer, music or answer lists: a field as a row, anything else after its label. */
 function optLine(label, control) {
+  if (control.matches('select, input')) return fieldRow(label, control, { className: 'opt-line' });
   const l = document.createElement('label');
   l.className = 'opt-line';
   l.append(Object.assign(document.createElement('span'), { className: 'small', textContent: label }), control);
@@ -366,8 +383,8 @@ function optLine(label, control) {
 
 /** The music option grid: volume, fades, when it starts and what happens when the timer ends or the item is left. */
 function musicOptions({ markDirty, renderEditor }, it, m, timed) {
-  const grid = document.createElement('div');
-  grid.className = 'timer-grid';
+  const grid = rowGroup();
+  grid.classList.add('timer-grid');
   const vol = document.createElement('span');
   vol.className = 'music-volume';
   vol.innerHTML = `<input type="range" min="0" max="100" step="5" aria-label="Music volume"><output class="small"></output>`;
@@ -450,8 +467,8 @@ function musicField(ctx, it) {
 function answersField({ markDirty, renderList }, it, spec) {
   const opts = spec.options || [];
   if (!opts.length) return null;
-  const box = document.createElement('div');
-  box.className = 'opt-list';
+  const box = rowGroup();
+  box.classList.add('opt-list');
   it.options = it.options || {};
   opts.forEach((o) => {
     const cur = it.options[o.key] !== undefined ? it.options[o.key] : o.default;

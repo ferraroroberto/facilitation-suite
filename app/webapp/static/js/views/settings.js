@@ -328,7 +328,7 @@ async function editProfile(key, p) {
       : { name: 'scene', label: 'OBS scene', value: p.scene, placeholder: 'The scene name, exactly as in OBS', hint: 'OBS is not connected, so type the name.' },
   ];
   if (p.zone) {
-    ['left', 'top', 'right', 'bottom'].forEach((side, i) => fields.push({ name: side, label: `Camera zone ${side} (0–1)`, type: 'number', value: p.zone[i] }));
+    ['left', 'top', 'right', 'bottom'].forEach((side, i) => fields.push({ name: side, label: `Camera zone ${side} (0–1)`, type: 'number', decimal: true, min: 0, max: 1, value: p.zone[i] }));
   }
   const v = await formDialog({ title: p.label, fields });
   if (!v) return;
@@ -343,7 +343,7 @@ async function editConnection() {
     title: 'OBS connection',
     fields: [
       { name: 'host', label: 'Host', value: o.host, required: true },
-      { name: 'port', label: 'Port', type: 'number', value: o.port, required: true, hint: 'In OBS, Tools, then WebSocket Server Settings (default 4455).' },
+      { name: 'port', label: 'Port', type: 'number', min: 1, max: 65535, value: o.port, required: true, hint: 'In OBS, Tools, then WebSocket Server Settings (default 4455).' },
       { name: 'password', label: 'Password', type: 'password', value: '', placeholder: o.password_set ? 'Leave empty to keep the current one' : 'Only if OBS asks for one' },
     ],
   });
@@ -567,18 +567,13 @@ function whenText(ts) {
 function musicGroup() {
   const [label, tone] = spotifyState();
   const m = defs.music;
-  const commit = (key) => async (n, input) => {
-    if (!Number.isFinite(n) || n < 0 || n > 60) {
-      toast('A fade is 0 to 60 seconds', 'error');
-      input.value = defs.music[key];
-      return;
-    }
+  const commit = (key) => async (n) => {
     await saveDefaults({ music: { [key]: n } }, 'Fades saved for new music items');
   };
   return settingsGroup('music', 'Music', [
     valueRow({ glyph: 'music', label: 'Spotify', value: label, tone, valueKey: 'spotify', track: 'settings.spotify-open', onOpen: openSpotify }),
-    numberRow({ glyph: 'sliders-horizontal', label: 'Fade in', value: m.fade_in_s, unit: 's', min: 0, max: 60, step: '0.5', aria: 'Fade in for new music, in seconds', track: 'settings.music-fade-in', onCommit: commit('fade_in_s') }),
-    numberRow({ glyph: 'sliders-horizontal', label: 'Fade out', value: m.fade_out_s, unit: 's', min: 0, max: 60, step: '0.5', aria: 'Fade out for new music, in seconds', track: 'settings.music-fade-out', onCommit: commit('fade_out_s') }),
+    numberRow({ glyph: 'sliders-horizontal', label: 'Fade in', value: m.fade_in_s, unit: 's', min: 0, max: 60, decimal: true, aria: 'Fade in for new music, in seconds', track: 'settings.music-fade-in', onCommit: commit('fade_in_s') }),
+    numberRow({ glyph: 'sliders-horizontal', label: 'Fade out', value: m.fade_out_s, unit: 's', min: 0, max: 60, decimal: true, aria: 'Fade out for new music, in seconds', track: 'settings.music-fade-out', onCommit: commit('fade_out_s') }),
   ], 'Music plays on the Spotify desktop app of this PC only. The fades are what an item’s music starts with when you switch it on in the Plan tab; each item can change its own.').frag;
 }
 

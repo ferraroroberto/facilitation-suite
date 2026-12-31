@@ -152,10 +152,11 @@ function renderPeople() {
   ];
   body.innerHTML = `<div class="list">${rows.join('')}</div>` +
     (p.names.length > 1
-      ? `<div class="merge-manual"><span class="small muted">Merge by hand</span>` +
-        `<select class="select-native" data-from data-track="results.merge-from" aria-label="Name to merge">${p.names.map((n) => `<option>${esc(n)}</option>`).join('')}</select>` +
-        `<span class="small muted">into</span>` +
-        `<select class="select-native" data-into data-track="results.merge-into" aria-label="Name to merge into">${p.names.map((n, i) => `<option${i === 1 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` +
+      ? `<div class="merge-manual"><div class="row-control-group" data-row-surface="edit">` +
+        `<label class="settings-row row-control"><span class="settings-row-label">Merge by hand</span>` +
+        `<select class="settings-row-select" data-from data-track="results.merge-from" aria-label="Name to merge">${p.names.map((n) => `<option>${esc(n)}</option>`).join('')}</select>${icon('chevron-down', 'settings-row-chevron')}</label>` +
+        `<label class="settings-row row-control"><span class="settings-row-label">Into</span>` +
+        `<select class="settings-row-select" data-into data-track="results.merge-into" aria-label="Name to merge into">${p.names.map((n, i) => `<option${i === 1 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${icon('chevron-down', 'settings-row-chevron')}</label></div>` +
         `<button type="button" class="button-tint" data-manual data-track="results.merge-names">Merge</button></div>`
       : '');
   body.addEventListener('click', (e) => {

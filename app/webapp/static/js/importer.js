@@ -27,9 +27,9 @@ export function importDialog(sid, { lastPath = '', reimport = false, slides = nu
       `<div class="detail-card">` +
       `<div class="detail-header"><h2>${slides && slides.length ? 'Re-import selected slides' : reimport ? 'Re-import PowerPoint' : 'Import PowerPoint'}</h2>` +
       `<button type="button" class="icon-button detail-close" aria-label="Close" data-close data-track="import.close">${icon('x')}</button></div>` +
-      `<label class="row"><span>Deck</span><span class="pick-row">` +
-      `<input class="input-native" name="pptx" type="text" placeholder="C:\\…\\deck.pptx" value="${esc(lastPath)}">` +
-      `<button type="button" class="button-surface" data-browse data-track="import.browse">${icon('folder-open')} Browse</button></span></label>` +
+      `<div class="row-control-group" data-row-surface="edit"><div class="settings-row row-control"><span class="settings-row-label">Deck</span>` +
+      `<input class="row-control-input" name="pptx" type="text" aria-label="Deck" placeholder="C:\\…\\deck.pptx" value="${esc(lastPath)}">` +
+      `<button type="button" class="icon-button" data-browse data-track="import.browse" aria-label="Browse" title="Browse">${icon('folder-open')}</button></div></div>` +
       `<p class="dialog-hint">${slides && slides.length
         ? `Only ${slides.length === 1 ? 'the selected slide is' : `the ${slides.length} selected slides are`} exported. Nothing changes until you review ${slides.length === 1 ? 'it' : 'them'}.`
         : reimport
