@@ -135,6 +135,7 @@ function tabs({ track, label, attr, options, value }) {
 const row = (label, body, className = '') => `<div class="settings-row ${className}"><span class="settings-row-label">${label}</span>${body}</div>`;
 
 /** A picker row: the native select covers the row, its value muted beside the chevron. */
+// untracked-control-exempt: every caller of this builder passes its constant data-track in `attrs`
 const pickerRow = (label, attrs, options) => `<label class="settings-row row-control"><span class="settings-row-label">${label}</span>` +
   `<select class="settings-row-select" ${attrs}>${options}</select>${icon('chevron-down', 'settings-row-chevron')}</label>`;
 

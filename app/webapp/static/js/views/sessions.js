@@ -385,6 +385,7 @@ function localValue(iso) {
 const fieldRowHtml = (label, field) => `<label class="settings-row row-control"><span class="settings-row-label">${label}</span>${field}</label>`;
 const groupHtml = (...rows) => `<div class="row-control-group" data-row-surface="edit">${rows.join('')}</div>`;
 const noteHtml = (text) => `<p class="small muted row-note">${text}</p>`;
+// dynamic-id-exempt: `track` is the constant id every caller of this declared builder passes
 const pickerHtml = (name, track, aria, choices, now) => `<select class="settings-row-select" data-meta="${name}" data-track="${track}" aria-label="${aria}">` +
   choices.map(([v, l]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(l)}</option>`).join('') +
   `</select>${icon('chevron-down', 'settings-row-chevron')}`;
