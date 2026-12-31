@@ -678,6 +678,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 /* A session's own settings: its details inline, then its stage look against the defaults. */
 .meta-control { display: grid; gap: 4px; min-width: 0; }
 .row-note { margin: var(--space-xs) 0 var(--space-sm); }
+.session-settings-card .card-head + .row-control-group { margin-top: var(--space-sm); }
 .settings-sub {
   display: flex;
   flex-wrap: wrap;
