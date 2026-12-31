@@ -65,6 +65,7 @@
   --row-lg: 60px;
   --control-h: 36px;
   --hit-min: 44px;
+  --icon-btn-gap: 16px;     /* between two icon buttons whose 44px targets only touch */
   --layout-measure: 772px;
   --layout-rail: 80px;
   --bottom-tabs-height: 61px;

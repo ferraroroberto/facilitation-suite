@@ -385,8 +385,9 @@ function localValue(iso) {
 const fieldRowHtml = (label, field) => `<label class="settings-row row-control"><span class="settings-row-label">${label}</span>${field}</label>`;
 const groupHtml = (...rows) => `<div class="row-control-group" data-row-surface="edit">${rows.join('')}</div>`;
 const noteHtml = (text) => `<p class="small muted row-note">${text}</p>`;
-// dynamic-id-exempt: `track` is the constant id every caller of this declared builder passes
-const pickerHtml = (name, track, aria, choices, now) => `<select class="settings-row-select" data-meta="${name}" data-track="${track}" aria-label="${aria}">` +
+const pickerHtml = (attrs, choices, now) =>
+  // untracked-control-exempt: every caller of this builder passes its constant data-track in `attrs`
+  `<select class="settings-row-select" ${attrs}>` +
   choices.map(([v, l]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(l)}</option>`).join('') +
   `</select>${icon('chevron-down', 'settings-row-chevron')}`;
 
@@ -398,11 +399,11 @@ function detailsHtml(s) {
       icon('calendar-days', 'settings-row-chevron')),
     fieldRowHtml('Duration', `<span class="settings-row-number"><input class="settings-row-input" type="text" inputmode="numeric" data-meta="duration_minutes" value="${esc(s.duration_minutes)}" aria-label="Duration in minutes">` +
       `<span class="settings-row-unit">min</span></span>`),
-    fieldRowHtml('Stage language', pickerHtml('language', 'sessions.language', 'Language on the stage', LANGUAGES, s.language || 'en'))) +
+    fieldRowHtml('Stage language', pickerHtml('data-meta="language" data-track="sessions.language" aria-label="Language on the stage"', LANGUAGES, s.language || 'en'))) +
     noteHtml('The language of the words the stage says by itself: the chat hint, default titles, breakout rooms, the quiz.') +
     groupHtml(fieldRowHtml('Stage hint', `<input class="row-control-input" data-meta="chat_hint" value="${esc(s.chat_hint || '')}" placeholder="${esc(words(s.language).chat_hint)}" aria-label="Stage hint under activities">`)) +
     noteHtml(`Under activities. Empty = the language's own: “${esc(words('en').chat_hint)}” · “${esc(words('es').chat_hint)}”.`) +
-    groupHtml(fieldRowHtml('People answer', pickerHtml('answer_via', 'sessions.answer-via', 'How people answer a poll', ANSWER_VIA, s.answer_via || 'both'))) +
+    groupHtml(fieldRowHtml('People answer', pickerHtml('data-meta="answer_via" data-track="sessions.answer-via" aria-label="How people answer a poll"', ANSWER_VIA, s.answer_via || 'both'))) +
     noteHtml("What a poll slide tells people. In the room: the QR code, link and PIN. In the chat: the chat hint. Both is today's behaviour.") +
     `<div class="meta-control" data-capture-scope></div>`;
 }
