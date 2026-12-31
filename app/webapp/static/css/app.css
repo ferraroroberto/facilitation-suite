@@ -322,7 +322,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .sec-rename { margin-right: auto; }
 /* On a phone the section name needs the room (the pencil would cut "Welcome" to 6 letters); Rename stays in the row's kebab. */
 @media (max-width: 520px) { .sec-rename { display: none; } .sec-name { flex: 1; } }
-.sec-name { display: flex; align-items: center; color: var(--ink); min-height: var(--hit-min); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-name { display: block; line-height: var(--hit-min); color: var(--ink); min-height: var(--hit-min); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sec-meta { font-size: var(--font-body-sm); color: var(--muted); white-space: nowrap; }
 /* The planned minutes: a borderless number in the section's own header row. */
 .sec-min.settings-row { flex: none; width: auto; min-height: var(--hit-min); gap: 0; padding: 0 var(--space-xs); border-radius: var(--radius-sm); --number-row-width: var(--hit-min); }
@@ -399,6 +399,8 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 }
 .ed-row + .ed-row { border-top: 1px solid var(--line-muted); }
 .ed-label { font-weight: 600; font-size: var(--font-body); }
+/* A field made of rows takes the full width under its label, so its rows line up with every other row. */
+.ed-row:not(.ed-field):has([data-row-surface]) { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .ed-row.ed-field { display: block; padding: var(--space-xs) 0; }
 .ed-field > .ed-control:empty { display: none; }
 .ed-field > .ed-control { padding-bottom: var(--space-sm); }
@@ -416,8 +418,10 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .font-slide-size, .font-prop[data-prop="slide_size"] { --number-row-width: 11ch; }
 .row-control-input.invalid { color: var(--danger-text); }
 /* An item's font rows: which layer each value comes from (dashed and dimmed = inherited, accent = its own) */
-.font-props { display: grid; gap: var(--space-sm); }
-.font-prop-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-xs); padding-bottom: var(--space-xs); }
+.font-props { display: grid; grid-template-columns: minmax(0, 1fr); --settings-pad: var(--space-sm); margin-inline: calc(-1 * var(--space-sm)); }
+.font-prop-source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: 0 var(--settings-pad) var(--space-xs); }
+/* Where a value comes from reads as the row's hint, not a second value. */
+.font-prop-source .src-chip { padding: 0; border: 0; background: none; color: var(--muted); font-weight: 400; }
 .font-prop-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
 .font-prop-actions .button-ghost, .global-diff .button-ghost { white-space: nowrap; }
 .src-chip { white-space: normal; }
