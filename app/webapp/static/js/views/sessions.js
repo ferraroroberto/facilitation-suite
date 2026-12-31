@@ -155,7 +155,7 @@ export function closeSession({ fromHistory = false } = {}) {
   renderList();
   if (listScroll) scrollBack(listScroll);
   listScroll = null;
-  const row = listEl.querySelector('.session-row.selected .action-row-main');
+  const row = listEl.querySelector('.session-row.is-selected .action-row-main');
   if (row) row.focus({ preventScroll: true });
 }
 
@@ -233,7 +233,7 @@ function drawRows() {
 
 function sessionRow(s) {
   const row = document.createElement('li');
-  row.className = 'action-row session-row' + (s.id === ctx.sessionId ? ' selected' : '');
+  row.className = 'action-row session-row' + (s.id === ctx.sessionId ? ' is-selected' : '');
   const bad = s.status !== 'ok';
   const where = `${fmtDate(s.date)} · ${s.crumbs.slice(-3).join(' › ')}`;
   row.innerHTML =

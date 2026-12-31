@@ -211,10 +211,10 @@ def _check_multi_select(page: Page, shots) -> None:
     rows = page.locator(".item-row")
     page.locator('[data-item="slide-104"]').click()
     page.locator('[data-item="act-kryptonite"]').click(modifiers=["Shift"])
-    expect(page.locator(".item-row.selected")).to_have_count(4)
+    expect(page.locator(".item-row.is-selected")).to_have_count(4)
     expect(page.locator(".plan-split .detail-title h1")).to_have_text("4 items selected")
     page.locator('[data-item="act-pairs"]').click(modifiers=["Control"])
-    expect(page.locator(".item-row.selected")).to_have_count(3)
+    expect(page.locator(".item-row.is-selected")).to_have_count(3)
     expect(page.locator(".plan-split .detail-title p")).to_contain_text("2 slides · 1 activity")
     page.locator(".bulk-card .segmented-item", has_text="Screen only").click()
     expect(page.locator('.bulk-card .segmented-item[aria-pressed="true"]')).to_contain_text("Screen only")
@@ -231,14 +231,14 @@ def _check_multi_select(page: Page, shots) -> None:
     source.drag_to(target, target_position={"x": 40, "y": 4})
     order = rows.evaluate_all("rs => rs.map(r => r.dataset.item)")
     assert order[:6] == ["slide-101", "act-map", "slide-104", "slide-105", "act-kryptonite", "slide-102"], order
-    expect(page.locator(".item-row.selected")).to_have_count(3)
+    expect(page.locator(".item-row.is-selected")).to_have_count(3)
 
 
 def _check_delete_slides(page: Page) -> None:
     """Esc keeps one; a single imported slide and a keyboard-extended pair can be deleted."""
     # Esc keeps one; a single imported slide can now be deleted from its editor
     page.locator('[data-item="slide-105"]').press("Escape")
-    expect(page.locator(".item-row.selected")).to_have_count(1)
+    expect(page.locator(".item-row.is-selected")).to_have_count(1)
     page.locator('[data-item="slide-101"]').click()
     page.locator(".ed-tools [data-delete]").click()
     expect(page.locator(".dialog-message")).to_contain_text("stays in the deck")
@@ -249,7 +249,7 @@ def _check_delete_slides(page: Page) -> None:
     # Shift+Down extends from the keyboard, Delete deletes both
     page.locator('[data-item="slide-107"]').click()
     page.locator('[data-item="slide-107"]').press("Shift+ArrowDown")
-    expect(page.locator(".item-row.selected")).to_have_count(2)
+    expect(page.locator(".item-row.is-selected")).to_have_count(2)
     page.keyboard.press("Delete")
     expect(page.locator('.detail-dialog:not([data-surface="app.restart-sheet"]) h2')).to_have_text("Delete 2 items?")
     page.locator(".dialog-confirm").click()

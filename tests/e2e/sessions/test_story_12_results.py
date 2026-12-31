@@ -120,7 +120,7 @@ def _check_exports(page: Page, pane: Locator, folder) -> None:
     """A live tile selects its activity; the PDF and the Excel report land in exports/ with no browser download."""
     # a click on a live tile in the PDF strip selects that activity
     pane.locator(".pdf-tile.live", has_text="Live scale").click()
-    expect(pane.locator(".result-row.selected")).to_contain_text("inner weather")
+    expect(pane.locator(".result-row.is-selected")).to_contain_text("inner weather")
     expect(pane.locator(".top-row").first).to_contain_text("sun")
 
     downloads: list = []

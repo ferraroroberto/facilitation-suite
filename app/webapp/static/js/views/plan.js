@@ -376,7 +376,7 @@ function drawList() {
       n += 1;
       if (collapsed) return;
       const row = document.createElement('div');
-      row.className = 'item-row' + (st.picked.has(it.id) ? ' selected' : '') + (it.id === st.selected && st.picked.size > 1 ? ' focused' : '') + (it.include === false ? ' hidden-item' : '');
+      row.className = 'item-row row-hover' + (st.picked.has(it.id) ? ' is-selected' : '') + (it.id === st.selected && st.picked.size > 1 ? ' focused' : '') + (it.include === false ? ' hidden-item' : '');
       row.dataset.item = it.id; row.dataset.track = 'plan.item-select';
       row.tabIndex = 0;
       row.draggable = true;
@@ -400,7 +400,7 @@ function drawList() {
         if (!st.picked.has(it.id)) select(it.id);
         e.dataTransfer.setData('text/fs-item', it.id);
         e.dataTransfer.effectAllowed = 'move';
-        listCard.querySelectorAll('.item-row.selected').forEach((r) => r.classList.add('dragging'));
+        listCard.querySelectorAll('.item-row.is-selected').forEach((r) => r.classList.add('dragging'));
       });
       row.addEventListener('dragend', () => listCard.querySelectorAll('.item-row.dragging').forEach((r) => r.classList.remove('dragging')));
       wireDrop(row, { sec: si, index: ii });
@@ -508,7 +508,7 @@ function visibleIds() { return [...listCard.querySelectorAll('.item-row')].map((
 function paintSelection() {
   listCard.querySelectorAll('.item-row').forEach((r) => {
     const on = st.picked.has(r.dataset.item);
-    r.classList.toggle('selected', on);
+    r.classList.toggle('is-selected', on);
     r.classList.toggle('focused', st.picked.size > 1 && r.dataset.item === st.selected);
     r.setAttribute('aria-selected', String(on));
   });
