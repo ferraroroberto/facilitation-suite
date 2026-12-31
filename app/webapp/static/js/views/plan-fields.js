@@ -55,7 +55,7 @@ export function field(label, control, extraClass = '') {
   l.textContent = label;
   const c = document.createElement('div');
   c.className = 'ed-control';
-  if (typeof control === 'string') c.innerHTML = control; else c.appendChild(control);
+  c.appendChild(control);
   row.append(l, c);
   return row;
 }
