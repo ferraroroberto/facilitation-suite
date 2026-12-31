@@ -7,6 +7,7 @@ import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { api, esc, toast, switchRow } from '/static/js/ui.js';
 import { sheetDialog, confirmDialog } from '/static/js/dialogs.js';
 import { field, input, selectField } from '/static/js/views/plan-fields.js';
+import { fieldRow, rowGroup } from '/static/js/row-fields.js';
 
 const TYPES = [['text', 'Free text'], ['number', 'Number'], ['scale', 'Scale 0–10'], ['stars', 'Stars 1–5'], ['nps', 'NPS 0–10'], ['choice', 'Choice']];
 
@@ -20,11 +21,10 @@ function newQuestionId(qs) {
 function typeFields(q, markDirty) {
   const box = document.createElement('div');
   box.className = 'opt-list';
+  const rows = rowGroup();
   const line = (label, control) => {
-    const l = document.createElement('label');
-    l.className = 'opt-line';
-    l.append(Object.assign(document.createElement('span'), { className: 'small', textContent: label }), control);
-    box.appendChild(l);
+    rows.appendChild(fieldRow(label, control, { className: 'opt-line' }));
+    if (!rows.parentNode) box.appendChild(rows);
   };
   if (q.type === 'choice') {
     const text = Array.isArray(q.choices) ? q.choices.join(', ') : (q.choices || '');
@@ -47,17 +47,18 @@ function questionCard(qs, i, ctx) {
   const card = document.createElement('div');
   card.className = 'fb-q';
   card.dataset.q = q.id;
-  card.innerHTML = `<div class="fb-q-head"><span class="fb-q-n">${i + 1}</span><span class="fb-q-type"></span>` +
+  card.innerHTML = `<div class="fb-q-head"><span class="fb-q-n">${i + 1}</span>` +
     `<span class="fb-q-tools">` +
     `<button type="button" class="icon-button" data-up data-track="plan.form-question-up" aria-label="Move question ${i + 1} up"${i === 0 ? ' disabled' : ''}>${icon('chevron-up')}</button>` +
     `<button type="button" class="icon-button" data-down data-track="plan.form-question-down" aria-label="Move question ${i + 1} down"${i === qs.length - 1 ? ' disabled' : ''}>${icon('chevron-down')}</button>` +
     `<button type="button" class="icon-button" data-delete data-track="plan.form-question-delete" aria-label="Delete question ${i + 1}">${icon('trash-2')}</button></span></div>`;
-  card.querySelector('.fb-q-type').appendChild(selectField('Question type', TYPES, q.type, (v) => {
+  const type = selectField('Question type', TYPES, q.type, (v) => {
     q.type = v;
     ctx.markDirty();
     ctx.redraw();
-  }, { track: 'plan.form-question-type' }));
-  card.appendChild(input(q.text || '', (v) => { q.text = v; ctx.markDirty(); }, { placeholder: 'What would you like to ask?', 'aria-label': `Question ${i + 1}` }));
+  }, { track: 'plan.form-question-type' });
+  const text = input(q.text || '', (v) => { q.text = v; ctx.markDirty(); }, { placeholder: 'What would you like to ask?', 'aria-label': `Question ${i + 1}` });
+  card.appendChild(rowGroup(fieldRow('Type', type), fieldRow('Question', text)));
   const extra = typeFields(q, ctx.markDirty);
   if (extra) card.appendChild(extra);
   card.appendChild(switchRow(!!q.required, 'Required', (next) => { q.required = next; ctx.markDirty(); }, `Question ${i + 1} required`));

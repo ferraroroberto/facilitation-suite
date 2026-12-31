@@ -21,11 +21,12 @@ icons           = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ff
 card            = { src = "app/webapp/static/_vendored/surfaces/card", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
 button          = { src = "app/webapp/static/_vendored/controls/button", sha = "4d0e2252ad764dd3ea8aee649dc12c067a23cac0", dest = "app/webapp/static/_vendored/controls/button" }
 row-menu        = { src = "app/webapp/static/_vendored/controls/row-menu", sha = "4d0e2252ad764dd3ea8aee649dc12c067a23cac0", dest = "app/webapp/static/_vendored/controls/row-menu" }
-modal           = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/modal" }
+modal           = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/surfaces/modal" }
 disclosure      = { src = "app/webapp/static/_vendored/surfaces/disclosure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/disclosure" }
 empty-state     = { src = "app/webapp/static/_vendored/surfaces/empty-state", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 switch          = { src = "app/webapp/static/_vendored/controls/switch", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/switch" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/controls/row-control" }
 toast           = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/surfaces/toast" }
 build-watch = { src = "app/webapp/static/_vendored/shell/build-watch", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/build-watch" }
 select-native   = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
@@ -33,7 +34,7 @@ home-head       = { src = "app/webapp/static/_vendored/shell/home-head", sha = "
 icon-button     = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
 segmented       = { src = "app/webapp/static/_vendored/controls/segmented", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
 text-size       = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/shell/page-foot" }
 auto-update     = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/auto-update" }
 usage-log       = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 action-row      = { src = "app/webapp/static/_vendored/controls/action-row", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
@@ -851,7 +852,7 @@ exclude  = ["LICENSE", "app/webapp/static/fonts/OFL-*.txt"]
 
 [design_lint_ratchet]
 enabled = true
-switch_on = ["palette-role", "shadow-layer", "decorative-gradient", "tint-mix", "radius-role", "accent-stripe", "padded-counter", "overline-caps", "js-color-literal"]
+switch_on = ["palette-role", "shadow-layer", "decorative-gradient", "tint-mix", "radius-role", "accent-stripe", "padded-counter", "overline-caps", "js-color-literal", "row-box"]
 
 [[design.accepted]]
 check  = "palette-role"

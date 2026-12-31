@@ -347,7 +347,9 @@ function drawList() {
       `<span class="sec-name">${esc(sec.name)}</span>` +
       `<button type="button" class="icon-button sec-rename" data-track="plan.section-rename" aria-label="Rename ${esc(sec.name)}">${icon('pencil')}</button>` +
       `<span class="sec-meta">${sec.items.length} item${sec.items.length === 1 ? '' : 's'}${collapsed ? ' · collapsed' : ''}</span>` +
-      `<label class="sec-min"><input type="number" min="0" max="1440" value="${sec.minutes}" aria-label="Planned minutes for ${esc(sec.name)}"><span>min</span></label>` +
+      `<label class="sec-min settings-row row-control"><span class="settings-row-number">` +
+      `<input class="settings-row-input" type="text" inputmode="numeric" value="${sec.minutes}" aria-label="Planned minutes for ${esc(sec.name)}">` +
+      `<span class="settings-row-unit">min</span></span></label>` +
       `<button type="button" class="icon-button kebab" aria-label="Section actions" data-track="plan.section-menu">${icon('ellipsis-vertical')}</button>`;
     h.querySelector('.sec-toggle').addEventListener('click', () => {
       if (collapsed) st.collapsed.delete(sec.id); else st.collapsed.add(sec.id);

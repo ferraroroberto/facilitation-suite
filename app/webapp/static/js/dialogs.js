@@ -4,9 +4,76 @@
 import { createRowMenu } from '/static/_vendored/controls/row-menu/row-menu.js';
 import { icon } from '/static/_vendored/shell/icons/icons.js';
 import { esc } from '/static/js/ui.js';
+import { fieldRow, rowGroup } from '/static/js/row-fields.js';
+
+/** One dialog field's control: a picker, a multi-line box, or a one-line input. */
+function control(f) {
+  const el = document.createElement(f.type === 'select' ? 'select' : f.type === 'textarea' ? 'textarea' : 'input');
+  el.id = 'f-' + f.name;
+  el.name = f.name;
+  if (f.type === 'select') {
+    el.dataset.track = 'dialog.field-select';
+    f.options.forEach((o) => el.add(new Option(o.label, o.value, false, String(o.value) === String(f.value))));
+    return el;
+  }
+  if (f.placeholder) el.placeholder = f.placeholder;
+  if (f.required) el.required = true;
+  if (f.type === 'textarea') { el.className = 'input'; el.rows = 3; el.value = f.value || ''; return el; }
+  // a number is text with a keypad: type="number" changes its value on a wheel scroll
+  el.type = f.type === 'number' ? 'text' : f.type || 'text';
+  if (f.type === 'number') el.inputMode = f.decimal ? 'decimal' : 'numeric';
+  el.value = f.value == null ? '' : f.value;
+  return el;
+}
+
+/** Why a number field is refused, or '' when it is empty or in range. */
+function numberError(f, text) {
+  const typed = text.trim().replace(',', '.');
+  if (typed === '') return '';
+  const n = Number(typed);
+  const min = f.min == null ? -Infinity : f.min;
+  const max = f.max == null ? Infinity : f.max;
+  if (!Number.isFinite(n) || (!f.decimal && !Number.isInteger(n))) return f.decimal ? 'Enter a number' : 'Enter a whole number';
+  if (n < min || n > max) return f.max == null ? `Enter ${min} or more` : `Enter a number from ${min} to ${max}`;
+  return '';
+}
+
+/** The fields as borderless rows in one group, each hint under it; a multi-line box keeps its label above. */
+function drawFields(host, fields) {
+  const rows = [];
+  const flush = () => { if (rows.length) host.appendChild(rowGroup(...rows.splice(0))); };
+  const after = (className, text) => host.appendChild(Object.assign(document.createElement('p'), { className, textContent: text }));
+  fields.forEach((f) => {
+    const el = control(f);
+    if (f.type === 'textarea') {
+      flush();
+      const label = document.createElement('label');
+      label.className = 'field';
+      label.append(Object.assign(document.createElement('span'), { textContent: f.label }), el);
+      host.appendChild(label);
+    } else {
+      const row = fieldRow(f.label, el);
+      rows.push(row);
+      if (f.type === 'number') {
+        const error = Object.assign(document.createElement('span'), { className: 'row-control-error', hidden: true });
+        error.setAttribute('role', 'alert');
+        row.appendChild(error);
+        el.addEventListener('input', () => {
+          const why = numberError(f, el.value);
+          el.setCustomValidity(why);
+          el.setAttribute('aria-invalid', String(!!why));
+          error.textContent = why;
+          error.hidden = !why;
+        });
+      }
+    }
+    if (f.hint) { flush(); after('dialog-hint', f.hint); }
+  });
+  flush();
+}
 
 /**
- * An editor <dialog>: fields = [{name, label, type, value, placeholder, hint, options, step, min, max}].
+ * An editor <dialog>: fields = [{name, label, type, value, placeholder, hint, options, decimal, min, max}].
  * Resolves with {name: value} on Save, or null when dismissed (Escape, ×, backdrop).
  */
 export function formDialog({ title, fields, saveLabel = 'Save', wide = false }) {
@@ -15,29 +82,15 @@ export function formDialog({ title, fields, saveLabel = 'Save', wide = false }) 
     dlg.className = 'detail-dialog' + (wide ? ' dialog-wide' : '');
     dlg.dataset.trackView = 'dialog.form';
     dlg.dataset.surface = 'dialog.form';
-    const rows = fields.map((f) => {
-      const id = 'f-' + f.name;
-      let control;
-      if (f.type === 'select') {
-        control = `<select class="select-native" id="${id}" data-track="dialog.field-select" name="${f.name}">` +
-          f.options.map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(f.value) ? ' selected' : ''}>${esc(o.label)}</option>`).join('') +
-          '</select>';
-      } else if (f.type === 'textarea') {
-        control = `<textarea class="input" id="${id}" name="${f.name}" rows="3" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea>`;
-      } else {
-        control = `<input class="input-native" id="${id}" name="${f.name}" type="${f.type || 'text'}" value="${esc(f.value == null ? '' : f.value)}" placeholder="${esc(f.placeholder || '')}"${f.step ? ` step="${esc(f.step)}"` : ''}${f.min != null ? ` min="${esc(f.min)}"` : ''}${f.max != null ? ` max="${esc(f.max)}"` : ''}${f.required ? ' required' : ''}>`;
-      }
-      return `<label class="row"><span>${esc(f.label)}</span>${control}</label>` +
-        (f.hint ? `<p class="dialog-hint">${esc(f.hint)}</p>` : '');
-    }).join('');
     dlg.innerHTML =
       `<form class="detail-card" method="dialog">` +
       `<div class="detail-header"><h2>${esc(title)}</h2>` +
       `<button type="button" class="icon-button detail-close" aria-label="Close" data-close data-track="dialog.form-close">${icon('x')}</button></div>` +
-      rows +
+      `<div class="dialog-fields"></div>` +
       `<div class="detail-actions"><button type="submit" class="button-primary detail-save-btn" data-track="dialog.form-save">${esc(saveLabel)}</button></div>` +
       `</form>`;
     document.body.appendChild(dlg);
+    drawFields(dlg.querySelector('.dialog-fields'), fields);
     const form = dlg.querySelector('form');
     const save = dlg.querySelector('.detail-save-btn');
     const validate = () => { save.disabled = !form.checkValidity(); };
@@ -47,7 +100,10 @@ export function formDialog({ title, fields, saveLabel = 'Save', wide = false }) 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       result = {};
-      fields.forEach((f) => { result[f.name] = form.elements[f.name].value; });
+      fields.forEach((f) => {
+        const { value } = form.elements[f.name];
+        result[f.name] = f.type === 'number' ? value.trim().replace(',', '.') : value;
+      });
       dlg.close();
     });
     dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
