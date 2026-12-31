@@ -70,7 +70,7 @@ def test_shuffle_breakout_rounds(page: Page, webapp, shots) -> None:
     # right after the selected slide, unsaved, drawn with the rooms just shuffled
     expect(page.locator(".sec-row", has_text="Personal readme")).to_contain_text("6 items")
     expect(page.locator(".dirty-bar")).to_contain_text("Unsaved changes")
-    added = page.locator(".item-row.selected")
+    added = page.locator(".item-row.is-selected")
     expect(added).to_contain_text("Groups of 4 (B)")
     expect(page.locator(".preview-frame .gr-room")).to_have_count(9)  # 37 people in rooms of four (one of five)
     expect(page.locator(".preview-frame .st-sub")).to_have_text("Groups of 4 · B · 9 rooms")

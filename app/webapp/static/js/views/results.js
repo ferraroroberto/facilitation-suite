@@ -283,7 +283,7 @@ function renderList() {
     const title = a ? a.title : q.label;
     const summary = a ? a.summary : q.summary;
     const row = document.createElement('li');
-    row.className = 'action-row result-row' + (key === selected ? ' selected' : '');
+    row.className = 'action-row result-row' + (key === selected ? ' is-selected' : '');
     row.dataset.item = key;
     row.innerHTML = '<button type="button" class="action-row-main" data-track="results.open-result">' +
       `<span class="action-row-title" title="${esc(title)}"><span class="result-num">${a ? a.number : icon('crown')}</span>${esc(title)}</span>` +
@@ -296,7 +296,7 @@ function renderList() {
 
 function select(id) {
   selected = id;
-  listEl.querySelectorAll('.result-row').forEach((r) => r.classList.toggle('selected', r.dataset.item === id));
+  listEl.querySelectorAll('.result-row').forEach((r) => r.classList.toggle('is-selected', r.dataset.item === id));
   renderDetail();
   if (window.matchMedia('(max-width: 1099px)').matches) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

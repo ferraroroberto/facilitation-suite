@@ -81,11 +81,11 @@ def _edit_closing_activity(page: Page) -> str:
     # the size row says where its value comes from: the item's own, back to the presentation's, then its own again
     size = page.locator(".ed-row", has_text="Question font").locator(".font-prop[data-prop=size]")
     expect(size.locator(".src-chip")).to_have_text(re.compile(r"^This item · presentation is \d+$"))
-    expect(page.locator(".item-row.selected .lettering-chip")).to_have_text("88 px")
+    expect(page.locator(".item-row.is-selected .lettering-chip")).to_have_text("88 px")
     size.get_by_role("button", name="Reset to presentation").click()
     expect(size.locator(".src-chip")).to_have_text(re.compile(r"^(Global|Presentation · global is \d+)$"))
     expect(size.locator("input")).to_have_class(re.compile("src-inherited"))
-    expect(page.locator(".item-row.selected .lettering-chip")).to_have_count(0)
+    expect(page.locator(".item-row.is-selected .lettering-chip")).to_have_count(0)
     size.locator("input").fill("88")
     page.locator(".timer-box .toggle").click()
     page.locator(".dur-input").fill("1:30")
@@ -102,17 +102,17 @@ def _edit_closing_activity(page: Page) -> str:
     assert set(page.eval_on_selector_all(".button-surface .icon, .button-ghost .icon, .button-tint .icon", "els => els.map(e => e.getBoundingClientRect().width).filter(w => w > 0)")) == {16}
     expect(page.locator(".preview-frame .wc-text", has_text="everything")).to_be_visible()  # the preview's words
     surface(page, "plan.editor")
-    # #167: --muted is under 4.5:1 on a selected (accent-soft) row in both themes and on the dark section band,
-    # so the secondary text there is the primary ink -- the same colour as the name beside it
+    # #167: --muted is under 4.5:1 on a selected (accent-soft) row in both themes, so the shared row steps it toward
+    # the ink there, and on the dark section band, where it is the ink -- the same colour as the name beside it
     theme = page.evaluate("document.documentElement.dataset.theme")
     color = lambda sel: page.locator(sel).first.evaluate("e => getComputedStyle(e).color")  # noqa: E731
     for mode in ("light", "dark"):
         page.evaluate("t => { document.documentElement.dataset.theme = t; }", mode)
-        assert color(".item-row.selected .num") == color(".item-row.selected .item-title")
+        assert color(".item-row.is-selected .num") != color(".item-row:not(.is-selected) .num")
     assert color(".sec-row .sec-meta") == color(".sec-row .sec-name")  # the dark band, the theme left on
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
     expect(page.locator(".preview-frame .st-question")).to_have_js_property("innerHTML", "One word<br>you take home")
-    expect(page.locator(".item-row.selected .item-title")).to_have_text("Take-home word")
+    expect(page.locator(".item-row.is-selected .item-title")).to_have_text("Take-home word")
     return theme
 
 
@@ -231,7 +231,7 @@ def _add_section_and_breakout(page: Page) -> None:
     page.locator(".add-slot .button-tint").nth(4).click()
     page.locator(".row-menu-item", has_text="Breakout").click()
     page.locator("#panePlan .ed-row", has_text="Rooms").locator(".segmented-item", has_text="Groups of 4 · A").click()
-    expect(page.locator(".item-row.selected")).to_contain_text("Groups of 4 · A")
+    expect(page.locator(".item-row.is-selected")).to_contain_text("Groups of 4 · A")
     expect(page.locator(".preview-frame .st-break-title")).to_have_text("Breakout rooms")
     expect(page.locator(".preview-frame .st-sub")).to_have_text("Groups of 4 · A")  # no shuffle yet: no room count
     expect(page.locator(".preview-frame [data-clock]")).to_have_text("10:00")
@@ -279,13 +279,13 @@ def _size_a_slide(page: Page) -> None:
     expect(size.locator("input")).to_have_value("")
     size.locator("input").fill("96")
     expect(size.locator(".src-chip")).to_have_text("This item · presentation is from PowerPoint")
-    expect(page.locator(".item-row.selected .lettering-chip")).to_have_text("96 px")
+    expect(page.locator(".item-row.is-selected .lettering-chip")).to_have_text("96 px")
     boxes = page.locator(".preview-frame .st-tbox")
     expect(boxes.first).to_have_css("font-size", "96px")
     expect(boxes.nth(1)).to_have_css("font-size", "44px")
     size.get_by_role("button", name="Reset to presentation").click()
     expect(size.locator(".src-chip")).to_have_text("Global")
-    expect(page.locator(".item-row.selected .lettering-chip")).to_have_count(0)
+    expect(page.locator(".item-row.is-selected .lettering-chip")).to_have_count(0)
     expect(page.locator(".preview-frame .st-tbox.exact")).to_have_count(0)
     size.locator("input").fill("96")
     page.locator(".item-row", has_text="Take-home word").first.click()  # the story goes on with the closing activity
