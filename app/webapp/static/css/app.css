@@ -150,6 +150,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 /* ---- dialogs ------------------------------------------------------------- */
 
 .dialog-hint { margin: -6px 0 6px; font-size: var(--font-body-sm); color: var(--muted); }
+.row-control-group + .dialog-hint { margin-top: var(--space-xs); }
 .dialog-message { margin: 0 0 var(--space-md); color: var(--ink); }
 .dialog-confirm { width: 100%; }
 /* ---- Sessions ------------------------------------------------------------ */
