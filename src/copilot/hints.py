@@ -201,8 +201,10 @@ def user_prompt(title: str, cur: Optional[dict[str, Any]], nxt: Optional[dict[st
                 lines: Sequence[Line], now: float, summary: str = "", labels: Optional[dict[str, str]] = None,
                 playbook: str = "") -> str:
     so_far = f"The conversation so far, summarised: {summary}\n" if summary else ""
-    return (f"Session: {title}\n{playbook_block(playbook)}{so_far}{_item_block('On stage now', cur)}\n{_item_block('Next', nxt)}\n"
-            f"Clock: {clock}\n\nTranscript, oldest first (time before now):\n{transcript_text(lines, now, labels)}")
+    return (
+        f"Session: {title}\n{playbook_block(playbook)}{so_far}{_item_block('On stage now', cur)}\n{_item_block('Next', nxt)}\n"
+        # security-exempt: this is the user message and holds data only; the instructions are the separate system message
+        f"Clock: {clock}\n\nTranscript, oldest first (time before now):\n{transcript_text(lines, now, labels)}")
 
 
 def parse_hints(text: str, types: Sequence[str] = HINT_TYPES) -> list[Hint]:

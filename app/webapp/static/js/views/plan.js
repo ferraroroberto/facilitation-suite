@@ -929,7 +929,10 @@ function slideTextFields(form, it) {
   if (!s) return;
   if (!s.boxes || !s.bg_file) {
     if ((s.texts || []).length) {
-      form.appendChild(field('Slide text', '<p class="ed-hint">Shown as PowerPoint drew it. Re-import the PowerPoint to draw this slide\'s text in the stage font.</p>'));
+      const hint = document.createElement('p');
+      hint.className = 'ed-hint';
+      hint.textContent = 'Shown as PowerPoint drew it. Re-import the PowerPoint to draw this slide\'s text in the stage font.';
+      form.appendChild(field('Slide text', hint));
     }
     return;
   }

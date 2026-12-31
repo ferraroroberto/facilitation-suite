@@ -629,6 +629,7 @@ function drawMusic(cur, s) {
   body.querySelector('[data-mnow]').textContent = m.track ? `${m.track.label}${paused ? ' · paused' : ''}` : m.state === 'error' ? 'Music error' : 'Nothing playing';
   const btn = body.querySelector('[data-mtoggle]');
   const label = playing ? `${icon('pause')} Pause` : paused ? `${icon('play')} Resume` : `${icon('play')} Play`;
+  // security-exempt: the label is one of three literals built from icon(), no outside text reaches it
   if (btn.dataset.label !== label) { btn.dataset.label = label; btn.innerHTML = label; }
   btn.disabled = !playing && !paused && !m.tracks.length;
   const skippable = playing && !!m.track && m.track.kind === 'spotify'; // a file is one track
