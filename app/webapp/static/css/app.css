@@ -593,7 +593,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
   overflow: hidden; overflow-wrap: anywhere;
 }
 .pdf-tile.live { border: 2px solid var(--accent); background: var(--card); cursor: pointer; }
-.pdf-tile.live:hover { background: var(--accent-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .pdf-tile.live:hover { background: var(--accent-soft); }
+}
 .pdf-tile.appendix { color: var(--muted); border-style: dashed; }
 .pdf-note { margin: 0; }
 .export-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
