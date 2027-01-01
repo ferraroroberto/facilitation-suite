@@ -138,7 +138,9 @@
 .p-msg.excluded-msg { opacity: 0.55; cursor: default; }
 .p-msg.excluded-msg .p-msg-text { color: var(--muted); }
 .p-sender { cursor: pointer; }
-.p-sender:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .p-sender:hover { text-decoration: underline; }
+}
 .p-excluded { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px var(--space-md); border-bottom: 1px solid var(--line-muted); }
 .p-excluded .chip { cursor: pointer; border: 0; }
 
