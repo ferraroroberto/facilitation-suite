@@ -1,6 +1,11 @@
 {
   "version": 1,
   "entries": [
-    {"key": "contract: font-scale", "items": {"total 1": 101, "total 2": 101}}
+    {"key": "contract: button-padding @ app/webapp/player/static/fleet/button.css", "items": {"--button-pad-block": 1, "--button-pad-block-lg": 1, "--button-pad-inline": 2, "--button-pad-inline-lg": 2, "0": 2, "12px": 3, "16px": 2, "8px": 1, "at": 4, "button": 4, "button-ghost": 1, "button-primary": 1, "button-surface": 1, "button-tint": 1, "button.css": 4, "on": 4, "overridden": 4, "padding": 8, "s": 4, "shared": 4, "status FAIL": 1, "var": 6}},
+    {"key": "contract: button-padding @ app/webapp/player/static/styles/play.css", "items": {"56px": 3, "a": 3, "at": 3, "button": 3, "min-height": 3, "on": 6, "play-choice-btn": 1, "play-lane-btn": 1, "play-scale-btn": 1, "play.css": 3, "px": 3, "raw": 3, "status FAIL": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/css/app.css", "items": {"--space-md": 1, "--space-sm": 1, "0": 13, "12px": 3, "14px": 2, "16px": 6, "20px": 2, "44px": 3, "48px": 2, "52px": 2, "64px": 1, "a": 8, "app.css": 22, "at": 22, "big-action": 1, "button": 22, "button-primary": 4, "button-surface": 13, "button-tint": 13, "check-card": 1, "deck-row": 1, "diff-row": 4, "ed-tools": 2, "export-actions": 4, "export-open": 1, "fb-pick": 1, "groups-actions": 6, "merge-manual": 2, "min-height": 8, "music-src": 1, "on": 30, "overridden": 14, "padding": 28, "px": 8, "raw": 8, "remote-actions": 2, "review-actions": 4, "s": 14, "save-small": 1, "settings-actions": 2, "shared": 14, "status FAIL": 1, "var": 2, "wide-ghost": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/css/presenter.css", "items": {"0": 8, "10px": 1, "12px": 6, "14px": 1, "30px": 1, "a": 1, "at": 9, "button": 9, "button-surface": 9, "button-tint": 2, "list-row": 1, "min-height": 1, "on": 10, "overridden": 8, "p-chat-foot": 1, "p-clock-reset": 1, "p-cop-actions": 2, "p-music": 1, "p-music-link": 1, "p-picker": 1, "p-prompt": 1, "p-quiz-join": 1, "p-timer-actions": 2, "p-unplaced": 2, "padding": 16, "presenter.css": 9, "px": 1, "raw": 1, "s": 8, "shared": 8, "status FAIL": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/css/remote.css", "items": {"0": 1, "12px": 1, "48px": 1, "60px": 1, "72px": 1, "a": 4, "at": 4, "button": 7, "min-height": 3, "on": 8, "padding": 1, "px": 4, "r-capture": 1, "r-more": 2, "r-nav": 1, "raw": 4, "remote.css": 4, "status FAIL": 1}},
+    {"key": "contract: font-scale", "items": {"total 1": 96, "total 2": 96}}
   ]
 }
